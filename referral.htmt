@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Referral - GoldPlay</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.progress-bg{ background:#E5E7EB; height:12px; border-radius:10px; margin:12px 0; }
+.progress-fill{ background:linear-gradient(90deg, #F97316, #FB923C); height:12px; border-radius:10px; width:0%; }
+.link-box{ background:#F8FAFC; border:1.5px dashed #94A3B8; padding:12px; border-radius:12px; font-size:13px; word-break:break-all; color:#334155; }
+.friend-row{ display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #eee; }
+.friend-row:last-child{ border-bottom:none; }
+.badge-pending{ background:#FEF3C7; color:#92400E; padding:5px 12px; border-radius:20px; font-size:12px; font-weight:700; }
+.badge-empty{ background:#F1F5F9; color:#64748B; padding:5px 12px; border-radius:20px; font-size:12px; font-weight:700; }
+.reward-box{ background:#DCFCE7; padding:14px; border-radius:12px; font-size:14px; color:#166534; }
+</style>
+</head>
+<body>
+<div class="header">GoldPlay</div>
+
+<div class="card">
+<h2>Invite Friends & Earn</h2>
+<p>Invite 5 Friends to unlock Withdrawal.</p>
+
+<h3 style="color:#F97316;">Progress: 0 / 5 Friends</h3>
+<div class="progress-bg"><div class="progress-fill"></div></div>
+<p style="font-size:13px;">You need 5 more friends to complete your Referral Task.</p>
+
+<div class="reward-box">
+<b>Reward:</b> Complete Referral Task to Unlock Withdrawal + Get Bonus Coins.
+</div>
+</div>
+
+<div class="card">
+<h3>Your Invitation Link</h3>
+<p style="font-size:13px;">Your Invitation Code: <b style="color:#166534; font-size:16px; letter-spacing:2px;">GOLD1234</b></p>
+<div class="link-box">https://goldplay.app/join?ref=GOLD1234</div>
+<br>
+<button class="btn-green">Copy Link</button>
+<br><br>
+<button class="btn-sky">Share on WhatsApp</button>
+<br><br>
+<button class="btn-orange">Share on Facebook</button>
+</div>
+
+<div class="card">
+<h3>Your Invited Friends</h3>
+
+<div class="friend-row">
+<div><b>Slot 1</b><br><span style="font-size:13px; color:#666;">No Friend Yet</span></div>
+<span class="badge-empty">Empty</span>
+</div>
+
+<div class="friend-row">
+<div><b>Slot 2</b><br><span style="font-size:13px; color:#666;">No Friend Yet</span></div>
+<span class="badge-empty">Empty</span>
+</div>
+
+<div class="friend-row">
+<div><b>Slot 3</b><br><span style="font-size:13px; color:#666;">No Friend Yet</span></div>
+<span class="badge-empty">Empty</span>
+</div>
+
+<div class="friend-row">
+<div><b>Slot 4</b><br><span style="font-size:13px; color:#666;">No Friend Yet</span></div>
+<span class="badge-empty">Empty</span>
+</div>
+
+<div class="friend-row">
+<div><b>Slot 5</b><br><span style="font-size:13px; color:#666;">No Friend Yet</span></div>
+<span class="badge-empty">Empty</span>
+</div>
+
+<br>
+<button class="btn-sky" onclick="location.href='dashboard.html'">Back to Dashboard</button>
+</div>
+
+</body>
+  </html>
