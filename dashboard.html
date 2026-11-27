@@ -4,59 +4,57 @@
 <title>Dashboard - GoldPlay</title>
 <link rel="stylesheet" href="style.css">
 <style>
-.top-bar{ background:var(--blue); color:white; padding:15px; display:flex; justify-content:space-between; align-items:center; }
-.coin-box{ background:white; color:#166534; padding:8px 15px; border-radius:20px; font-weight:bold; font-size:15px; }
+.top-bar{ background:linear-gradient(90deg, #2563EB, #0EA5E9); color:white; padding:15px; display:flex; justify-content:space-between; align-items:center; }
+.coin-box{ background:white; color:#166534; padding:8px 15px; border-radius:20px; font-weight:bold; font-size:14px; }
+.nav-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; }
+.nav-btn{ background:#F8FAFC; border:1px solid #E2E8F0; padding:14px 5px; border-radius:14px; font-weight:700; font-size:14px; cursor:pointer; }
 .task-bar{ background:#E5E7EB; height:10px; border-radius:10px; margin:10px 0; }
-.task-fill{ background:var(--orange); height:10px; border-radius:10px; width:0%; }
-.game-row{ display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #eee; }
-.game-row:last-child{ border-bottom:none; }
-.small{ font-size:13px; color:#666; }
-.locked{ background:#9CA3AF; color:white; padding:10px 25px; border:none; border-radius:8px; font-size:15px; width:100%; }
+.task-fill{ background:#F97316; height:10px; border-radius:10px; width:0%; }
+.locked{ background:#9CA3AF; color:white; padding:11px; border:none; border-radius:12px; font-size:14px; width:100%; }
+.footer-link{ font-size:13px; color:#2563EB; margin:0 6px; cursor:pointer; }
 </style>
 </head>
 <body>
 
 <div class="top-bar">
-<span>GoldPlay</span>
+<span onclick="location.href='index.html'" style="cursor:pointer; font-weight:800;">GoldPlay</span>
 <span class="coin-box">🪙 0 Coins</span>
-<span onclick="location.href='index.html'" style="cursor:pointer;">Logout</span>
+<span onclick="location.href='profile.html'" style="cursor:pointer;">Profile</span>
 </div>
 
 <div class="card">
 <h2>Welcome, Player!</h2>
-<p class="small">Complete your Referral Task to unlock Withdrawal.</p>
-<h3 style="color:var(--orange);">Referral Task: 0 / 5 Friends</h3>
+<p style="font-size:13px;">Complete your Referral Task to unlock Withdrawal.</p>
+<h3 style="color:#F97316;">Referral Task: 0 / 5 Friends</h3>
 <div class="task-bar"><div class="task-fill"></div></div>
-<p class="small">Invite 5 Friends to complete this task.</p>
-<button class="btn-orange">Invite Friends</button>
+<button class="btn-orange" onclick="location.href='referral.html'">Invite Friends</button>
 </div>
 
 <div class="card">
-<h3>Play & Earn</h3>
-<div class="game-row">
-<div><b>Spin Wheel</b><br><span class="small">Earn up to 50 Coins</span></div>
-<button class="btn-green">Play</button>
-</div>
-<div class="game-row">
-<div><b>Daily Quiz</b><br><span class="small">Earn up to 30 Coins</span></div>
-<button class="btn-green">Play</button>
-</div>
-<div class="game-row">
-<div><b>Watch & Earn</b><br><span class="small">Earn 10 Coins</span></div>
-<button class="btn-green">Start</button>
+<h3>Quick Menu</h3>
+<div class="nav-grid">
+<button class="nav-btn" onclick="location.href='games.html'">🎮 Games</button>
+<button class="nav-btn" onclick="location.href='tasks.html'">✅ Tasks</button>
+<button class="nav-btn" onclick="location.href='referral.html'">👥 Referral</button>
+<button class="nav-btn" onclick="location.href='withdrawal.html'">💰 Withdrawal</button>
+<button class="nav-btn" onclick="location.href='profile.html'">👤 Profile</button>
+<button class="nav-btn" onclick="location.href='support.html'">❓ Support</button>
 </div>
 </div>
 
 <div class="card">
 <h3>Withdrawal</h3>
-<p class="small">Minimum Withdrawal: 1000 Coins</p>
-<p class="small">Your Balance: 0 Coins</p>
-<button class="locked">🔒 Locked - Complete Referral Task</button>
-<p class="small">Withdrawal will unlock after Referral Task.</p>
+<p style="font-size:13px;">Minimum: 1000 Coins | Your Balance: 0 Coins</p>
+<button class="locked" onclick="location.href='withdrawal.html'">🔒 Locked - Complete Referral Task</button>
 </div>
 
 <div class="card">
-<button class="btn-sky" onclick="location.href='index.html'">Back to Home</button>
+<span class="footer-link" onclick="location.href='about.html'">About Us</span> |
+<span class="footer-link" onclick="location.href='contact.html'">Contact Us</span> |
+<span class="footer-link" onclick="location.href='privacy.html'">Privacy</span> |
+<span class="footer-link" onclick="location.href='terms.html'">Terms</span>
+<br><br>
+<button class="btn-sky" onclick="location.href='index.html'">Logout</button>
 </div>
 
 </body>
