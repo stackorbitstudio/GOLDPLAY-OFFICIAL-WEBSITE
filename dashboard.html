@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard - GoldPlay</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.top-bar{ background:var(--blue); color:white; padding:15px; display:flex; justify-content:space-between; align-items:center; }
+.coin-box{ background:white; color:#166534; padding:8px 15px; border-radius:20px; font-weight:bold; font-size:15px; }
+.task-bar{ background:#E5E7EB; height:10px; border-radius:10px; margin:10px 0; }
+.task-fill{ background:var(--orange); height:10px; border-radius:10px; width:0%; }
+.game-row{ display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #eee; }
+.game-row:last-child{ border-bottom:none; }
+.small{ font-size:13px; color:#666; }
+.locked{ background:#9CA3AF; color:white; padding:10px 25px; border:none; border-radius:8px; font-size:15px; width:100%; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+<span>GoldPlay</span>
+<span class="coin-box">🪙 0 Coins</span>
+<span onclick="location.href='index.html'" style="cursor:pointer;">Logout</span>
+</div>
+
+<div class="card">
+<h2>Welcome, Player!</h2>
+<p class="small">Complete your Referral Task to unlock Withdrawal.</p>
+<h3 style="color:var(--orange);">Referral Task: 0 / 5 Friends</h3>
+<div class="task-bar"><div class="task-fill"></div></div>
+<p class="small">Invite 5 Friends to complete this task.</p>
+<button class="btn-orange">Invite Friends</button>
+</div>
+
+<div class="card">
+<h3>Play & Earn</h3>
+<div class="game-row">
+<div><b>Spin Wheel</b><br><span class="small">Earn up to 50 Coins</span></div>
+<button class="btn-green">Play</button>
+</div>
+<div class="game-row">
+<div><b>Daily Quiz</b><br><span class="small">Earn up to 30 Coins</span></div>
+<button class="btn-green">Play</button>
+</div>
+<div class="game-row">
+<div><b>Watch & Earn</b><br><span class="small">Earn 10 Coins</span></div>
+<button class="btn-green">Start</button>
+</div>
+</div>
+
+<div class="card">
+<h3>Withdrawal</h3>
+<p class="small">Minimum Withdrawal: 1000 Coins</p>
+<p class="small">Your Balance: 0 Coins</p>
+<button class="locked">🔒 Locked - Complete Referral Task</button>
+<p class="small">Withdrawal will unlock after Referral Task.</p>
+</div>
+
+<div class="card">
+<button class="btn-sky" onclick="location.href='index.html'">Back to Home</button>
+</div>
+
+</body>
+</html>
