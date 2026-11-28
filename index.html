@@ -1,34 +1,120 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GoldPlay - Play & Earn Gold Coins</title>
-<link rel="stylesheet" href="style.css">
+<title>DollarsPlay - Play More. Achieve More.</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0B0F14;color:#fff}
+a{color:#22C55E;text-decoration:none}
+.top{position:sticky;top:0;background:#0B0F14;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #1E293B}
+.logo{font-weight:900;font-size:20px;letter-spacing:1px} .logo span{color:#22C55E}
+.navlinks{display:none;gap:18px;font-size:13px;color:#94A3B8}
+@media(min-width:800px){.navlinks{display:flex}}
+.btn{border:0;border-radius:10px;padding:12px 18px;font-weight:800;cursor:pointer}
+.btn-green{background:#22C55E;color:#000} .btn-dark{background:#1E293B;color:#fff;border:1px solid #334155}
+.hero{text-align:center;padding:40px 20px 20px}
+.hero h1{font-size:38px;line-height:1.1;margin:10px 0} .hero h1 span{color:#22C55E}
+.hero p{color:#94A3B8}
+.coin-logo{width:110px;height:110px;margin:20px auto;background:#0B0F14;border:3px solid #22C55E;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:58px;color:#22C55E;box-shadow:0 0 40px #22C55E66}
+.card{background:#141B26;border:1px solid #1E293B;border-radius:16px;padding:18px;margin:14px 16px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{background:#1E293B;border-radius:12px;padding:14px;text-align:center}
+.mini b{display:block;margin-top:6px} .mini small{color:#94A3B8}
+input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542;border-radius:10px;color:#fff;margin:8px 0}
+.hidden{display:none}
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mod{background:#141B26;border:1px solid #1E293B;border-radius:14px;padding:14px;cursor:pointer}
+.mod b{display:block;margin:6px 0 2px} .mod small{color:#22C55E}
+.badge{background:#22C55E;color:#000;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:800}
+.footer{text-align:center;color:#64748B;font-size:12px;padding:30px 10px 90px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#141B26;border-top:1px solid #1E293B;display:flex;padding:10px}
+.bottomnav button{flex:1;background:transparent;color:#94A3B8;border:0;font-weight:700} .bottomnav button.active{color:#22C55E}
+</style>
 </head>
 <body>
-<div class="header">GoldPlay</div>
 
-<div class="card">
-<h2>Welcome to GoldPlay</h2>
-<p>Play Games, Complete Tasks, Earn Gold Coins.</p>
-<button class="btn-green" onclick="location.href='signup.html'">Sign Up</button>
-<button class="btn-sky" onclick="location.href='login.html'">Login</button>
+<!-- ============ TOP BAR ============ -->
+<div class="top"><div class="logo">DOLLARS<span>PLAY</span></div><div class="navlinks"><span onclick="showPage('home')">Home</span><span onclick="showPage('features')">Features</span><span onclick="showPage('how')">How It Works</span><span onclick="showPage('about')">About</span><span onclick="showPage('faq')">FAQ</span><span onclick="showPage('contact')">Contact</span></div><button class="btn btn-green" onclick="showPage('login')">Login</button></div>
+
+<!-- ============ LANDING / HOME ============ -->
+<div id="home">
+<div class="hero"><small style="color:#22C55E;letter-spacing:2px;font-weight:800">WELCOME TO DOLLARSPLAY</small><h1>PLAY MORE.<br><span>ACHIEVE MORE.</span></h1><p>Play games, complete tasks, invite friends, and earn coins. Every activity brings you closer to real rewards.</p><div class="coin-logo">$</div><button class="btn btn-green" style="width:100%" onclick="showPage('signup')">Create Account</button><br><br><button class="btn btn-dark" style="width:100%" onclick="showPage('login')">Login</button></div>
+<div class="card"><b>Everything in One Place</b><div class="grid4" style="margin-top:12px"><div class="mini">🎮<b>Games</b><small>Play & Earn</small></div><div class="mini">🎯<b>Tasks</b><small>Complete & Earn</small></div><div class="mini">👥<b>Referrals</b><small>5-Level Network</small></div><div class="mini">💰<b>Rewards</b><small>Wallet & Withdraw</small></div></div></div>
 </div>
 
-<div class="card">
-<h3>How It Works</h3>
-<p>1. Sign Up<br>2. Complete Referral Task<br>3. Earn Coins From Games & Tasks<br>4. Withdraw</p>
-<button class="btn-orange">Withdrawal - After Referral Task</button>
+<!-- ============ FEATURES ============ -->
+<div id="features" class="hidden"><div class="card"><b>Features</b><p style="color:#94A3B8;font-size:13px">Interactive Games, Tasks, 5-Level Referral, Coin System, Wallet, Withdrawals, Community Chat, Profile, Leaderboard, Notifications.</p></div></div>
+
+<!-- ============ HOW IT WORKS ============ -->
+<div id="how" class="hidden"><div class="card"><b>How It Works</b><p style="color:#94A3B8;font-size:13px">01 Create Account &nbsp; 02 Explore Platform &nbsp; 03 Track Your Progress &nbsp; 04 Play Games &nbsp; 05 Complete Tasks &nbsp; 06 Withdraw Rewards</p></div></div>
+
+<!-- ============ ABOUT / FAQ / CONTACT ============ -->
+<div id="about" class="hidden"><div class="card"><b>About DollarsPlay</b><p style="color:#94A3B8;font-size:13px">Our mission is to create a fun and rewarding platform where entertainment meets real opportunity. Play games, complete tasks, build your network, and earn coins along the way.</p></div></div>
+<div id="faq" class="hidden"><div class="card"><b>FAQ</b><p style="color:#94A3B8;font-size:13px">What is a Coin? How does Referral work? How to Withdraw? How to reset Password? - Full FAQ will be loaded from /pages/faq.html</p></div></div>
+<div id="contact" class="hidden"><div class="card"><b>Contact / Support Center</b><input placeholder="Your Name"><input placeholder="Your Email"><input placeholder="Your Message"><button class="btn btn-green" style="width:100%">Send Message</button></div></div>
+
+<!-- ============ SIGNUP ============ -->
+<div id="signup" class="hidden"><div class="card" style="text-align:center"><small style="color:#22C55E;font-weight:800">JOIN DOLLARSPLAY</small><h2>Create Your Account</h2><input placeholder="Full Name"><input placeholder="Email Address"><input placeholder="Password" type="password"><select><option>Pakistan (PKR)</option><option>India (INR)</option><option>USA (USD)</option></select><button class="btn btn-green" style="width:100%" onclick="loginUser()">CREATE ACCOUNT</button><p style="font-size:13px;color:#94A3B8">Already have an account? <a href="#" onclick="showPage('login');return false">Login here</a></p></div></div>
+
+<!-- ============ LOGIN ============ -->
+<div id="login" class="hidden"><div class="card" style="text-align:center"><div class="coin-logo" style="width:70px;height:70px;font-size:34px">$</div><h2>DOLLARSPLAY</h2><p style="color:#94A3B8">Welcome back! Login to your account.</p><input placeholder="Email Address"><input placeholder="Password" type="password"><button class="btn btn-green" style="width:100%" onclick="loginUser()">LOGIN</button><p style="font-size:13px;color:#94A3B8">Don't have an account? <a href="#" onclick="showPage('signup');return false">Create Account</a></p></div></div>
+
+<!-- ============ DASHBOARD - NO MORE 404 ============ -->
+<div id="dashboard" class="hidden">
+<div class="card"><div style="display:flex;justify-content:space-between"><div><b>Welcome back, Player</b><br><small style="color:#94A3B8">Verified Account</small></div><div style="width:38px;height:38px;background:#7C3AED;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900">P</div></div><div style="background:#0B0F14;border-radius:12px;padding:14px;margin-top:14px;text-align:center"><small>Your Coin Balance</small><div style="font-size:30px;font-weight:900;color:#22C55E"><span id="coins">0</span> Coins</div></div><div class="grid4" style="margin-top:12px"><div class="mini">Total Earned<br><b>0 Coins</b></div><div class="mini">Total Withdrawn<br><b>0 Coins</b></div></div></div>
+
+<div class="card"><b>Your Activities</b><div class="mod-grid" id="modulesBox" style="margin-top:12px"></div></div>
+
+<!-- PLUGIN SLOT: GAMES - Files are in Website Repo /games/ -->
+<div class="card"><b>Games - Loaded From Repo</b><p style="color:#94A3B8;font-size:12px">Admin Controls Which Games Show Here</p><div id="games-slot">Loading Games...</div></div>
+
+<!-- PLUGIN SLOT: TASKS - Files are in Website Repo /tasks/ -->
+<div class="card"><b>Tasks - Loaded From Repo</b><p style="color:#94A3B8;font-size:12px">Admin Controls Which Tasks Show Here</p><div id="tasks-slot">Loading Tasks...</div></div>
 </div>
 
-<div class="card">
-<p style="font-size:13px;">
-<span onclick="location.href='about.html'" style="color:#2563EB; cursor:pointer;">About Us</span> |
-<span onclick="location.href='contact.html'" style="color:#2563EB; cursor:pointer;">Contact Us</span> |
-<span onclick="location.href='support.html'" style="color:#2563EB; cursor:pointer;">Support</span> |
-<span onclick="location.href='privacy.html'" style="color:#2563EB; cursor:pointer;">Privacy Policy</span> |
-<span onclick="location.href='terms.html'" style="color:#2563EB; cursor:pointer;">Terms</span>
-</p>
-</div>
+<!-- ============ MODULE VIEWER - Opens Any Module File, No 404 ============ -->
+<div id="moduleView" class="hidden"><div class="card"><button class="btn btn-dark" onclick="showPage('dashboard')">← Back to Dashboard</button><h3 id="moduleTitle">Module</h3><div id="moduleContent">Loading...</div></div></div>
+
+<div class="footer">Privacy Policy | Terms of Service | Cookie Policy | Support<br>© 2026 DollarsPlay. All rights reserved.</div>
+<div class="bottomnav"><button class="active" onclick="showPage('home',this)">Home</button><button onclick="showPage('dashboard',this)">Dashboard</button><button onclick="showPage('login',this)">Login</button><button onclick="showPage('contact',this)">Support</button></div>
+
+<script>
+// ============ CORE ROUTER ============
+function showPage(id,btn){ ['home','features','how','about','faq','contact','signup','login','dashboard','moduleView'].forEach(x=>document.getElementById(x).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); if(btn){ document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); } window.scrollTo(0,0); }
+function loginUser(){ showPage('dashboard'); }
+
+// ============ MODULE REGISTRY - ALL 13 MODULES - ADMIN CONTROLS ACTIVE ============
+// File Path is in Website Repo. Admin Only Turns ON/OFF. No 404 - If File Missing, Show Friendly Message.
+const MODULES = [
+  {name:'Games', icon:'🎮', file:'modules/games.html'},
+  {name:'Tasks', icon:'🎯', file:'modules/tasks.html'},
+  {name:'Referrals', icon:'👥', file:'modules/referrals.html'},
+  {name:'Wallet', icon:'💰', file:'modules/wallet.html'},
+  {name:'Withdrawals', icon:'🏧', file:'modules/withdrawals.html'},
+  {name:'My Profile', icon:'👤', file:'modules/profile.html'},
+  {name:'Community Chat', icon:'💬', file:'modules/chat.html'},
+  {name:'Referral Poke', icon:'🔔', file:'modules/poke.html'},
+  {name:'Notifications', icon:'📩', file:'modules/notifications.html'},
+  {name:'Settings', icon:'⚙️', file:'modules/settings.html'},
+  {name:'Transactions', icon:'🧾', file:'modules/transactions.html'},
+  {name:'Currency Settings', icon:'💱', file:'modules/currency.html'},
+  {name:'Leaderboard', icon:'🏆', file:'modules/leaderboard.html'},
+];
+function renderModules(){ document.getElementById('modulesBox').innerHTML = MODULES.map((m,i)=>`<div class="mod" onclick="openModule(${i})"><div style="font-size:24px">${m.icon}</div><b>${m.name}</b><small>Open →</small></div>`).join(''); }
+function openModule(i){ let m = MODULES[i]; document.getElementById('moduleTitle').innerText = m.name; document.getElementById('moduleContent').innerHTML = `<p style="color:#94A3B8">Loading File: <b>${m.file}</b><br><br>This Module File lives in Website Repo. If Admin has not added it yet, you will see "Coming Soon" instead of 404.</p><div style="background:#1E293B;padding:16px;border-radius:12px;text-align:center">🚧 ${m.name} - Coming Soon / Loading From Repo...</div>`; showPage('moduleView'); }
+
+// ============ GAMES / TASKS PLUGIN LOADER - Files in Website Repo ============
+let GAME_LIST = JSON.parse(localStorage.getItem('dp_games') || '[{"name":"Lucky Spin","file":"games/lucky-spin.html","active":true},{"name":"Daily Quiz","file":"games/quiz.html","active":true}]');
+let TASK_LIST = JSON.parse(localStorage.getItem('dp_tasks') || '[{"name":"Watch Ad","file":"tasks/watch-ad.html","active":true},{"name":"Daily Check-In","file":"tasks/checkin.html","active":true}]');
+function renderPlugins(){
+  let g = GAME_LIST.filter(x=>x.active);
+  document.getElementById('games-slot').innerHTML = g.map(x=>`<div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><b>${x.name}</b><button class="btn btn-green" style="width:auto;padding:8px 14px" onclick="openPlugin('${x.file}','${x.name}')">Play</button></div>`).join('') || 'No Games Active - Admin will add soon';
+  let t = TASK_LIST.filter(x=>x.active);
+  document.getElementById('tasks-slot').innerHTML = t.map(x=>`<div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><b>${x.name}</b><button class="btn btn-green" style="width:auto;padding:8px 14px" onclick="openPlugin('${x.file}','${x.name}')">Start</button></div>`).join('') || 'No Tasks Active - Admin will add soon';
+}
+function openPlugin(file,name){ document.getElementById('moduleTitle').innerText = name; document.getElementById('moduleContent').innerHTML = `<p style="color:#94A3B8">Loading Game/Task File From Website Repo:<br><b>${file}</b></p><div style="background:#1E293B;padding:20px;border-radius:12px;text-align:center">🎮 ${name} - Game File Will Load Here</div>`; showPage('moduleView'); }
+renderModules(); renderPlugins();
+</script>
 </body>
-</html>
+                                                                                                                                                                                                                                                                                   </html>
