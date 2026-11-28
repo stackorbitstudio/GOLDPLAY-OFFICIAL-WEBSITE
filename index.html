@@ -45,7 +45,7 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 .avatar-opt{width:100%;aspect-ratio:1;background:#1E293B;border:2px solid #334155;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer}
 .avatar-opt.selected{border-color:#FACC15;background:#FACC15}
 .upload-label{display:block;background:#1E293B;border:1px dashed #FACC15;border-radius:12px;padding:14px;text-align:center;cursor:pointer;font-size:13px;margin:8px 0}
-/* GOLDPLAY ORIGINAL SIDEBAR - NOT A COPY, OWN IDENTITY */
+/* SIDEBAR - GOLDPLAY STYLE */
 .hamburger{width:40px;height:40px;background:#1E293B;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
 .hamburger span{width:20px;height:2px;background:#FACC15;display:block;border-radius:2px}
 .sidebar-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:50;display:none}
@@ -62,7 +62,8 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 </style>
 </head>
 <body>
-<div class="top"><div class="logo" onclick="goHome()">GOLD<span>PLAY</span></div><div class="navlinks"><span onclick="goHome()">Home</span><span onclick="showPage('features')">Features</span><span onclick="showPage('how')">How It Works</span><span onclick="showPage('about')">About</span><span onclick="showPage('faq')">FAQ</span><span onclick="showPage('contact')">Contact</span></div><div style="display:flex;gap:10px;align-items:center"><div id="topRight"><button class="btn btn-green" onclick="showPage('login')">Login</button></div><div class="hamburger" onclick="openSidebar()"><span></span><span></span><span></span></div></div></div>
+<!-- TOP BAR - NO LOGIN BUTTON HERE NOW, ONLY LOGO + 3 LINES -->
+<div class="top"><div class="logo" onclick="goHome()">GOLD<span>PLAY</span></div><div class="navlinks"><span onclick="goHome()">Home</span><span onclick="showPage('features')">Features</span><span onclick="showPage('how')">How It Works</span><span onclick="showPage('about')">About</span><span onclick="showPage('faq')">FAQ</span><span onclick="showPage('contact')">Contact</span></div><div style="display:flex;gap:10px;align-items:center"><div id="topRight"></div><div class="hamburger" onclick="openSidebar()"><span></span><span></span><span></span></div></div></div>
 
 <div id="home">
 <div class="hero"><small style="color:#FACC15;letter-spacing:2px;font-weight:800">WELCOME TO GOLDPLAY</small><h1>PLAY MORE.<br><span>ACHIEVE MORE.</span></h1><p>Play games, complete tasks, invite friends, and earn coins. Every activity brings you closer to real rewards.</p><div class="coin-logo">G</div><button class="btn btn-green" style="width:100%" onclick="showPage('signup')">Create Account</button><br><br><button class="btn btn-dark" style="width:100%" onclick="showPage('login')">Login</button></div>
@@ -186,10 +187,9 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 
 <div id="moduleView" class="hidden" style="padding-bottom:80px"><div class="card"><button class="btn btn-dark" onclick="goDashboard()">← Back to Dashboard</button><h3 id="moduleTitle">Module</h3><div id="moduleContent">Loading...</div></div></div>
 
-<div class="footer">Privacy Policy | Terms of Service | Cookie Policy | Support<br>© 2026 GoldPlay. All rights reserved.<br><span style="color:#FACC15">VERSION v3.1 - GOLDPLAY ORIGINAL SIDEBAR</span></div>
+<div class="footer">Privacy Policy | Terms of Service | Cookie Policy | Support<br>© 2026 GoldPlay. All rights reserved.</div>
 <div id="bottomBarHost"></div>
 
-<!-- GOLDPLAY ORIGINAL SIDEBAR - IDEA INSPIRED, DESIGN ORIGINAL -->
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 <div class="sidebar" id="sidebar">
 <div class="sidebar-gold-head">
@@ -198,4 +198,6 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 <div style="flex:1;min-width:0">
 <b id="sideName" style="font-size:19px;display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Guest User</b>
 <span id="sideEmail" style="font-size:13px;color:#94A3B8;display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Please Login</span>
-<span style="display:inline-block;background:#FACC1
+<span style="display:inline-block;background:#FACC15;color:#000;font-size:11px;font-weight:800;padding:3px 8px;border-radius:20px;margin-top:8px">🪙 <span id="sideCoins">0</span> Coins</span>
+</div>
+<span style="cursor:pointer;font-s
