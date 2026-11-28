@@ -13,6 +13,7 @@ a{color:#FACC15;text-decoration:none}
 @media(min-width:800px){.navlinks{display:flex}}
 .btn{border:0;border-radius:10px;padding:12px 18px;font-weight:800;cursor:pointer}
 .btn-green{background:#FACC15;color:#000} .btn-dark{background:#1E293B;color:#fff;border:1px solid #334155}
+.btn-red{background:#7F1D1D;color:#fff}
 .hero{text-align:center;padding:40px 20px 20px}
 .hero h1{font-size:38px;line-height:1.1;margin:10px 0} .hero h1 span{color:#FACC15}
 .hero p{color:#94A3B8}
@@ -30,11 +31,38 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 .bottomnav{position:fixed;bottom:0;left:0;right:0;background:#141B26;border-top:1px solid #1E293B;display:flex;padding:10px}
 .bottomnav button{flex:1;background:transparent;color:#94A3B8;border:0;font-weight:700} .bottomnav button.active{color:#FACC15}
 .lock-msg{background:#FEF3C7;color:#92400E;padding:12px;border-radius:10px;font-size:13px;font-weight:700;text-align:center;margin:10px 0}
+.badge{display:inline-block;background:#14532D;color:#BBF7D0;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.badge-red{background:#7F1D1D;color:#FECACA}
+.avatar{width:38px;height:38px;background:#7C3AED;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:16px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.setting-row{background:#0B0F14;border:1px solid #1E293B;border-radius:12px;padding:14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.profile-pic{width:110px;height:110px;border-radius:50%;background:#1E293B;border:3px solid #FACC15;display:flex;align-items:center;justify-content:center;font-size:50px;overflow:hidden;margin:0 auto}
+.profile-pic img{width:100%;height:100%;object-fit:cover}
+.gender-box{display:flex;gap:10px;margin:8px 0}
+.gender-opt{flex:1;background:#0B0F14;border:1px solid #2A3542;border-radius:10px;padding:12px;text-align:center;cursor:pointer;font-weight:700;font-size:13px}
+.gender-opt.selected{background:#FACC15;color:#000;border-color:#FACC15}
+.avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.avatar-opt{width:100%;aspect-ratio:1;background:#1E293B;border:2px solid #334155;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer}
+.avatar-opt.selected{border-color:#FACC15;background:#FACC15}
+.upload-label{display:block;background:#1E293B;border:1px dashed #FACC15;border-radius:12px;padding:14px;text-align:center;cursor:pointer;font-size:13px;margin:8px 0}
+/* GOLDPLAY ORIGINAL SIDEBAR - NOT A COPY, OWN IDENTITY */
+.hamburger{width:40px;height:40px;background:#1E293B;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.hamburger span{width:20px;height:2px;background:#FACC15;display:block;border-radius:2px}
+.sidebar-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:50;display:none}
+.sidebar-overlay.show{display:block}
+.sidebar{position:fixed;top:0;right:0;bottom:0;width:320px;max-width:88%;background:#0F1622;z-index:60;transform:translateX(100%);transition:transform .3s ease;overflow-y:auto;color:#fff;border-left:1px solid #FACC15}
+.sidebar.open{transform:translateX(0)}
+.sidebar-gold-head{background:linear-gradient(135deg,#1A1200 0%,#0B0F14 60%,#FACC15 150%);padding:24px 18px;border-bottom:1px solid #FACC1533}
+.sidebar-gold-pic{width:72px;height:72px;border-radius:18px;background:#1E293B;border:2px solid #FACC15;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden}
+.sidebar-gold-pic img{width:100%;height:100%;object-fit:cover}
+.sidebar-item{padding:14px 18px;display:flex;gap:14px;align-items:center;cursor:pointer;color:#fff;font-size:14px;font-weight:600;border-radius:12px;margin:4px 10px}
+.sidebar-item:active{background:#1E293B}
+.sidebar-icon{width:38px;height:38px;background:#1E293B;border:1px solid #FACC1533;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sidebar-label{font-size:11px;letter-spacing:1px;color:#FACC15;font-weight:800;padding:14px 18px 4px}
 </style>
 </head>
 <body>
-<!-- TOP BAR - SIMPLE, NO POPUP, NO AVATAR -->
-<div class="top"><div class="logo" onclick="goHome()">GOLD<span>PLAY</span></div><div class="navlinks"><span onclick="goHome()">Home</span><span onclick="showPage('features')">Features</span><span onclick="showPage('how')">How It Works</span><span onclick="showPage('about')">About</span><span onclick="showPage('faq')">FAQ</span><span onclick="showPage('contact')">Contact</span></div><button class="btn btn-green" id="topBtn" onclick="topBtnClick()">Login</button></div>
+<div class="top"><div class="logo" onclick="goHome()">GOLD<span>PLAY</span></div><div class="navlinks"><span onclick="goHome()">Home</span><span onclick="showPage('features')">Features</span><span onclick="showPage('how')">How It Works</span><span onclick="showPage('about')">About</span><span onclick="showPage('faq')">FAQ</span><span onclick="showPage('contact')">Contact</span></div><div style="display:flex;gap:10px;align-items:center"><div id="topRight"><button class="btn btn-green" onclick="showPage('login')">Login</button></div><div class="hamburger" onclick="openSidebar()"><span></span><span></span><span></span></div></div></div>
 
 <div id="home">
 <div class="hero"><small style="color:#FACC15;letter-spacing:2px;font-weight:800">WELCOME TO GOLDPLAY</small><h1>PLAY MORE.<br><span>ACHIEVE MORE.</span></h1><p>Play games, complete tasks, invite friends, and earn coins. Every activity brings you closer to real rewards.</p><div class="coin-logo">G</div><button class="btn btn-green" style="width:100%" onclick="showPage('signup')">Create Account</button><br><br><button class="btn btn-dark" style="width:100%" onclick="showPage('login')">Login</button></div>
@@ -54,10 +82,34 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 
 <div id="signup" class="hidden"><div class="card" style="text-align:center"><small style="color:#FACC15;font-weight:800">JOIN GOLDPLAY</small><h2>Create Your Account</h2><input id="suName" placeholder="Full Name"><input id="suEmail" placeholder="Email Address"><input id="suPass" placeholder="Password" type="password"><button class="btn btn-green" style="width:100%" onclick="doSignup()">CREATE ACCOUNT</button><p style="font-size:13px;color:#94A3B8">Already have an account? <a href="#" onclick="showPage('login');return false">Login here</a></p></div></div>
 
-<div id="profileSetup" class="hidden"><div class="card" style="text-align:center"><small style="color:#FACC15;font-weight:800">STEP 2 - CREATE PROFILE</small><h2>Complete Your Profile</h2><p style="color:#94A3B8;font-size:13px">Select your country and currency.</p>
+<div id="profileSetup" class="hidden"><div class="card" style="text-align:center"><small style="color:#FACC15;font-weight:800">STEP 2 - CREATE PROFILE</small><h2>Complete Your Profile</h2>
+<p style="text-align:left;font-weight:800;margin-bottom:4px">Profile Picture</p>
+<div class="profile-pic" id="previewPic">👤</div>
+<label class="upload-label">📷 Upload Your Photo<input type="file" id="photoInput" accept="image/*" style="display:none" onchange="uploadPhoto(event)"></label>
+<p style="font-size:12px;color:#94A3B8">OR Select an Avatar from Below</p>
+<p style="text-align:left;font-weight:800;font-size:13px;margin:10px 0 0">👨 Male Avatars</p>
+<div class="avatar-grid">
+<div class="avatar-opt" onclick="selectAvatar('👨',this)">👨</div>
+<div class="avatar-opt" onclick="selectAvatar('🧔',this)">🧔</div>
+<div class="avatar-opt" onclick="selectAvatar('👦',this)">👦</div>
+<div class="avatar-opt" onclick="selectAvatar('🦸',this)">🦸</div>
+</div>
+<p style="text-align:left;font-weight:800;font-size:13px;margin:10px 0 0">👩 Female Avatars</p>
+<div class="avatar-grid">
+<div class="avatar-opt" onclick="selectAvatar('👩',this)">👩</div>
+<div class="avatar-opt" onclick="selectAvatar('👧',this)">👧</div>
+<div class="avatar-opt" onclick="selectAvatar('👸',this)">👸</div>
+<div class="avatar-opt" onclick="selectAvatar('🦸‍♀️',this)">🦸‍♀️</div>
+</div>
+<p style="text-align:left;font-weight:800;margin-top:14px">Gender</p>
+<div class="gender-box">
+<div class="gender-opt" id="gMale" onclick="selectGender('Male')">👨 Male</div>
+<div class="gender-opt" id="gFemale" onclick="selectGender('Female')">👩 Female</div>
+<div class="gender-opt" id="gOther" onclick="selectGender('Other')">Other</div>
+</div>
 <input id="pfPhone" placeholder="Phone Number (Optional)">
 <select id="pfCountry" onchange="syncCurrency()">
-<option value="USA - USD" selected>United States (USD) - Default</option>
+<option value="USA - USD" selected>United States (USD)</option>
 <option value="Pakistan - PKR">Pakistan (PKR)</option>
 <option value="India - INR">India (INR)</option>
 <option value="United Kingdom - GBP">United Kingdom (GBP)</option>
@@ -89,90 +141,61 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 <option value="South Africa - ZAR">South Africa (ZAR)</option>
 </select>
 <label style="display:block;text-align:left;font-size:12px;color:#94A3B8;margin-top:8px">Your Currency</label>
-<input id="pfCurrency" value="USD - US Dollar" readonly>
+<input id="pfCurrency" value="USD" readonly>
 <button class="btn btn-green" style="width:100%" onclick="saveProfile()">SAVE PROFILE & GO TO DASHBOARD</button>
+<button class="btn btn-dark" style="width:100%;margin-top:10px" onclick="skipProfile()">Skip For Now</button>
 </div></div>
 
-<div id="login" class="hidden"><div class="card" style="text-align:center"><div class="coin-logo" style="width:70px;height:70px;font-size:34px">G</div><h2>GOLDPLAY</h2><p style="color:#94A3B8">Welcome back! Login to your account.</p><div id="loginMsg"></div><input id="liEmail" placeholder="Email Address"><input id="liPass" placeholder="Password" type="password"><div style="text-align:right;margin:4px 0 10px"><a href="#" onclick="showPage('forgot');return false" style="font-size:13px">Forgot Password?</a></div><button class="btn btn-green" style="width:100%" onclick="doLogin()">LOGIN</button><p style="font-size:13px;color:#94A3B8">Don't have an account? <a href="#" onclick="showPage('signup');return false">Create Account</a></p><button class="btn btn-dark" style="width:100%;margin-top:8px" onclick="clearAll()">Reset / Clear Stuck Data</button></div></div>
+<div id="login" class="hidden"><div class="card" style="text-align:center"><div class="coin-logo" style="width:70px;height:70px;font-size:34px">G</div><h2>GOLDPLAY</h2><p style="color:#94A3B8">Welcome back! Login to your account.</p><div id="loginMsg"></div><input id="liEmail" placeholder="Email Address"><input id="liPass" placeholder="Password" type="password"><div style="text-align:right;margin:4px 0 10px"><a href="#" onclick="showPage('forgot');return false" style="font-size:13px">Forgot Password?</a></div><button class="btn btn-green" style="width:100%" onclick="doLogin()">LOGIN</button><p style="font-size:13px;color:#94A3B8">Don't have an account? <a href="#" onclick="showPage('signup');return false">Create Account</a></p><button class="btn btn-dark" style="width:100%;margin-top:8px" onclick="clearAll()">Reset / Clear Old Data</button></div></div>
 
 <div id="forgot" class="hidden"><div class="card" style="text-align:center"><h2>Forgot Password?</h2><p style="color:#94A3B8;font-size:13px">Enter your email. We will send you a reset link.</p><input id="fpEmail" placeholder="Email Address"><button class="btn btn-green" style="width:100%" onclick="doForgot()">SEND RESET LINK</button><p style="font-size:13px"><a href="#" onclick="showPage('login');return false">Back to Login</a></p><div id="fpMsg"></div></div></div>
 
 <div id="dashboard" class="hidden" style="padding-bottom:80px">
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>Welcome back, <span id="userName">Player</span></b><br><small style="color:#94A3B8">Verified Account - <span id="userCurrency">USD</span></small></div><button class="btn btn-dark" style="width:auto;padding:8px 12px" onclick="doLogout()">Logout</button></div><div style="background:#0B0F14;border-radius:12px;padding:14px;margin-top:14px;text-align:center"><small>Your Coin Balance</small><div style="font-size:30px;font-weight:900;color:#FACC15"><span id="coins">0</span> Coins</div></div><div class="grid4" style="margin-top:12px"><div class="mini">Total Earned<br><b>0 Coins</b></div><div class="mini">Total Withdrawn<br><b>0 Coins</b></div></div></div>
+<div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="profile-pic" style="width:50px;height:50px;font-size:24px;margin:0" id="dashPic">👤</div><div><b>Welcome back, <span id="userName">Player</span></b><br><small style="color:#94A3B8">Account Status: <span id="profileStatus"></span> - <span id="userCurrency">USD</span> - <span id="userGender">-</span></small></div></div><div style="background:#0B0F14;border-radius:12px;padding:14px;margin-top:14px;text-align:center"><small>Your Coin Balance</small><div style="font-size:30px;font-weight:900;color:#FACC15"><span id="coins">0</span> Coins</div></div><div class="grid4" style="margin-top:12px"><div class="mini">Total Earned<br><b>0 Coins</b></div><div class="mini">Total Withdrawn<br><b>0 Coins</b></div></div></div>
 <div class="card"><b>Your Activities</b><div class="mod-grid" id="modulesBox" style="margin-top:12px"></div></div>
 <div class="card"><b>Games</b><div id="games-slot">Loading Games...</div></div>
 <div class="card"><b>Tasks</b><div id="tasks-slot">Loading Tasks...</div></div>
 </div>
 
+<div id="wallet" class="hidden" style="padding-bottom:80px">
+<div class="card"><h2>💰 Wallet</h2><p style="color:#94A3B8;font-size:13px">Your balance, earnings and history.</p><div style="background:#0B0F14;border-radius:12px;padding:16px;text-align:center"><small>Available Balance</small><div style="font-size:30px;font-weight:900;color:#FACC15">0 Coins - <span class="walletCur">USD</span></div><small>Profile: <span id="walletProfileStatus"></span></small></div><div style="margin-top:14px"><button class="btn btn-green" style="width:100%" onclick="tryWithdraw()">Withdraw Now</button><div id="withdrawMsg"></div><button class="btn btn-dark" style="width:100%;margin-top:10px" onclick="goDashboard()">Back to Dashboard</button></div></div>
+<div class="card"><b>Recent Transactions</b><p style="color:#94A3B8;font-size:13px">No transactions yet.</p></div>
+</div>
+
+<div id="profile" class="hidden" style="padding-bottom:80px">
+<div class="card" style="text-align:center"><div class="profile-pic" id="profileAvatar">👤</div><h2 id="profileName">Player</h2><p style="color:#94A3B8;font-size:13px" id="profileEmail">Email</p><span id="profileStatus2"></span><br><br><button class="btn btn-green" style="width:100%" onclick="showPage('settings')">Open Settings</button></div>
+<div class="card"><b>My Info</b><p style="color:#94A3B8;font-size:13px">Gender: <b id="profileGender">-</b><br>Country: <span id="profileCountry">USA - USD</span><br>Currency: <span id="profileCurrency">USD</span></p><button class="btn btn-dark" style="width:100%" onclick="showPage('profileSetup')">Edit Profile / Change Photo</button></div>
+</div>
+
+<div id="settings" class="hidden" style="padding-bottom:80px">
+<div class="card"><h2>⚙️ Settings</h2><p style="color:#94A3B8;font-size:13px">Manage your account</p>
+<div class="setting-row" onclick="showPage('profile')"><span>👤 My Profile</span><span>›</span></div>
+<div class="setting-row" onclick="showPage('profileSetup')"><span>✏️ Edit Profile</span><span>›</span></div>
+<div class="setting-row" onclick="showPage('profileSetup')"><span>💱 Currency Settings</span><span>›</span></div>
+<div class="setting-row" onclick="showPage('forgot')"><span>🔑 Change Password</span><span>›</span></div>
+<div class="setting-row" onclick="showPage('contact')"><span>📩 Support / Help</span><span>›</span></div>
+<div class="setting-row"><span>🔔 Notifications</span><span>ON</span></div>
+<div class="setting-row"><span>🌐 Language</span><span>English</span></div>
+<div style="margin-top:20px;border-top:1px solid #334155;padding-top:16px">
+<p style="text-align:center;color:#94A3B8;font-size:12px">Account Actions</p>
+<button class="btn btn-red" style="width:100%" onclick="doLogout()">🚪 Logout</button>
+</div>
+<button class="btn btn-dark" style="width:100%;margin-top:12px" onclick="goDashboard()">Back to Dashboard</button>
+</div>
+</div>
+
 <div id="moduleView" class="hidden" style="padding-bottom:80px"><div class="card"><button class="btn btn-dark" onclick="goDashboard()">← Back to Dashboard</button><h3 id="moduleTitle">Module</h3><div id="moduleContent">Loading...</div></div></div>
 
-<div class="footer">Privacy Policy | Terms of Service | Cookie Policy | Support<br>© 2026 GoldPlay. All rights reserved.</div>
+<div class="footer">Privacy Policy | Terms of Service | Cookie Policy | Support<br>© 2026 GoldPlay. All rights reserved.<br><span style="color:#FACC15">VERSION v3.1 - GOLDPLAY ORIGINAL SIDEBAR</span></div>
 <div id="bottomBarHost"></div>
 
-<script>
-function isLoggedIn(){ try{ return localStorage.getItem('gp_logged')==='1'; }catch(e){ return false; } }
-function showPage(id){
-  if((id==='dashboard'||id==='moduleView') && !isLoggedIn()){
-    var m=document.getElementById('loginMsg'); if(m) m.innerHTML='<div class="lock-msg">🔒 Please Login First to Open Dashboard.</div>';
-    id='login';
-  }
-  var pages=['home','features','how','about','faq','contact','signup','login','dashboard','moduleView','profileSetup','forgot'];
-  for(var i=0;i<pages.length;i++){ var el=document.getElementById(pages[i]); if(el) el.classList.add('hidden'); }
-  var target=document.getElementById(id); if(target) target.classList.remove('hidden');
-  refreshUI(); window.scrollTo(0,0);
-}
-function goHome(){
-  // Login user Home dabaye to Dashboard me rahega, Website Home par nahi jayega - Koi Popup nahi
-  if(isLoggedIn()){ showPage('dashboard'); return; }
-  showPage('home');
-}
-function goDashboard(){ if(!isLoggedIn()){ showPage('login'); return; } showPage('dashboard'); }
-function refreshUI(){
-  var topBtn=document.getElementById('topBtn');
-  if(topBtn) topBtn.innerText = isLoggedIn() ? 'Logout' : 'Login';
-  var host=document.getElementById('bottomBarHost');
-  if(host){
-    if(!isLoggedIn()){ host.innerHTML=''; }
-    else{ host.innerHTML='<div class="bottomnav"><button onclick="goDashboard()">Dashboard</button><button onclick="goDashboard()">Wallet</button><button onclick="showPage(\'contact\')">Support</button><button onclick="doLogout()">Logout</button></div>'; }
-  }
-  var n=localStorage.getItem('gp_name')||'Player'; var un=document.getElementById('userName'); if(un) un.innerText=n;
-  var c=localStorage.getItem('gp_currency')||'USD'; var uc=document.getElementById('userCurrency'); if(uc) uc.innerText=c;
-}
-function topBtnClick(){ if(isLoggedIn()){ doLogout(); } else { showPage('login'); } }
-function tryOpenAd(name){ if(isLoggedIn()){ goDashboard(); return; } var m=document.getElementById('loginMsg'); if(m) m.innerHTML='<div class="lock-msg">🔒 Please Login First to Access '+name+'.</div>'; showPage('login'); }
-function syncCurrency(){ var sel=document.getElementById('pfCountry'); if(!sel) return; var v=sel.value; var cur=v.split(' - ')[1]||'USD'; var inp=document.getElementById('pfCurrency'); if(inp) inp.value=cur; }
-function doSignup(){
-  var name=document.getElementById('suName').value.trim()||'Player';
-  var email=document.getElementById('suEmail').value.trim();
-  if(!email){ alert('Please Enter Email'); return; }
-  localStorage.setItem('gp_logged','1'); localStorage.setItem('gp_name',name); localStorage.setItem('gp_email',email);
-  showPage('profileSetup');
-}
-function saveProfile(){
-  var sel=document.getElementById('pfCountry'); var cur='USD'; if(sel){ cur=sel.value.split(' - ')[1]||'USD'; localStorage.setItem('gp_country',sel.value); }
-  localStorage.setItem('gp_currency',cur); showPage('dashboard');
-}
-function doLogin(){
-  var email=document.getElementById('liEmail').value.trim();
-  if(!email){ alert('Please Enter Email'); return; }
-  localStorage.setItem('gp_logged','1');
-  if(localStorage.getItem('gp_currency')){ showPage('dashboard'); } else { showPage('profileSetup'); }
-}
-function doForgot(){ var e=document.getElementById('fpEmail').value.trim(); if(!e){ alert('Please Enter Email'); return; } document.getElementById('fpMsg').innerHTML='<div class="lock-msg">✅ Reset link sent to '+e+'</div>'; }
-function doLogout(){ localStorage.removeItem('gp_logged'); showPage('home'); }
-function clearAll(){ localStorage.clear(); alert('Cleared. Now try again.'); location.reload(); }
-var MODULES=[
-  {name:'Games',icon:'🎮'},{name:'Tasks',icon:'🎯'},{name:'Referrals',icon:'👥'},{name:'Wallet',icon:'💰'},{name:'Withdrawals',icon:'🏧'},{name:'My Profile',icon:'👤'},{name:'Community Chat',icon:'💬'},{name:'Referral Poke',icon:'🔔'},{name:'Notifications',icon:'📩'},{name:'Settings',icon:'⚙️'},{name:'Transactions',icon:'🧾'},{name:'Currency Settings',icon:'💱'},{name:'Leaderboard',icon:'🏆'}
-];
-function renderModules(){ var box=document.getElementById('modulesBox'); if(!box) return; var html=''; for(var i=0;i<MODULES.length;i++){ html+='<div class="mod" onclick="openModule('+i+')"><div style="font-size:24px">'+MODULES[i].icon+'</div><b>'+MODULES[i].name+'</b><small>Open →</small></div>'; } box.innerHTML=html; }
-function openModule(i){ if(!isLoggedIn()){ showPage('login'); return; } document.getElementById('moduleTitle').innerText=MODULES[i].name; document.getElementById('moduleContent').innerHTML='<div style="background:#1E293B;padding:16px;border-radius:12px;text-align:center">🚧 '+MODULES[i].name+' - Coming Soon</div>'; showPage('moduleView'); }
-function renderPlugins(){
-  var g=document.getElementById('games-slot'); if(g) g.innerHTML='<div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between"><b>Bubble Shooter</b><button class="btn btn-green" style="width:auto;padding:8px 14px" onclick="openGame(\'games/bubble.html\',\'Bubble Shooter\')">Play</button></div><div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between"><b>Puzzle</b><button class="btn btn-green" style="width:auto;padding:8px 14px" onclick="openGame(\'games/puzzle.html\',\'Puzzle\')">Play</button></div><div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between"><b>Runner</b><button class="btn btn-green" style="width:auto;padding:8px 14px" onclick="openGame(\'games/runner.html\',\'Runner\')">Play</button></div><div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between"><b>Slot Machine</b><button class="btn btn-green" style="width:auto;padding:8px 14px" onclick="openGame(\'games/slot.html\',\'Slot Machine\')">Play</button></div>';
-  var t=document.getElementById('tasks-slot'); if(t) t.innerHTML='<div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between"><b>Watch Ad</b><button class="btn btn-green" style="width:auto;padding:8px 14px">Start</button></div><div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between"><b>Daily Check-In</b><button class="btn btn-green" style="width:auto;padding:8px 14px">Start</button></div>';
-}
-function openGame(file,name){ if(!isLoggedIn()){ showPage('login'); return; } document.getElementById('moduleTitle').innerText=name; document.getElementById('moduleContent').innerHTML='<div style="background:#1E293B;padding:20px;border-radius:12px;text-align:center">🎮 '+name+'<br><br><a href="'+file+'" style="color:#FACC15;font-weight:800">Open Game File →</a></div>'; showPage('moduleView'); }
-renderModules(); renderPlugins(); syncCurrency();
-if(isLoggedIn() && localStorage.getItem('gp_currency')){ showPage('dashboard'); } else if(isLoggedIn()){ showPage('profileSetup'); } else { showPage('home'); }
-</script>
-</body>
-                                                                        </html>
+<!-- GOLDPLAY ORIGINAL SIDEBAR - IDEA INSPIRED, DESIGN ORIGINAL -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<div class="sidebar" id="sidebar">
+<div class="sidebar-gold-head">
+<div style="display:flex;gap:14px;align-items:center">
+<div class="sidebar-gold-pic" id="sidePic">👤</div>
+<div style="flex:1;min-width:0">
+<b id="sideName" style="font-size:19px;display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Guest User</b>
+<span id="sideEmail" style="font-size:13px;color:#94A3B8;display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Please Login</span>
+<span style="display:inline-block;background:#FACC1
