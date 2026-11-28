@@ -31,12 +31,13 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 .bottomnav button{flex:1;background:transparent;color:#94A3B8;border:0;font-weight:700} .bottomnav button.active{color:#FACC15}
 .lock-msg{background:#FEF3C7;color:#92400E;padding:12px;border-radius:10px;font-size:13px;font-weight:700;text-align:center;margin:10px 0}
 .avatar{width:38px;height:38px;background:#7C3AED;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer}
-.popup{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+/* POPUP FIX - AB ATAKEGA NAHI */
+.popup{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:999;padding:20px}
+.popup.show{display:flex}
 .popup-box{background:#141B26;border:1px solid #334155;border-radius:16px;padding:22px;width:100%;max-width:340px;text-align:center}
 </style>
 </head>
 <body>
-<!-- TOP BAR - LOGIN / PROFILE LOGIC FIXED -->
 <div class="top"><div class="logo" onclick="handleLogoClick()">GOLD<span>PLAY</span></div><div class="navlinks" id="topNavLinks"><span onclick="handleHomeClick()">Home</span><span onclick="showPage('features')">Features</span><span onclick="showPage('how')">How It Works</span><span onclick="showPage('about')">About</span><span onclick="showPage('faq')">FAQ</span><span onclick="showPage('contact')">Contact</span></div><div id="topRight"></div></div>
 
 <div id="home">
@@ -51,13 +52,13 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 
 <div id="features" class="hidden"><div class="card"><b>Features</b><p style="color:#94A3B8;font-size:13px">Interactive Games, Tasks, 5-Level Referral, Coin System, Wallet, Withdrawals, Community Chat, Profile, Leaderboard, Notifications.</p></div></div>
 <div id="how" class="hidden"><div class="card"><b>How It Works</b><p style="color:#94A3B8;font-size:13px">01 Create Account &nbsp; 02 Explore Platform &nbsp; 03 Track Your Progress &nbsp; 04 Play Games &nbsp; 05 Complete Tasks &nbsp; 06 Withdraw Rewards</p></div></div>
-<div id="about" class="hidden"><div class="card"><b>About GoldPlay</b><p style="color:#94A3B8;font-size:13px">Our mission is to create a fun and rewarding platform where entertainment meets real opportunity. Play games, complete tasks, build your network, and earn coins along the way.</p></div></div>
+<div id="about" class="hidden"><div class="card"><b>About GoldPlay</b><p style="color:#94A3B8;font-size:13px">Our mission is to create a fun and rewarding platform where entertainment meets real opportunity.</p></div></div>
 <div id="faq" class="hidden"><div class="card"><b>FAQ</b><p style="color:#94A3B8;font-size:13px">What is a Coin? How does Referral work? How to Withdraw? How to reset Password?</p></div></div>
 <div id="contact" class="hidden"><div class="card"><b>Contact / Support Center</b><input placeholder="Your Name"><input placeholder="Your Email"><input placeholder="Your Message"><button class="btn btn-green" style="width:100%">Send Message</button></div></div>
 
 <div id="signup" class="hidden"><div class="card" style="text-align:center"><small style="color:#FACC15;font-weight:800">JOIN GOLDPLAY</small><h2>Create Your Account</h2><input id="suName" placeholder="Full Name"><input id="suEmail" placeholder="Email Address"><input id="suPass" placeholder="Password" type="password"><button class="btn btn-green" style="width:100%" onclick="doSignup()">CREATE ACCOUNT</button><p style="font-size:13px;color:#94A3B8">Already have an account? <a href="#" onclick="showPage('login');return false">Login here</a></p></div></div>
 
-<div id="profileSetup" class="hidden"><div class="card" style="text-align:center"><small style="color:#FACC15;font-weight:800">STEP 2 - CREATE PROFILE</small><h2>Complete Your Profile</h2><p style="color:#94A3B8;font-size:13px">Select your country and currency. You can change it later in Settings.</p>
+<div id="profileSetup" class="hidden"><div class="card" style="text-align:center"><small style="color:#FACC15;font-weight:800">STEP 2 - CREATE PROFILE</small><h2>Complete Your Profile</h2><p style="color:#94A3B8;font-size:13px">Select your country and currency.</p>
 <input id="pfPhone" placeholder="Phone Number (Optional)">
 <select id="pfCountry" onchange="syncCurrency()">
 <option value="USA - USD" selected>United States (USD) - Default</option>
@@ -96,10 +97,8 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 <button class="btn btn-green" style="width:100%" onclick="saveProfile()">SAVE PROFILE & GO TO DASHBOARD</button>
 </div></div>
 
-<!-- LOGIN WITH FORGOT PASSWORD -->
 <div id="login" class="hidden"><div class="card" style="text-align:center"><div class="coin-logo" style="width:70px;height:70px;font-size:34px">G</div><h2>GOLDPLAY</h2><p style="color:#94A3B8">Welcome back! Login to your account.</p><div id="loginMsg"></div><input id="liEmail" placeholder="Email Address"><input id="liPass" placeholder="Password" type="password"><div style="text-align:right;margin:4px 0 10px"><a href="#" onclick="showPage('forgot');return false" style="font-size:13px">Forgot Password?</a></div><button class="btn btn-green" style="width:100%" onclick="doLogin()">LOGIN</button><p style="font-size:13px;color:#94A3B8">Don't have an account? <a href="#" onclick="showPage('signup');return false">Create Account</a></p></div></div>
 
-<!-- FORGOT PASSWORD PAGE -->
 <div id="forgot" class="hidden"><div class="card" style="text-align:center"><h2>Forgot Password?</h2><p style="color:#94A3B8;font-size:13px">Enter your email. We will send you a reset link.</p><input id="fpEmail" placeholder="Email Address"><button class="btn btn-green" style="width:100%" onclick="doForgot()">SEND RESET LINK</button><p style="font-size:13px"><a href="#" onclick="showPage('login');return false">Back to Login</a></p><div id="fpMsg"></div></div></div>
 
 <div id="dashboard" class="hidden" style="padding-bottom:80px">
@@ -114,8 +113,8 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 <div class="footer">Privacy Policy | Terms of Service | Cookie Policy | Support<br>© 2026 GoldPlay. All rights reserved.</div>
 <div id="bottomBarHost"></div>
 
-<!-- LOGOUT / HOME POPUP -->
-<div id="logoutPopup" class="popup hidden"><div class="popup-box"><h3 id="popupTitle">Logout?</h3><p id="popupText" style="color:#94A3B8;font-size:13px">Do you want to logout and go to Home?</p><button class="btn btn-green" style="width:100%" id="popupYesBtn" onclick="confirmPopupYes()">Yes, Logout</button><br><br><button class="btn btn-dark" style="width:100%" onclick="closePopup()">No, Stay Here</button></div></div>
+<!-- POPUP - AB DEFAULT HIDDEN HAI, SIRF .show LAGNE PAR KHULEGA -->
+<div id="logoutPopup" class="popup"><div class="popup-box"><h3 id="popupTitle">Logout?</h3><p id="popupText" style="color:#94A3B8;font-size:13px">Do you want to logout and go to Home?</p><button class="btn btn-green" style="width:100%" id="popupYesBtn" onclick="confirmPopupYes()">Yes, Logout</button><br><br><button class="btn btn-dark" style="width:100%" onclick="closePopup()">No, Stay Here</button></div></div>
 
 <script>
 let popupAction = 'logout-home';
@@ -124,7 +123,6 @@ function updateTopBar(){
   let host = document.getElementById('topRight');
   let links = document.getElementById('topNavLinks');
   if(isLoggedIn()){
-    // Login ke baad - Upar Logout nahi, sirf Avatar
     host.innerHTML = '<div class="avatar" onclick="showLogoutPopup()">'+(localStorage.getItem('gp_name')||'P').charAt(0).toUpperCase()+'</div>';
     links.innerHTML = '<span onclick="handleHomeClick()">Home</span><span onclick="goDashboard()">Dashboard</span><span onclick="goDashboard()">Wallet</span><span onclick="showPage(\'contact\')">Support</span>';
   } else {
@@ -147,14 +145,13 @@ function showPage(id,btn){
   if(btn){ document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
   updateTopBar(); updateBottomBar(); window.scrollTo(0,0);
 }
-// HOME BUTTON LOGIC - Login user ko seedha Home nahi bhejega, Popup poochega
 function handleHomeClick(btn){
   if(isLoggedIn()){
     popupAction='logout-home';
     document.getElementById('popupTitle').innerText='Go to Home?';
     document.getElementById('popupText').innerText='You are logged in. Do you want to logout and go to Website Home?';
     document.getElementById('popupYesBtn').innerText='Yes, Logout & Go Home';
-    document.getElementById('logoutPopup').classList.remove('hidden');
+    document.getElementById('logoutPopup').classList.add('show');
     return;
   }
   showPage('home',btn);
@@ -165,48 +162,18 @@ function showLogoutPopup(){
   document.getElementById('popupTitle').innerText='Logout?';
   document.getElementById('popupText').innerText='Do you want to logout from your account?';
   document.getElementById('popupYesBtn').innerText='Yes, Logout';
-  document.getElementById('logoutPopup').classList.remove('hidden');
+  document.getElementById('logoutPopup').classList.add('show');
 }
-function closePopup(){ document.getElementById('logoutPopup').classList.add('hidden'); }
-function confirmPopupYes(){
-  closePopup(); doLogout();
-  if(popupAction==='logout-home'){ showPage('home'); }
-}
-function tryOpenAd(name){
-  if(isLoggedIn()){ goDashboard(); return; }
-  document.getElementById('loginMsg').innerHTML = '<div class="lock-msg">🔒 Please Login First to Access '+name+'.</div>';
-  showPage('login');
-}
+function closePopup(){ document.getElementById('logoutPopup').classList.remove('show'); }
+function confirmPopupYes(){ closePopup(); doLogout(); if(popupAction==='logout-home'){ showPage('home'); } }
+function tryOpenAd(name){ if(isLoggedIn()){ goDashboard(); return; } document.getElementById('loginMsg').innerHTML = '<div class="lock-msg">🔒 Please Login First to Access '+name+'.</div>'; showPage('login'); }
 function goDashboard(btn){ if(!isLoggedIn()){ showPage('login'); document.getElementById('loginMsg').innerHTML='<div class="lock-msg">🔒 Please Login First to Open Dashboard.</div>'; return; } showPage('dashboard',btn); }
 function syncCurrency(){ let v = document.getElementById('pfCountry').value; let cur = v.split(' - ')[1] || 'USD'; document.getElementById('pfCurrency').value = cur + ' - ' + v.split(' - ')[0]; }
-function doSignup(){
-  let name=document.getElementById('suName').value.trim()||'Player';
-  let email=document.getElementById('suEmail').value.trim();
-  if(!email){ alert('Please Enter Email'); return; }
-  localStorage.setItem('gp_logged','1'); localStorage.setItem('gp_name',name); localStorage.setItem('gp_email',email);
-  updateTopBar(); showPage('profileSetup');
-}
-function saveProfile(){
-  let country = document.getElementById('pfCountry').value;
-  let cur = country.split(' - ')[1] || 'USD';
-  localStorage.setItem('gp_country',country); localStorage.setItem('gp_currency',cur);
-  document.getElementById('userCurrency').innerText = cur;
-  updateTopBar(); updateBottomBar(); showPage('dashboard');
-}
-function doLogin(){
-  let email=document.getElementById('liEmail').value.trim();
-  if(!email){ alert('Please Enter Email'); return; }
-  localStorage.setItem('gp_logged','1'); localStorage.setItem('gp_name',localStorage.getItem('gp_name')||'Player');
-  updateTopBar(); updateBottomBar();
-  if(localStorage.getItem('gp_currency')){ document.getElementById('userCurrency').innerText = localStorage.getItem('gp_currency'); showPage('dashboard'); } else { showPage('profileSetup'); }
-}
-function doForgot(){
-  let e=document.getElementById('fpEmail').value.trim();
-  if(!e){ alert('Please Enter Email'); return; }
-  document.getElementById('fpMsg').innerHTML='<div class="lock-msg">✅ Reset link sent to '+e+' - Please check your email.</div>';
-}
+function doSignup(){ let name=document.getElementById('suName').value.trim()||'Player'; let email=document.getElementById('suEmail').value.trim(); if(!email){ alert('Please Enter Email'); return; } localStorage.setItem('gp_logged','1'); localStorage.setItem('gp_name',name); localStorage.setItem('gp_email',email); updateTopBar(); showPage('profileSetup'); }
+function saveProfile(){ let country = document.getElementById('pfCountry').value; let cur = country.split(' - ')[1] || 'USD'; localStorage.setItem('gp_country',country); localStorage.setItem('gp_currency',cur); document.getElementById('userCurrency').innerText = cur; updateTopBar(); updateBottomBar(); showPage('dashboard'); }
+function doLogin(){ let email=document.getElementById('liEmail').value.trim(); if(!email){ alert('Please Enter Email'); return; } localStorage.setItem('gp_logged','1'); localStorage.setItem('gp_name',localStorage.getItem('gp_name')||'Player'); updateTopBar(); updateBottomBar(); if(localStorage.getItem('gp_currency')){ document.getElementById('userCurrency').innerText = localStorage.getItem('gp_currency'); showPage('dashboard'); } else { showPage('profileSetup'); } }
+function doForgot(){ let e=document.getElementById('fpEmail').value.trim(); if(!e){ alert('Please Enter Email'); return; } document.getElementById('fpMsg').innerHTML='<div class="lock-msg">✅ Reset link sent to '+e+' - Please check your email.</div>'; }
 function doLogout(){ localStorage.removeItem('gp_logged'); updateTopBar(); updateBottomBar(); }
-function handleTopBtn(){ if(isLoggedIn()){ showLogoutPopup(); } else { showPage('login'); } }
 const MODULES = [
   {name:'Games', icon:'🎮', file:'modules/games.html'},
   {name:'Tasks', icon:'🎯', file:'modules/tasks.html'},
@@ -228,4 +195,6 @@ let GAME_LIST = JSON.parse(localStorage.getItem('gp_games') || '[{"name":"Bubble
 let TASK_LIST = JSON.parse(localStorage.getItem('gp_tasks') || '[{"name":"Watch Ad","file":"tasks/watch-ad.html","active":true},{"name":"Daily Check-In","file":"tasks/checkin.html","active":true}]');
 function renderPlugins(){
   let g = GAME_LIST.filter(x=>x.active);
-  document.getElementById('games-slot').innerHTML = g.map(x=>`<div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><b>${x.name}
+  document.getElementById('games-slot').innerHTML = g.map(x=>`<div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><b>${x.name}</b><button class="btn btn-green" style="width:auto;padding:8px 14px" onclick="openPlugin('${x.file}','${x.name}')">Play</button></div>`).join('') || 'No Games Active';
+  let t = TASK_LIST.filter(x=>x.active);
+  document.getElementById('tasks-slot').innerHTML = t.map(x=>`<div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><b>
