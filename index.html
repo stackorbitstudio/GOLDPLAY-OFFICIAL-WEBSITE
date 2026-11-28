@@ -35,7 +35,6 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 <body>
 <div class="top"><div class="logo">GOLD<span>PLAY</span></div><div class="navlinks"><span onclick="showPage('home')">Home</span><span onclick="showPage('features')">Features</span><span onclick="showPage('how')">How It Works</span><span onclick="showPage('about')">About</span><span onclick="showPage('faq')">FAQ</span><span onclick="showPage('contact')">Contact</span></div><button class="btn btn-green" id="topLoginBtn" onclick="handleTopBtn()">Login</button></div>
 
-<!-- WEBSITE HOME - ONLY ADVERTISEMENT -->
 <div id="home">
 <div class="hero"><small style="color:#FACC15;letter-spacing:2px;font-weight:800">WELCOME TO GOLDPLAY</small><h1>PLAY MORE.<br><span>ACHIEVE MORE.</span></h1><p>Play games, complete tasks, invite friends, and earn coins. Every activity brings you closer to real rewards.</p><div class="coin-logo">G</div><button class="btn btn-green" style="width:100%" onclick="showPage('signup')">Create Account</button><br><br><button class="btn btn-dark" style="width:100%" onclick="showPage('login')">Login</button></div>
 <div class="card"><b>Everything in One Place - Tap to Explore</b><div class="grid4" style="margin-top:12px">
@@ -52,13 +51,53 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 <div id="faq" class="hidden"><div class="card"><b>FAQ</b><p style="color:#94A3B8;font-size:13px">What is a Coin? How does Referral work? How to Withdraw? How to reset Password?</p></div></div>
 <div id="contact" class="hidden"><div class="card"><b>Contact / Support Center</b><input placeholder="Your Name"><input placeholder="Your Email"><input placeholder="Your Message"><button class="btn btn-green" style="width:100%">Send Message</button></div></div>
 
-<div id="signup" class="hidden"><div class="card" style="text-align:center"><small style="color:#FACC15;font-weight:800">JOIN GOLDPLAY</small><h2>Create Your Account</h2><input id="suName" placeholder="Full Name"><input id="suEmail" placeholder="Email Address"><input id="suPass" placeholder="Password" type="password"><select><option>Pakistan (PKR)</option><option>India (INR)</option><option>USA (USD)</option></select><button class="btn btn-green" style="width:100%" onclick="doSignup()">CREATE ACCOUNT</button><p style="font-size:13px;color:#94A3B8">Already have an account? <a href="#" onclick="showPage('login');return false">Login here</a></p></div></div>
+<!-- CREATE ACCOUNT - NO CURRENCY HERE -->
+<div id="signup" class="hidden"><div class="card" style="text-align:center"><small style="color:#FACC15;font-weight:800">JOIN GOLDPLAY</small><h2>Create Your Account</h2><input id="suName" placeholder="Full Name"><input id="suEmail" placeholder="Email Address"><input id="suPass" placeholder="Password" type="password"><button class="btn btn-green" style="width:100%" onclick="doSignup()">CREATE ACCOUNT</button><p style="font-size:13px;color:#94A3B8">Already have an account? <a href="#" onclick="showPage('login');return false">Login here</a></p></div></div>
+
+<!-- CREATE PROFILE - CURRENCY HERE - 30 COUNTRIES - DEFAULT USD -->
+<div id="profileSetup" class="hidden"><div class="card" style="text-align:center"><small style="color:#FACC15;font-weight:800">STEP 2 - CREATE PROFILE</small><h2>Complete Your Profile</h2><p style="color:#94A3B8;font-size:13px">Select your country and currency. You can change it later in Settings.</p>
+<input id="pfPhone" placeholder="Phone Number (Optional)">
+<select id="pfCountry" onchange="syncCurrency()">
+<option value="USA - USD" selected>United States (USD) - Default</option>
+<option value="Pakistan - PKR">Pakistan (PKR)</option>
+<option value="India - INR">India (INR)</option>
+<option value="United Kingdom - GBP">United Kingdom (GBP)</option>
+<option value="Canada - CAD">Canada (CAD)</option>
+<option value="Australia - AUD">Australia (AUD)</option>
+<option value="Germany - EUR">Germany (EUR)</option>
+<option value="France - EUR">France (EUR)</option>
+<option value="Italy - EUR">Italy (EUR)</option>
+<option value="Spain - EUR">Spain (EUR)</option>
+<option value="Netherlands - EUR">Netherlands (EUR)</option>
+<option value="UAE - AED">United Arab Emirates (AED)</option>
+<option value="Saudi Arabia - SAR">Saudi Arabia (SAR)</option>
+<option value="Qatar - QAR">Qatar (QAR)</option>
+<option value="Kuwait - KWD">Kuwait (KWD)</option>
+<option value="Bangladesh - BDT">Bangladesh (BDT)</option>
+<option value="Sri Lanka - LKR">Sri Lanka (LKR)</option>
+<option value="Nepal - NPR">Nepal (NPR)</option>
+<option value="China - CNY">China (CNY)</option>
+<option value="Japan - JPY">Japan (JPY)</option>
+<option value="South Korea - KRW">South Korea (KRW)</option>
+<option value="Malaysia - MYR">Malaysia (MYR)</option>
+<option value="Indonesia - IDR">Indonesia (IDR)</option>
+<option value="Thailand - THB">Thailand (THB)</option>
+<option value="Philippines - PHP">Philippines (PHP)</option>
+<option value="Vietnam - VND">Vietnam (VND)</option>
+<option value="Turkey - TRY">Turkey (TRY)</option>
+<option value="Russia - RUB">Russia (RUB)</option>
+<option value="Brazil - BRL">Brazil (BRL)</option>
+<option value="South Africa - ZAR">South Africa (ZAR)</option>
+</select>
+<label style="display:block;text-align:left;font-size:12px;color:#94A3B8;margin-top:8px">Your Currency</label>
+<input id="pfCurrency" value="USD - US Dollar" readonly>
+<button class="btn btn-green" style="width:100%" onclick="saveProfile()">SAVE PROFILE & GO TO DASHBOARD</button>
+</div></div>
 
 <div id="login" class="hidden"><div class="card" style="text-align:center"><div class="coin-logo" style="width:70px;height:70px;font-size:34px">G</div><h2>GOLDPLAY</h2><p style="color:#94A3B8">Welcome back! Login to your account.</p><div id="loginMsg"></div><input id="liEmail" placeholder="Email Address"><input id="liPass" placeholder="Password" type="password"><button class="btn btn-green" style="width:100%" onclick="doLogin()">LOGIN</button><p style="font-size:13px;color:#94A3B8">Don't have an account? <a href="#" onclick="showPage('signup');return false">Create Account</a></p></div></div>
 
-<!-- DASHBOARD - ONLY AFTER LOGIN - BOTTOM BAR WILL SHOW HERE -->
 <div id="dashboard" class="hidden" style="padding-bottom:80px">
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>Welcome back, <span id="userName">Player</span></b><br><small style="color:#94A3B8">Verified Account</small></div><button class="btn btn-dark" style="width:auto;padding:8px 12px" onclick="doLogout()">Logout</button></div><div style="background:#0B0F14;border-radius:12px;padding:14px;margin-top:14px;text-align:center"><small>Your Coin Balance</small><div style="font-size:30px;font-weight:900;color:#FACC15"><span id="coins">0</span> Coins</div></div><div class="grid4" style="margin-top:12px"><div class="mini">Total Earned<br><b>0 Coins</b></div><div class="mini">Total Withdrawn<br><b>0 Coins</b></div></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>Welcome back, <span id="userName">Player</span></b><br><small style="color:#94A3B8">Verified Account - <span id="userCurrency">USD</span></small></div><button class="btn btn-dark" style="width:auto;padding:8px 12px" onclick="doLogout()">Logout</button></div><div style="background:#0B0F14;border-radius:12px;padding:14px;margin-top:14px;text-align:center"><small>Your Coin Balance</small><div style="font-size:30px;font-weight:900;color:#FACC15"><span id="coins">0</span> Coins</div></div><div class="grid4" style="margin-top:12px"><div class="mini">Total Earned<br><b>0 Coins</b></div><div class="mini">Total Withdrawn<br><b>0 Coins</b></div></div></div>
 <div class="card"><b>Your Activities</b><div class="mod-grid" id="modulesBox" style="margin-top:12px"></div></div>
 <div class="card"><b>Games</b><div id="games-slot">Loading Games...</div></div>
 <div class="card"><b>Tasks</b><div id="tasks-slot">Loading Tasks...</div></div>
@@ -68,51 +107,69 @@ input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #2A3542
 
 <div class="footer">Privacy Policy | Terms of Service | Cookie Policy | Support<br>© 2026 GoldPlay. All rights reserved.</div>
 
-<!-- BOTTOM BAR - HIDDEN ON WEBSITE HOME, ONLY AFTER LOGIN -->
-<div class="bottomnav hidden" id="bottomBar"><button id="navHome" onclick="showPage('home',this)">Home</button><button id="navDash" class="active" onclick="goDashboard(this)">Dashboard</button><button onclick="goDashboard(this)">Wallet</button><button onclick="showPage('contact',this)">Support</button></div>
+<!-- BOTTOM BAR IS NOT IN HTML BY DEFAULT - IT WILL BE CREATED ONLY AFTER LOGIN -->
+<div id="bottomBarHost"></div>
 
 <script>
 function isLoggedIn(){ return localStorage.getItem('gp_logged') === '1'; }
 function updateBottomBar(){
-  // Bottom Bar sirf Login ke baad dikhegi, Website Home par nahi
-  let bar = document.getElementById('bottomBar');
-  if(isLoggedIn()){ bar.classList.remove('hidden'); } else { bar.classList.add('hidden'); }
+  let host = document.getElementById('bottomBarHost');
+  // Agar Login nahi hai to Bottom Bar bilkul nahi hogi - Host khali
+  if(!isLoggedIn()){ host.innerHTML=''; return; }
+  // Agar Login hai to hi Bottom Bar banao
+  host.innerHTML = '<div class="bottomnav"><button onclick="showPage(\'home\',this)">Home</button><button class="active" onclick="goDashboard(this)">Dashboard</button><button onclick="goDashboard(this)">Wallet</button><button onclick="showPage(\'contact\',this)">Support</button></div>';
 }
 function showPage(id,btn){
-  if((id==='dashboard' || id==='moduleView') && !isLoggedIn()){
+  if((id==='dashboard' || id==='moduleView' || id==='profileSetup') && !isLoggedIn() && id!=='profileSetup'){
     document.getElementById('loginMsg').innerHTML = '<div class="lock-msg">🔒 Please Login First to Open Dashboard.</div>';
     id='login';
   }
-  ['home','features','how','about','faq','contact','signup','login','dashboard','moduleView'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+  // Profile Setup ko bhi guard karo, sirf signup ke baad
+  ['home','features','how','about','faq','contact','signup','login','dashboard','moduleView','profileSetup'].forEach(x=>document.getElementById(x).classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
   if(btn){ document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
   updateBottomBar(); window.scrollTo(0,0);
 }
 function tryOpenAd(name){
-  // Home Page Advertisement Module - Click = Login Message
   if(isLoggedIn()){ goDashboard(); return; }
   document.getElementById('loginMsg').innerHTML = '<div class="lock-msg">🔒 Please Login First to Access '+name+'.</div>';
   showPage('login');
 }
-function goDashboard(btn){ if(!isLoggedIn()){ showPage('login'); document.getElementById('loginMsg').innerHTML='<div class="lock-msg">🔒 Please Login First to Open Dashboard.</div>'; return; } showPage('dashboard',btn||document.getElementById('navDash')); }
+function goDashboard(btn){ if(!isLoggedIn()){ showPage('login'); document.getElementById('loginMsg').innerHTML='<div class="lock-msg">🔒 Please Login First to Open Dashboard.</div>'; return; } showPage('dashboard',btn); }
+function syncCurrency(){
+  let v = document.getElementById('pfCountry').value; // e.g. Pakistan - PKR
+  let cur = v.split(' - ')[1] || 'USD';
+  document.getElementById('pfCurrency').value = cur + ' - ' + v.split(' - ')[0];
+}
 function doSignup(){
   let name=document.getElementById('suName').value.trim()||'Player';
   let email=document.getElementById('suEmail').value.trim();
   if(!email){ alert('Please Enter Email'); return; }
   localStorage.setItem('gp_logged','1'); localStorage.setItem('gp_name',name); localStorage.setItem('gp_email',email);
+  // Ab Currency wala Profile Page khulega, Dashboard seedha nahi
+  updateTopBtn(); showPage('profileSetup');
+}
+function saveProfile(){
+  let country = document.getElementById('pfCountry').value;
+  let cur = country.split(' - ')[1] || 'USD';
+  localStorage.setItem('gp_country',country); localStorage.setItem('gp_currency',cur);
+  document.getElementById('userCurrency').innerText = cur;
   updateTopBtn(); updateBottomBar(); showPage('dashboard');
 }
 function doLogin(){
   let email=document.getElementById('liEmail').value.trim();
   if(!email){ alert('Please Enter Email'); return; }
   localStorage.setItem('gp_logged','1'); localStorage.setItem('gp_name',localStorage.getItem('gp_name')||'Player');
-  updateTopBtn(); updateBottomBar(); showPage('dashboard');
+  // Agar Profile pehle se bana hua hai to Dashboard, warna Profile Setup
+  updateTopBtn(); updateBottomBar();
+  if(localStorage.getItem('gp_currency')){ document.getElementById('userCurrency').innerText = localStorage.getItem('gp_currency'); showPage('dashboard'); } else { showPage('profileSetup'); }
 }
 function doLogout(){ localStorage.removeItem('gp_logged'); updateTopBtn(); updateBottomBar(); showPage('home'); }
 function handleTopBtn(){ if(isLoggedIn()){ doLogout(); } else { showPage('login'); } }
 function updateTopBtn(){
   document.getElementById('topLoginBtn').innerText = isLoggedIn() ? 'Logout' : 'Login';
   let n = localStorage.getItem('gp_name')||'Player'; document.getElementById('userName').innerText=n;
+  if(localStorage.getItem('gp_currency')) document.getElementById('userCurrency').innerText = localStorage.getItem('gp_currency');
 }
 const MODULES = [
   {name:'Games', icon:'🎮', file:'modules/games.html'},
@@ -140,8 +197,8 @@ function renderPlugins(){
   document.getElementById('tasks-slot').innerHTML = t.map(x=>`<div style="background:#1E293B;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><b>${x.name}</b><button class="btn btn-green" style="width:auto;padding:8px 14px" onclick="openPlugin('${x.file}','${x.name}')">Start</button></div>`).join('') || 'No Tasks Active';
 }
 function openPlugin(file,name){ if(!isLoggedIn()){ showPage('login'); return; } document.getElementById('moduleTitle').innerText = name; document.getElementById('moduleContent').innerHTML = `<p style="color:#94A3B8">Loading From Website Repo:<br><b>${file}</b></p><div style="background:#1E293B;padding:20px;border-radius:12px;text-align:center">🎮 ${name}<br><br><a href="${file}" style="color:#FACC15;font-weight:800">Open Game File Directly →</a></div>`; showPage('moduleView'); }
-updateTopBtn(); updateBottomBar(); renderModules(); renderPlugins();
-if(isLoggedIn()){ showPage('dashboard'); } else { showPage('home'); }
+updateTopBtn(); updateBottomBar(); renderModules(); renderPlugins(); syncCurrency();
+if(isLoggedIn() && localStorage.getItem('gp_currency')){ showPage('dashboard'); } else if(isLoggedIn()){ showPage('profileSetup'); } else { showPage('home'); }
 </script>
 </body>
   </html>
