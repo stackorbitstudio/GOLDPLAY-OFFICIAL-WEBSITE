@@ -33,8 +33,8 @@ async function handleSignup(e){
   const refBy=document.getElementById("referralInput") ? document.getElementById("referralInput").value.trim().toUpperCase() : "";
   const btn=document.getElementById("signupBtn");
   const err=document.getElementById("err");
-  if(password !== confirm){ if(err) err.innerText="Password match nahi ho raha!"; else alert("Password match nahi ho raha!"); return; }
-  if(password.length < 6){ if(err) err.innerText="Password kam se kam 6 characters ka ho"; else alert("Password kam se kam 6 characters ka ho"); return; }
+  if(password !== confirm){ if(err) err.innerText="Passwords do not match!"; else alert("Passwords do not match!"); return; }
+  if(password.length < 6){ if(err) err.innerText="Password must be at least 6 characters!"; else alert("Password must be at least 6 characters!"); return; }
   if(btn) btn.textContent="Creating Account...";
   try{
     const userCred=await auth.createUserWithEmailAndPassword(email,password);
