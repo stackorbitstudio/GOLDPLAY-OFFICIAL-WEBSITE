@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Referral - GoldPlay</title><link rel="stylesheet" href="style.css"></head><body>
+
+<div class="top"><div class="logo">GOLD<span>PLAY</span></div><button class="btn-dark" onclick="location.href='dashboard.html'">Back</button></div>
+
+<div class="page">
+<h2>Referrals</h2>
+<p style="color:#94A3B8;font-size:13px">Dost ko bulao, dono ko Coins milenge.</p>
+
+<div class="statgrid">
+<div class="stat"><small>Total Invites</small><b>0</b></div>
+<div class="stat"><small>Coins Earned</small><b class="yellow">0</b></div>
+<div class="stat"><small>Your Rate</small><b class="green">+50 / Friend</b></div>
+</div><br>
+
+<div class="card"><b>Your Referral Link</b>
+<p style="color:#94A3B8;font-size:13px">Ye link share karo.</p>
+<input id="refLink" value="https://goldplay.app/signup.html?ref=USER123" readonly>
+<button class="btn-green" style="width:100%;padding:12px" onclick="copyRef()">Copy Link</button>
+</div>
+
+<div class="card"><b>How it works?</b>
+<p style="font-size:13px">1. Link share karo<br>2. Dost Signup kare<br>3. Tumko +50 Coins, Dost ko +20 Coins</p>
+<button class="btn-green" style="width:100%;padding:12px" onclick="shareRef()">Share on WhatsApp</button>
+</div>
+
+<div class="card"><b>Your Invited Friends</b>
+<p style="color:#94A3B8;font-size:13px">Abhi koi friend nahi hai.</p></div>
+
+</div>
+
+<script src="app.js"></script>
+<script>
+function copyRef(){
+let link=document.getElementById('refLink');
+link.select();document.execCommand('copy');
+alert('Link Copy ho gaya!');
+}
+function shareRef(){
+let link=document.getElementById('refLink').value;
+window.open('https://wa.me/?text='+encodeURIComponent('GoldPlay join karo aur Coins kamao! '+link));
+}
+</script></body></html>
