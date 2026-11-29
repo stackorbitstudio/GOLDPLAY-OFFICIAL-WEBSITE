@@ -5,32 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login - GoldPlay</title>
 <link rel="stylesheet" href="style.css">
+<style>
+.pass-box{position:relative;width:100%}
+.pass-box input{width:100%;padding-right:42px;box-sizing:border-box}
+.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer}
+</style>
 </head>
 <body>
 <div class="top"><div class="top-in">
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
 <a href="index.html" class="navlink">Back to Home</a>
 </div></div>
-
 <div class="center">
 <div class="card" style="text-align:center;margin-top:20px">
 <h2>Login</h2>
 <p>Welcome back!</p>
-
-<form id="loginForm">
+<p id="err" style="color:red;font-size:13px"></p>
+<form id="loginForm" onsubmit="return false;">
 <input id="loginEmail" placeholder="Email Address" type="email" required>
+<div class="pass-box">
 <input id="loginPassword" placeholder="Password" type="password" required>
+<button type="button" class="eye" onclick="togglePass('loginPassword',this)">👁️</button>
+</div>
 <div style="text-align:right;margin:4px 0"><a href="forgot.html" style="font-size:13px">Forgot Password?</a></div>
-<button id="loginBtn" type="submit" class="btn btn-green btn-full" style="border:none;width:100%;cursor:pointer">LOGIN</button>
+<button id="loginBtn" type="button" onclick="doLogin()" class="btn btn-green btn-full" style="border:none;width:100%;cursor:pointer">LOGIN</button>
 </form>
-
 <p>Don't have an account? <a href="signup.html">Create Account</a></p>
 </div>
 </div>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
+<script>
+function togglePass(id,btn){
+  const f=document.getElementById(id);
+  if(f.type==="password"){ f.type="text"; btn.innerText="🙈"; }
+  else{ f.type="password"; btn.innerText="👁️"; }
+}
+async function doLogin(){
+  const err=document.getElementById("err");
+  const email=document.getElementById("loginEmail").value.trim();
+  const pass=document.getElementById("loginPassword").value;
+  err.innerText="";
+  document.getElementById("loginBtn").innerText="Logging in...";
+  try{ await auth.signInWithEmailAndPassword(email,pass); window.location.href="dashboard.html"; }
+  catch(e){ err.innerText=e.message; document.getElementById("loginBtn").innerText="LOGIN"; }
+}
+</script>
 </body>
 </html>
