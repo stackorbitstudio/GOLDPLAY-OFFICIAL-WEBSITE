@@ -16,16 +16,22 @@
 <div class="card" style="text-align:center;margin-top:20px">
 <h2>Create Your Account</h2>
 <p>Join GoldPlay in 1 minute</p>
-<input placeholder="Full Name">
-<input placeholder="Email Address">
-<input placeholder="Password" type="password">
-<input placeholder="Confirm Password" type="password">
-<a href="profile-setup.html" class="btn btn-green btn-full">CREATE ACCOUNT</a>
+
+<form id="signupForm">
+<input id="signupName" placeholder="Full Name" required>
+<input id="signupEmail" placeholder="Email Address" type="email" required>
+<input id="signupPassword" placeholder="Password" type="password" required>
+<input id="signupConfirm" placeholder="Confirm Password" type="password" required>
+<input id="referralInput" placeholder="Referral Code (Optional)">
+<button id="signupBtn" type="submit" class="btn btn-green btn-full" style="border:none;width:100%;cursor:pointer">CREATE ACCOUNT</button>
+</form>
+
 <p>Already have an account? <a href="login.html">Login</a></p>
 <p style="font-size:11px">By creating an account, you agree to our <a href="terms.html">Terms and Conditions</a> and <a href="privacy.html">Privacy Policy</a></p>
 </div>
 </div>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
