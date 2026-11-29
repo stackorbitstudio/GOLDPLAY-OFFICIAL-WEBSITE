@@ -10,18 +10,15 @@
 <div class="logo">GOLD<span>PLAY</span></div>
 <button class="btn-dark" onclick="location.href='dashboard.html'">Back</button>
 </div>
-
 <div class="page">
 <h2>Withdraw</h2>
 <p style="color:#94A3B8;font-size:13px">Coins ko paiso me badlo.</p>
-
 <div class="statgrid">
 <div class="stat"><small>Your Coins</small><b class="yellow" id="myCoins">0</b></div>
 <div class="stat"><small>Your Balance</small><b class="green" id="myBalance">PKR 0</b></div>
 <div class="stat"><small>Min Withdraw</small><b>1000 Coins</b></div>
 </div>
 <br>
-
 <div class="card">
 <b>Withdraw Request</b>
 <label style="font-size:13px">Payment Method</label>
@@ -37,46 +34,15 @@
 <p id="withdrawMsg" style="text-align:center;font-weight:bold;font-size:13px"></p>
 <button class="btn-green" style="width:100%;padding:12px" onclick="requestWithdraw()">Request Withdraw</button>
 </div>
-
 <div class="card">
 <b>Withdraw History</b>
-<p style="color:#94A3B8;font-size:13px">Abhi koi withdraw nahi hai.</p>
+<div id="withdrawHistory"><p style="color:#94A3B8;font-size:13px">Abhi koi withdraw nahi hai.</p></div>
 </div>
 </div>
 
-<script src="app.js"></script>
-<script>
-let coins = parseInt(localStorage.getItem('gp_coins')||'0');
-document.getElementById('myCoins').innerText = coins;
-document.getElementById('myBalance').innerText = 'PKR ' + (coins * 0.1);
-
-function requestWithdraw(){
-  let c = parseInt(document.getElementById('coins').value);
-  let num = document.getElementById('accNum').value;
-  let msg = document.getElementById('withdrawMsg');
-
-  if(!c || c < 1000){
-    msg.style.color='red';
-    msg.innerText='Minimum 1000 Coins Required for Withdrawal Request';
-    return;
-  }
-  if(c > coins){
-    msg.style.color='red';
-    msg.innerText='Insufficient Coins! Your Balance is Only ' + coins + ' Coins';
-    return;
-  }
-  if(!num){
-    msg.style.color='red';
-    msg.innerText='Account Number is Required';
-    return;
-  }
-  msg.style.color='green';
-  msg.innerText='Withdrawal Request Sent! Admin Will Approve.';
-}
-</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
 </body>
-  </html>
+</html>
