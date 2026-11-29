@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0B0F14;color:#fff}
+a{color:#FACC15;text-decoration:none}
+.top{position:sticky;top:0;background:#0B0F14;z-index:20;border-bottom:1px solid #222}
+.top-in{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+.logo{font-weight:900;font-size:19px;cursor:pointer;color:#fff;text-decoration:none}
+.logo span{color:#FACC15}
+.navlink{color:#94A3B8;font-size:13px;text-decoration:none}
+.navlink:hover{color:#fff}
+.navlink.active{color:#fff}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer;font-size:14px;display:inline-block;text-align:center;text-decoration:none}
+.btn-green{background:#FACC15;color:#000}
+.btn-dark{background:#1E293B;color:#fff;border:1px solid #333}
+.btn-full{width:100%;display:block}
+.center{max-width:420px;margin:0 auto;padding:0 14px}
+.wide{max-width:900px;margin:0 auto;padding:0 14px}
+.card{background:#141B26;border:1px solid #222;border-radius:14px;padding:14px;margin:12px 0}
+.card b{font-size:14px}
+.card p{color:#aaa;font-size:12px;line-height:1.5}
+input,select{width:100%;padding:11px;background:#0B0F14;border:1px solid #333;border-radius:10px;color:#fff;margin:7px 0;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:#1E293B;border-radius:10px;padding:12px;text-align:center;font-size:13px}
+.footer{max-width:900px;margin:30px auto 0;padding:20px 14px 40px;text-align:center;border-top:1px solid #222}
+.footer-link{color:#94A3B8;font-size:13px;margin:0 7px;line-height:2}
+.footer-link:hover{color:#fff}
+.hamburger{width:38px;height:38px;background:#1E293B;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.hamburger span{width:18px;height:2px;background:#FACC15;display:block}
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:90;display:none}
+.overlay.show{display:block}
+.sidebar{position:fixed;top:0;right:0;bottom:0;width:280px;max-width:82%;background:#141B26;z-index:100;display:none;border-left:1px solid #FACC15;overflow-y:auto}
+.sidebar.open{display:block}
+.side-head{padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
+.side-close{background:#FACC15;color:#000;border:0;border-radius:8px;padding:8px 14px;font-weight:900;cursor:pointer;font-size:13px}
+.side-item{margin:6px 10px;padding:12px;background:#0B0F14;border-radius:10px;font-size:14px;font-weight:600;display:block;color:#fff;text-decoration:none}
+.popup{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.popup.show{display:flex}
+.popup-box{background:#141B26;border:1px solid #333;border-radius:16px;padding:20px;width:100%;max-width:360px;text-align:center}
