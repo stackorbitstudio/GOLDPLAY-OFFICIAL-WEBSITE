@@ -6,86 +6,131 @@
 <title>GoldPlay</title>
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:sans-serif;background:#0B0F14;color:#fff}
-.top{position:sticky;top:0;background:#0B0F14;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #333}
-.logo{font-weight:900;font-size:20px} .logo span{color:#FACC15}
-.btn{border:0;border-radius:10px;padding:12px 18px;font-weight:800;cursor:pointer}
-.btn-green{background:#FACC15;color:#000} .btn-dark{background:#1E293B;color:#fff;border:1px solid #444}
-.hero{text-align:center;padding:40px 20px}
-.hero h1{font-size:36px} .hero h1 span{color:#FACC15}
-.card{background:#141B26;border:1px solid #333;border-radius:16px;padding:18px;margin:14px 16px}
-input,select{width:100%;padding:13px;background:#0B0F14;border:1px solid #444;border-radius:10px;color:#fff;margin:8px 0}
+.wrap{max-width:420px;margin:0 auto;padding:0 14px}
+.top{position:sticky;top:0;background:#0B0F14;z-index:10;border-bottom:1px solid #222}
+.top-in{max-width:420px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+.logo{font-weight:900;font-size:19px} .logo span{color:#FACC15}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer;font-size:14px}
+.btn-green{background:#FACC15;color:#000} .btn-dark{background:#1E293B;color:#fff;border:1px solid #333}
+.btn-full{width:100%}
+.hero{text-align:center;padding:28px 0 10px}
+.hero h1{font-size:32px;line-height:1.15;margin:8px 0} .hero h1 span{color:#FACC15}
+.hero p{color:#aaa;font-size:13px;line-height:1.5}
+.coin{width:84px;height:84px;border:2px solid #FACC15;border-radius:50%;margin:16px auto;display:flex;align-items:center;justify-content:center;font-size:38px;color:#FACC15}
+.card{background:#141B26;border:1px solid #222;border-radius:14px;padding:14px;margin:12px 0}
+.card b{font-size:14px} .card p{color:#aaa;font-size:12px;line-height:1.5}
+input,select{width:100%;padding:11px;background:#0B0F14;border:1px solid #333;border-radius:10px;color:#fff;margin:7px 0;font-size:14px}
 .hidden{display:none}
-.hamburger{width:40px;height:40px;background:#1E293B;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
-.hamburger span{width:20px;height:2px;background:#FACC15;display:block}
-.sidebar{position:fixed;top:0;right:0;bottom:0;width:300px;max-width:85%;background:#141B26;z-index:100;display:none;padding:20px;border-left:2px solid #FACC15}
+.hamburger{width:38px;height:38px;background:#1E293B;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.hamburger span{width:18px;height:2px;background:#FACC15;display:block}
+/* SIDEBAR FIX - OVERLAY + BARA CLOSE BUTTON */
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:90;display:none}
+.overlay.show{display:block}
+.sidebar{position:fixed;top:0;right:0;bottom:0;width:280px;max-width:82%;background:#141B26;z-index:100;display:none;padding:0;border-left:1px solid #FACC15;overflow-y:auto}
 .sidebar.open{display:block}
-.sidebar-item{padding:14px;background:#0B0F14;border-radius:10px;margin:8px 0;cursor:pointer}
-.footer{text-align:center;color:#888;font-size:12px;padding:30px}
+.side-head{padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
+.side-close{background:#FACC15;color:#000;border:0;border-radius:8px;padding:8px 14px;font-weight:900;cursor:pointer;font-size:14px}
+.side-item{margin:6px 10px;padding:12px;background:#0B0F14;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600}
+.side-item:active{background:#1E293B}
+.footer{text-align:center;color:#666;font-size:11px;padding:24px 0 40px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:#1E293B;border-radius:10px;padding:12px;text-align:center;cursor:pointer;font-size:13px}
 </style>
 </head>
 <body>
 
-<div class="top"><div class="logo" onclick="go('home')">GOLD<span>PLAY</span></div><div class="hamburger" onclick="openSide()"><span></span><span></span><span></span></div></div>
+<div class="top"><div class="top-in"><div class="logo" onclick="go('home')">GOLD<span>PLAY</span></div><div class="hamburger" onclick="openSide()"><span></span><span></span><span></span></div></div></div>
 
+<div class="wrap">
 <div id="home">
-<div class="hero"><p style="color:#FACC15">WELCOME TO GOLDPLAY</p><h1>PLAY MORE.<br><span>ACHIEVE MORE.</span></h1><p style="color:#aaa">Play games, complete tasks, invite friends, and earn coins.</p><div style="width:100px;height:100px;border:3px solid #FACC15;border-radius:50%;margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:50px;color:#FACC15">G</div><button class="btn btn-green" style="width:100%" onclick="go('signup')">Create Account</button><br><br><button class="btn btn-dark" style="width:100%" onclick="go('login')">Login</button></div>
-<div class="card"><b>Everything in One Place</b><p style="color:#aaa;font-size:13px">Login to unlock all features</p><button class="btn btn-dark" style="width:100%" onclick="go('login')">Open Games - Login Required</button></div>
+<div class="hero"><p style="color:#FACC15;font-size:11px;letter-spacing:1px;font-weight:800">WELCOME TO GOLDPLAY</p><h1>PLAY MORE.<br><span>ACHIEVE MORE.</span></h1><p>Play games, complete tasks, invite friends, and earn coins.</p><div class="coin">G</div><button class="btn btn-green btn-full" onclick="go('signup')">Create Account</button><div style="height:10px"></div><button class="btn btn-dark btn-full" onclick="go('login')">Login</button></div>
+<div class="card"><b>Everything in One Place</b><p>Games, Tasks, Referrals, Wallet - sab kuch ek jagah.</p><div class="grid2"><div class="mini" onclick="go('login')">🎮<br>Games</div><div class="mini" onclick="go('login')">🎯<br>Tasks</div><div class="mini" onclick="go('login')">👥<br>Referrals</div><div class="mini" onclick="go('login')">💰<br>Rewards</div></div></div>
 </div>
 
-<div id="signup" class="hidden"><div class="card" style="text-align:center"><h2>Create Your Account</h2><input placeholder="Full Name" id="suName"><input placeholder="Email Address" id="suEmail"><input placeholder="Password" type="password"><button class="btn btn-green" style="width:100%" onclick="go('profileSetup')">CREATE ACCOUNT</button><p><a href="#" onclick="go('login');return false" style="color:#FACC15">Login here</a></p></div></div>
+<div id="signup" class="hidden"><div class="card" style="text-align:center;margin-top:16px"><h2 style="margin:6px 0">Create Your Account</h2><p>Join GoldPlay in 1 minute</p><input placeholder="Full Name"><input placeholder="Email Address"><input placeholder="Password" type="password"><button class="btn btn-green btn-full" onclick="doSignup()">CREATE ACCOUNT</button><p>Already have account? <a href="#" onclick="go('login');return false" style="color:#FACC15">Login</a></p></div></div>
 
-<div id="profileSetup" class="hidden"><div class="card" style="text-align:center"><h2>Complete Your Profile</h2><p style="color:#aaa;font-size:13px">Profile Picture + Gender + Country</p><div style="width:100px;height:100px;background:#1E293B;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:40px" id="previewPic">👤</div><label style="display:block;background:#1E293B;padding:12px;border-radius:10px;margin:10px 0;cursor:pointer">📷 Upload Your Photo<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(event)"></label><p style="font-size:12px">OR Select Avatar</p><div style="display:flex;gap:10px;justify-content:center;font-size:30px"><span onclick="pickAvatar('👨')" style="cursor:pointer">👨</span><span onclick="pickAvatar('🧔')" style="cursor:pointer">🧔</span><span onclick="pickAvatar('👩')" style="cursor:pointer">👩</span><span onclick="pickAvatar('👸')" style="cursor:pointer">👸</span></div><div style="display:flex;gap:10px;margin:12px 0"><button class="btn btn-dark" style="flex:1" onclick="pickGender('Male',this)">Male</button><button class="btn btn-dark" style="flex:1" onclick="pickGender('Female',this)">Female</button><button class="btn btn-dark" style="flex:1" onclick="pickGender('Other',this)">Other</button></div><input placeholder="Phone (Optional)"><select><option>United States (USD)</option><option>Pakistan (PKR)</option><option>India (INR)</option><option>United Kingdom (GBP)</option></select><button class="btn btn-green" style="width:100%" onclick="go('dashboard')">SAVE PROFILE & GO TO DASHBOARD</button><br><br><button class="btn btn-dark" style="width:100%" onclick="go('dashboard')">Skip For Now</button></div></div>
+<div id="profileSetup" class="hidden"><div class="card" style="text-align:center;margin-top:16px"><h2>Complete Your Profile</h2><p>Photo + Gender + Country</p><div style="width:90px;height:90px;background:#1E293B;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden" id="previewPic">👤</div><label style="display:block;background:#1E293B;padding:11px;border-radius:10px;margin:10px 0;cursor:pointer;font-size:13px">📷 Upload Your Photo<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(event)"></label><p style="font-size:12px">OR Select Avatar</p><div style="display:flex;gap:14px;justify-content:center;font-size:28px"><span onclick="pickAvatar('👨')" style="cursor:pointer">👨</span><span onclick="pickAvatar('🧔')" style="cursor:pointer">🧔</span><span onclick="pickAvatar('👩')" style="cursor:pointer">👩</span><span onclick="pickAvatar('👸')" style="cursor:pointer">👸</span></div><div style="display:flex;gap:8px;margin:12px 0"><button class="btn btn-dark" style="flex:1" onclick="pickGender('Male')">Male</button><button class="btn btn-dark" style="flex:1" onclick="pickGender('Female')">Female</button><button class="btn btn-dark" style="flex:1" onclick="pickGender('Other')">Other</button></div><input placeholder="Phone (Optional)"><select><option>United States (USD)</option><option>Pakistan (PKR)</option><option>India (INR)</option><option>United Kingdom (GBP)</option></select><button class="btn btn-green btn-full" onclick="go('dashboard')">SAVE & GO TO DASHBOARD</button><div style="height:8px"></div><button class="btn btn-dark btn-full" onclick="go('dashboard')">Skip For Now</button></div></div>
 
-<div id="login" class="hidden"><div class="card" style="text-align:center"><h2>Login</h2><input placeholder="Email Address"><input placeholder="Password" type="password"><button class="btn btn-green" style="width:100%" onclick="go('dashboard')">LOGIN</button><p><a href="#" onclick="go('signup');return false" style="color:#FACC15">Create Account</a></p></div></div>
+<div id="login" class="hidden"><div class="card" style="text-align:center;margin-top:16px"><h2>Login</h2><p>Welcome back!</p><input placeholder="Email Address"><input placeholder="Password" type="password"><button class="btn btn-green btn-full" onclick="doLogin()">LOGIN</button><p>Don't have account? <a href="#" onclick="go('signup');return false" style="color:#FACC15">Create Account</a></p></div></div>
 
-<div id="dashboard" class="hidden"><div class="card"><b>Welcome back, Player</b><p style="color:#aaa">Your Coin Balance</p><div style="font-size:30px;color:#FACC15;font-weight:900">0 Coins</div><br><button class="btn btn-green" style="width:100%" onclick="go('wallet')">Open Wallet</button><br><br><button class="btn btn-dark" style="width:100%" onclick="go('profile')">Open Profile</button></div><div class="card"><b>Games</b><p style="color:#aaa">Bubble Shooter - Puzzle - Runner - Slot Machine</p><button class="btn btn-green" onclick="alert('Game Khulega')">Play Bubble Shooter</button></div></div>
+<div id="dashboard" class="hidden"><div class="card" style="margin-top:16px"><b>Welcome back, <span id="dashName">Player</span></b><p>Your Coin Balance</p><div style="font-size:28px;color:#FACC15;font-weight:900">0 Coins</div><div style="height:10px"></div><button class="btn btn-green btn-full" onclick="go('wallet')">Open Wallet</button><div style="height:8px"></div><button class="btn btn-dark btn-full" onclick="go('profile')">Open Profile</button></div><div class="card"><b>Games</b><p>Bubble Shooter - Puzzle - Runner - Slot</p><button class="btn btn-green" onclick="alert('Game Khulega')">Play Bubble Shooter</button></div><div class="card"><b>Tasks</b><p>Watch Ad - Daily Check-In</p><button class="btn btn-dark" onclick="alert('Task Start')">Start Task</button></div></div>
 
-<div id="wallet" class="hidden"><div class="card"><h2>Wallet</h2><p>0 Coins - USD</p><button class="btn btn-green" style="width:100%" onclick="alert('Profile Complete + Verified Hona Lazmi Hai Withdraw Ke Liye')">Withdraw Now</button><br><br><button class="btn btn-dark" style="width:100%" onclick="go('dashboard')">Back to Dashboard</button></div></div>
+<div id="wallet" class="hidden"><div class="card" style="margin-top:16px"><h2 style="margin:4px 0">Wallet</h2><p>0 Coins - USD</p><button class="btn btn-green btn-full" onclick="alert('Profile Complete + Verified Hona Lazmi Hai')">Withdraw Now</button><div style="height:8px"></div><button class="btn btn-dark btn-full" onclick="go('dashboard')">Back to Dashboard</button></div></div>
 
-<div id="profile" class="hidden"><div class="card" style="text-align:center"><div style="width:100px;height:100px;background:#1E293B;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:40px" id="profilePic2">👤</div><h2>Player</h2><p style="color:#aaa">Gender: <span id="genderShow">-</span></p><button class="btn btn-dark" style="width:100%" onclick="go('settings')">Open Settings</button></div></div>
+<div id="profile" class="hidden"><div class="card" style="text-align:center;margin-top:16px"><div style="width:90px;height:90px;background:#1E293B;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden" id="profilePic2">👤</div><h2 id="profileName2">Player</h2><p>Gender: <span id="genderShow">-</span></p><button class="btn btn-dark btn-full" onclick="go('settings')">Open Settings</button></div></div>
 
-<div id="settings" class="hidden"><div class="card"><h2>Settings</h2><div class="sidebar-item" onclick="go('profile')">My Profile</div><div class="sidebar-item" onclick="go('profileSetup')">Edit Profile</div><div class="sidebar-item" onclick="go('dashboard')">Dashboard</div><button class="btn btn-red" style="width:100%;background:#7F1D1D;color:#fff" onclick="go('home')">Logout</button></div></div>
+<div id="settings" class="hidden"><div class="card" style="margin-top:16px"><h2 style="margin:4px 0">Settings</h2><div class="side-item" onclick="go('profile')">My Profile</div><div class="side-item" onclick="go('profileSetup')">Edit Profile</div><div class="side-item" onclick="go('dashboard')">Dashboard</div><button class="btn btn-red btn-full" style="background:#7F1D1D;color:#fff;margin-top:8px" onclick="doLogout()">Logout</button></div></div>
 
-<div id="features" class="hidden"><div class="card"><b>Features</b><p style="color:#aaa">Games, Tasks, Referrals, Wallet, Withdrawals</p><button class="btn btn-dark" onclick="go('home')">Back</button></div></div>
-<div id="how" class="hidden"><div class="card"><b>How It Works</b><p style="color:#aaa">Create Account - Play - Earn - Withdraw</p><button class="btn btn-dark" onclick="go('home')">Back</button></div></div>
-<div id="about" class="hidden"><div class="card"><b>About</b><p style="color:#aaa">GoldPlay - Fun + Rewards</p><button class="btn btn-dark" onclick="go('home')">Back</button></div></div>
-<div id="faq" class="hidden"><div class="card"><b>FAQ</b><p style="color:#aaa">What is Coin? How to Withdraw?</p><button class="btn btn-dark" onclick="go('home')">Back</button></div></div>
-<div id="contact" class="hidden"><div class="card"><b>Contact / Support</b><input placeholder="Your Name"><input placeholder="Your Message"><button class="btn btn-green" style="width:100%" onclick="alert('Message Sent')">Send Message</button></div></div>
+<div id="features" class="hidden"><div class="card" style="margin-top:16px"><b>Features</b><p>Games, Tasks, Referrals, Wallet</p><button class="btn btn-dark" onclick="go('home')">Back</button></div></div>
+<div id="how" class="hidden"><div class="card" style="margin-top:16px"><b>How It Works</b><p>Create Account - Play - Earn - Withdraw</p><button class="btn btn-dark" onclick="go('home')">Back</button></div></div>
+<div id="about" class="hidden"><div class="card" style="margin-top:16px"><b>About</b><p>GoldPlay - Fun + Rewards</p><button class="btn btn-dark" onclick="go('home')">Back</button></div></div>
+<div id="faq" class="hidden"><div class="card" style="margin-top:16px"><b>FAQ</b><p>What is Coin? How to Withdraw?</p><button class="btn btn-dark" onclick="go('home')">Back</button></div></div>
+<div id="contact" class="hidden"><div class="card" style="margin-top:16px"><b>Contact / Support</b><input placeholder="Your Name"><input placeholder="Your Message"><button class="btn btn-green btn-full" onclick="alert('Message Sent')">Send Message</button></div></div>
 
 <div class="footer">Privacy Policy | Terms of Service | Support<br>© 2026 GoldPlay. All rights reserved.</div>
+</div>
 
+<div class="overlay" id="overlay" onclick="closeSide()"></div>
 <div class="sidebar" id="sidebar">
-<div style="display:flex;justify-content:space-between;align-items:center"><b id="sideName2">Guest User</b><span onclick="closeSide()" style="font-size:24px;cursor:pointer">×</span></div>
-<p style="color:#aaa;font-size:13px">GoldPlay Menu</p>
-<div class="sidebar-item" onclick="go('home')">🏠 Home</div>
-<div class="sidebar-item" onclick="go('dashboard')">📊 Dashboard</div>
-<div class="sidebar-item" onclick="go('wallet')">💰 Wallet</div>
-<div class="sidebar-item" onclick="go('profile')">👤 My Profile</div>
-<div class="sidebar-item" onclick="go('settings')">⚙️ Settings</div>
-<div class="sidebar-item" onclick="go('faq')">❓ FAQs</div>
-<div class="sidebar-item" onclick="go('contact')">📩 Support</div>
-<div class="sidebar-item" onclick="go('home')">🚪 Logout</div>
+<div class="side-head"><div><b id="sideName2">Guest User</b><div style="color:#aaa;font-size:12px">GoldPlay Menu</div></div><button class="side-close" onclick="closeSide()">✕ CLOSE</button></div>
+<div id="sidebarMenu" style="padding:8px 0"></div>
+<div style="padding:10px;text-align:center;color:#666;font-size:11px">Bahir Click Karo Ya Swipe Karo - Band Ho Jayegi</div>
 </div>
 
 <script>
+var logged = false;
 function go(id){
   var pages=['home','signup','profileSetup','login','dashboard','wallet','profile','settings','features','how','about','faq','contact'];
   for(var i=0;i<pages.length;i++){ var el=document.getElementById(pages[i]); if(el) el.style.display='none'; }
   var t=document.getElementById(id); if(t) t.style.display='block';
+  // Login se pehle Dashboard / Wallet / Profile kholne ki koshish kare to Login par bhejo
+  if(!logged && (id==='dashboard'||id==='wallet'||id==='profile'||id==='settings')){ go('login'); return; }
   closeSide();
   window.scrollTo(0,0);
 }
-function openSide(){ document.getElementById('sidebar').classList.add('open'); }
-function closeSide(){ var s=document.getElementById('sidebar'); if(s) s.classList.remove('open'); }
+function openSide(){
+  // Sidebar ka Content Login ke hisaab se badlo
+  var menu='';
+  if(!logged){
+    // GUEST KO SIRF YE DIKHEGA - Dashboard / Wallet NAHI
+    menu+='<div class="side-item" onclick="go(\'home\')">🏠 Home</div>';
+    menu+='<div class="side-item" onclick="go(\'login\')">🔑 Login</div>';
+    menu+='<div class="side-item" onclick="go(\'signup\')">📝 Create Account</div>';
+    menu+='<div class="side-item" onclick="go(\'about\')">ℹ️ About Us</div>';
+    menu+='<div class="side-item" onclick="go(\'faq\')">❓ FAQs</div>';
+    menu+='<div class="side-item" onclick="go(\'contact\')">📩 Support</div>';
+    document.getElementById('sideName2').innerText='Guest User';
+  } else {
+    // LOGIN KE BAAD WALA MENU
+    menu+='<div class="side-item" onclick="go(\'dashboard\')">📊 Dashboard</div>';
+    menu+='<div class="side-item" onclick="go(\'wallet\')">💰 Wallet</div>';
+    menu+='<div class="side-item" onclick="go(\'profile\')">👤 My Profile</div>';
+    menu+='<div class="side-item" onclick="go(\'settings\')">⚙️ Settings</div>';
+    menu+='<div class="side-item" onclick="go(\'faq\')">❓ FAQs</div>';
+    menu+='<div class="side-item" onclick="go(\'contact\')">📩 Support</div>';
+    menu+='<div class="side-item" onclick="doLogout()">🚪 Logout</div>';
+  }
+  document.getElementById('sidebarMenu').innerHTML=menu;
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeSide(){ var s=document.getElementById('sidebar'); if(s) s.classList.remove('open'); var o=document.getElementById('overlay'); if(o) o.classList.remove('show'); }
+// Swipe se Band - Left Swipe
+var startX=0;
+document.addEventListener('touchstart',function(e){ startX=e.touches[0].clientX; });
+document.addEventListener('touchend',function(e){ var endX=e.changedTouches[0].clientX; if(document.getElementById('sidebar').classList.contains('open') && endX-startX>80){ closeSide(); } });
 function pickAvatar(e){ document.getElementById('previewPic').innerText=e; document.getElementById('profilePic2').innerText=e; }
-function pickGender(g, btn){ document.getElementById('genderShow').innerText=g; alert('Gender Selected: '+g); }
+function pickGender(g){ document.getElementById('genderShow').innerText=g; }
 function uploadPhoto(ev){
   var f=ev.target.files[0]; if(!f) return;
   var r=new FileReader();
-  r.onload=function(e){ document.getElementById('previewPic').innerHTML='<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'; document.getElementById('profilePic2').innerHTML='<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'; };
+  r.onload=function(e){ document.getElementById('previewPic').innerHTML='<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover">'; document.getElementById('profilePic2').innerHTML='<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover">'; };
   r.readAsDataURL(f);
 }
+function doSignup(){ logged=true; document.getElementById('sideName2').innerText='Player'; go('profileSetup'); }
+function doLogin(){ logged=true; go('dashboard'); }
+function doLogout(){ logged=false; go('home'); }
 go('home');
 </script>
 </body>
-</html>
+  </html>
