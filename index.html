@@ -42,10 +42,64 @@ input,select{width:100%;padding:11px;background:#0B0F14;border:1px solid #333;bo
 <div class="top"><div class="top-in"><div class="logo" onclick="go('home')">GOLD<span>PLAY</span></div><div class="hamburger" onclick="openSide()"><span></span><span></span><span></span></div></div></div>
 
 <div class="wrap">
+  <!-- ===== HOME PAGE PATCH - START - Website Version, No Hamburger ===== -->
 <div id="home">
-<div class="hero"><p style="color:#FACC15;font-size:11px;letter-spacing:1px;font-weight:800">WELCOME TO GOLDPLAY</p><h1>PLAY MORE.<br><span>ACHIEVE MORE.</span></h1><p>Play games, complete tasks, invite friends, and earn coins.</p><div class="coin">G</div><button class="btn btn-green btn-full" onclick="go('signup')">Create Account</button><div style="height:10px"></div><button class="btn btn-dark btn-full" onclick="go('login')">Login</button></div>
-<div class="card"><b>Everything in One Place</b><p>Games, Tasks, Referrals, Wallet - sab kuch ek jagah.</p><div class="grid2"><div class="mini" onclick="go('login')">🎮<br>Games</div><div class="mini" onclick="go('login')">🎯<br>Tasks</div><div class="mini" onclick="go('login')">👥<br>Referrals</div><div class="mini" onclick="go('login')">💰<br>Rewards</div></div></div>
+  <!-- WEBSITE HEADER - No 3 Lines Here -->
+  <div style="max-width:900px;margin:0 auto;padding:16px 14px;display:flex;justify-content:space-between;align-items:center">
+    <div style="font-weight:900;font-size:20px;cursor:pointer" onclick="go('home')">GOLD<span style="color:#FACC15">PLAY</span></div>
+    <div style="display:flex;gap:16px;font-size:13px;color:#94A3B8">
+      <span style="cursor:pointer;color:#fff" onclick="go('home')">Home</span>
+      <span style="cursor:pointer" onclick="go('about')">About Us</span>
+      <span style="cursor:pointer" onclick="go('features')">Features</span>
+      <span style="cursor:pointer" onclick="go('how')">How It Works</span>
+      <span style="cursor:pointer" onclick="go('faq')">FAQ</span>
+      <span style="cursor:pointer" onclick="go('contact')">Contact Us</span>
+    </div>
+  </dive>
+
+  <!-- HERO -->
+  <div style="max-width:420px;margin:0 auto;padding:28px 14px 10px;text-align:center">
+    <p style="color:#FACC15;font-size:11px;letter-spacing:1px;font-weight:800">WELCOME TO GOLDPLAY</p>
+    <h1 style="font-size:32px;line-height:1.15;margin:8px 0">PLAY MORE.<br><span style="color:#FACC15">ACHIEVE MORE.</span></h1>
+    <p style="color:#aaa;font-size:13px;line-height:1.5">Play games, complete tasks, invite friends, and earn coins. Every activity brings you closer to real rewards.</p>
+    <div style="width:84px;height:84px;border:2px solid #FACC15;border-radius:50%;margin:16px auto;display:flex;align-items:center;justify-content:center;font-size:38px;color:#FACC15">G</div>
+    <button class="btn btn-green btn-full" onclick="go('signup')">Create Account</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-dark btn-full" onclick="go('login')">Login</button>
+  </div>
+
+  <!-- EVERYTHING IN ONE PLACE -->
+  <div style="max-width:420px;margin:0 auto;padding:0 14px">
+    <div class="card">
+      <b>Everything in One Place</b>
+      <p>Games, Tasks, Referrals, Wallet - all in one place.</p>
+      <div class="grid2">
+        <div class="mini" onclick="go('login')">🎮<br>Games</div>
+        <div class="mini" onclick="go('login')">🎯<br>Tasks</div>
+        <div class="mini" onclick="go('login')">👥<br>Referrals</div>
+        <div class="mini" onclick="go('login')">💰<br>Rewards</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEBSITE FOOTER - All Links Back -->
+  <div style="max-width:900px;margin:30px auto 0;padding:20px 14px 40px;text-align:center;border-top:1px solid #222">
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;font-size:13px">
+      <span style="cursor:pointer;color:#fff" onclick="go('home')">Home</span>
+      <span style="cursor:pointer" onclick="go('about')">About Us</span>
+      <span style="cursor:pointer" onclick="go('features')">Features</span>
+      <span style="cursor:pointer" onclick="go('how')">How It Works</span>
+      <span style="cursor:pointer" onclick="go('faq')">FAQ</span>
+      <span style="cursor:pointer" onclick="go('contact')">Contact Us</span>
+      <span style="cursor:pointer" onclick="go('contact')">Support</span>
+      <span style="cursor:pointer" onclick="go('privacy')">Privacy Policy</span>
+      <span style="cursor:pointer" onclick="go('cookie')">Cookie Policy</span>
+      <span style="cursor:pointer" onclick="go('terms')">Terms and Conditions</span>
+    </div>
+    <p style="color:#666;font-size:11px;margin-top:14px">© 2026 GoldPlay. All rights reserved.</p>
+  </div>
 </div>
+<!-- ===== HOME PAGE PATCH - END ===== -->
 
 <div id="signup" class="hidden"><div class="card" style="text-align:center;margin-top:16px"><h2 style="margin:6px 0">Create Your Account</h2><p>Join GoldPlay in 1 minute</p><input placeholder="Full Name"><input placeholder="Email Address"><input placeholder="Password" type="password"><button class="btn btn-green btn-full" onclick="doSignup()">CREATE ACCOUNT</button><p>Already have account? <a href="#" onclick="go('login');return false" style="color:#FACC15">Login</a></p></div></div>
 
