@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <div class="top"><div class="top-in">
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
 <a href="index.html" class="navlink">Back to Home</a>
@@ -17,17 +16,21 @@
 <div class="card" style="text-align:center;margin-top:20px">
 <h2>Login</h2>
 <p>Welcome back!</p>
-<input placeholder="Email Address">
-<input placeholder="Password" type="password">
+
+<form id="loginForm">
+<input id="loginEmail" placeholder="Email Address" type="email" required>
+<input id="loginPassword" placeholder="Password" type="password" required>
 <div style="text-align:right;margin:4px 0"><a href="forgot.html" style="font-size:13px">Forgot Password?</a></div>
-<a href="dashboard.html" class="btn btn-green btn-full">LOGIN</a>
+<button id="loginBtn" type="submit" class="btn btn-green btn-full" style="border:none;width:100%;cursor:pointer">LOGIN</button>
+</form>
+
 <p>Don't have an account? <a href="signup.html">Create Account</a></p>
 </div>
 </div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
 </body>
-
 </html>
