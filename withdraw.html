@@ -1,6 +1,15 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Withdraw - GoldPlay</title><link rel="stylesheet" href="style.css"></head><body>
-
-<div class="top"><div class="logo">GOLD<span>PLAY</span></div><button class="btn-dark" onclick="location.href='dashboard.html'">Back</button></div>
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Withdraw - GoldPlay</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top">
+<div class="logo">GOLD<span>PLAY</span></div>
+<button class="btn-dark" onclick="location.href='dashboard.html'">Back</button>
+</div>
 
 <div class="page">
 <h2>Withdraw</h2>
@@ -10,9 +19,11 @@
 <div class="stat"><small>Your Coins</small><b class="yellow" id="myCoins">0</b></div>
 <div class="stat"><small>Your Balance</small><b class="green" id="myBalance">PKR 0</b></div>
 <div class="stat"><small>Min Withdraw</small><b>1000 Coins</b></div>
-</div><br>
+</div>
+<br>
 
-<div class="card"><b>Withdraw Request</b>
+<div class="card">
+<b>Withdraw Request</b>
 <label style="font-size:13px">Payment Method</label>
 <select id="method">
 <option value="JazzCash">JazzCash</option>
@@ -23,27 +34,45 @@
 <input id="accName" placeholder="Account Holder Name">
 <input id="coins" type="number" placeholder="Coins - e.g 1000">
 <p style="color:#94A3B8;font-size:13px">1000 Coins = PKR 100</p>
+<p id="withdrawMsg" style="text-align:center;font-weight:bold;font-size:13px"></p>
 <button class="btn-green" style="width:100%;padding:12px" onclick="requestWithdraw()">Request Withdraw</button>
 </div>
 
-<div class="card"><b>Withdraw History</b>
-<p style="color:#94A3B8;font-size:13px">Abhi koi withdraw nahi hai.</p></div>
-
+<div class="card">
+<b>Withdraw History</b>
+<p style="color:#94A3B8;font-size:13px">Abhi koi withdraw nahi hai.</p>
+</div>
 </div>
 
 <script src="app.js"></script>
 <script>
-// Balance dikhana
 let coins = parseInt(localStorage.getItem('gp_coins')||'0');
 document.getElementById('myCoins').innerText = coins;
 document.getElementById('myBalance').innerText = 'PKR ' + (coins * 0.1);
 
 function requestWithdraw(){
-let c = parseInt(document.getElementById('coins').value);
-let num = document.getElementById('accNum').value;
-if(!c || c < 1000){alert('Min 1000 Coins chahiye');return}
-if(c > coins){alert('Itne Coins nahi hain');return}
-if(!num){alert('Account Number likho');return}
-alert('Withdraw Request bhej di gayi! Admin approve karega.');
+  let c = parseInt(document.getElementById('coins').value);
+  let num = document.getElementById('accNum').value;
+  let msg = document.getElementById('withdrawMsg');
+
+  if(!c || c < 1000){
+    msg.style.color='red';
+    msg.innerText='Minimum 1000 Coins Required for Withdrawal Request';
+    return;
+  }
+  if(c > coins){
+    msg.style.color='red';
+    msg.innerText='Insufficient Coins! Your Balance is Only ' + coins + ' Coins';
+    return;
+  }
+  if(!num){
+    msg.style.color='red';
+    msg.innerText='Account Number is Required';
+    return;
+  }
+  msg.style.color='green';
+  msg.innerText='Withdrawal Request Sent! Admin Will Approve.';
 }
-</script></body></html>
+</script>
+</body>
+  </html>
