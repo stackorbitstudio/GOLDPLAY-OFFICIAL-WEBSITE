@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <div class="top"><div class="top-in">
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
 <div class="hamburger" onclick="openSide()"><span></span><span></span><span></span></div>
@@ -17,16 +16,15 @@
 <div class="card" style="margin-top:20px;text-align:center">
 <h2>Wallet</h2>
 <p>Your Balance</p>
-<div style="font-size:28px;color:#FACC15;font-weight:900">0 Coins</div>
-<p>Currency: PKR</p>
-<a href="#" class="btn btn-green btn-full" onclick="alert('Profile Complete + Verified is required for Withdraw');return false">Withdraw Now</a>
+<div style="font-size:28px;color:#FACC15;font-weight:900"><span id="walletCoins">0</span> Coins</div>
+<p>Currency: PKR - <b>Rs <span id="walletPKR">0</span></b></p>
+<a href="withdraw.html" class="btn btn-green btn-full">Withdraw Now</a>
 <div style="height:8px"></div>
 <a href="dashboard.html" class="btn btn-dark btn-full">Back to Dashboard</a>
 </div>
-<div class="card"><b>Transaction History</b><p>No transactions yet. Play games and complete tasks to earn coins.</p></div>
+<div class="card"><b>Transaction History</b><p id="txnText">No transactions yet. Play games and complete tasks to earn coins.</p></div>
 </div>
 
-<!-- SIDEBAR - Account Only -->
 <div class="overlay" id="overlay" onclick="closeSide()"></div>
 <div class="sidebar" id="sidebar">
 <div class="side-head"><div><b>Account Menu</b><div style="color:#aaa;font-size:12px">GoldPlay</div></div><button class="side-close" onclick="closeSide()">✕ CLOSE</button></div>
@@ -39,19 +37,17 @@
 </div>
 </div>
 
-<!-- LOGOUT CONFIRMATION POPUP -->
 <div class="popup" id="logoutPopup"><div class="popup-box">
 <h3>Logout</h3>
 <p style="color:#aaa">Are you sure you want to Logout?</p>
-<a href="index.html" class="btn btn-green btn-full">Yes, Logout</a>
+<button class="btn btn-green btn-full" onclick="doLogout()" style="border:none;width:100%;cursor:pointer">Yes, Logout</button>
 <div style="height:8px"></div>
 <button class="btn btn-dark btn-full" onclick="closeLogout()">No, Stay Here</button>
 </div></div>
 
-<script src="app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
 </body>
-  </html>
+</html>
