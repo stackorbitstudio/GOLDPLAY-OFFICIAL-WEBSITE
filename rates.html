@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rates - GoldPlay</title><link rel="stylesheet" href="style.css"></head><body>
+
+<div class="top"><div class="logo">GOLD<span>PLAY</span></div><button class="btn-dark" onclick="location.href='dashboard.html'">Back</button></div>
+
+<div class="page">
+<h2>Rates & Packages</h2>
+<p style="color:#94A3B8;font-size:13px">Coins khareedo, zyada jeeto.</p>
+
+<div class="card"><div class="flex"><div><b>Starter Pack</b><br><small style="color:#94A3B8">Roz ke liye best</small></div><b class="yellow">PKR 100</b></div>
+<p style="font-size:13px">1000 Coins + 100 Bonus</p>
+<button class="btn-green" style="width:100%;padding:12px" onclick="buyPack('Starter Pack',100)">Buy Now</button></div>
+
+<div class="card"><div class="flex"><div><b>Gold Pack</b><br><small style="color:#94A3B8">Sab se zyada popular</small></div><b class="yellow">PKR 500</b></div>
+<p style="font-size:13px">6000 Coins + 1000 Bonus</p>
+<button class="btn-green" style="width:100%;padding:12px" onclick="buyPack('Gold Pack',500)">Buy Now</button></div>
+
+<div class="card"><div class="flex"><div><b>Diamond Pack</b><br><small style="color:#94A3B8">VIP Players ke liye</small></div><b class="yellow">PKR 1000</b></div>
+<p style="font-size:13px">13000 Coins + 3000 Bonus</p>
+<button class="btn-green" style="width:100%;padding:12px" onclick="buyPack('Diamond Pack',1000)">Buy Now</button></div>
+
+<div class="card"><b>Coin Rate</b>
+<p style="font-size:13px">1000 Coins = PKR 100<br>1 Coin = PKR 0.10<br>Min Withdraw = 1000 Coins</p></div>
+
+</div>
+
+<script src="app.js"></script>
+<script>
+function buyPack(name,price){
+alert(name + ' select kiya! Payment: PKR ' + price + '\nAdmin se contact karo JazzCash / EasyPaisa ke liye.');
+}
+</script></body></html>
