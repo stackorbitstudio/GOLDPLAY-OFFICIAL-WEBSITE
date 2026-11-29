@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Update Phone Number - GoldPlay</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top"><div class="top-in">
+<a href="index.html" class="logo">GOLD<span>PLAY</span></a>
+<div class="hamburger" onclick="openSide()"><span></span><span></span><span></span></div>
+</div></div>
+
+<div class="center">
+<div class="card" style="margin-top:20px">
+<h2>Update Phone Number</h2>
+<p>Enter your new phone number.</p>
+<input placeholder="New Phone Number">
+<a href="profile.html" class="btn btn-green btn-full" onclick="alert('Phone update request sent')">UPDATE PHONE</a>
+<div style="height:8px"></div>
+<a href="profile.html" class="btn btn-dark btn-full">Back to Profile</a>
+</div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeSide()"></div>
+<div class="sidebar" id="sidebar">
+<div class="side-head"><div><b>Account Menu</b><div style="color:#aaa;font-size:12px">GoldPlay</div></div><button class="side-close" onclick="closeSide()">✕ CLOSE</button></div>
+<div style="padding:8px 0">
+<a href="profile.html" class="side-item">👤 My Profile</a>
+<a href="edit-profile.html" class="side-item">✏️ Edit Profile</a>
+<a href="update-email.html" class="side-item">📧 Update Email</a>
+<a href="update-phone.html" class="side-item">📞 Update Phone Number</a>
+<a href="#" class="side-item" onclick="askLogout();return false">🚪 Logout</a>
+</div>
+</div>
+<div class="popup" id="logoutPopup"><div class="popup-box"><h3>Logout</h3><p style="color:#aaa">Are you sure you want to Logout?</p><a href="index.html" class="btn btn-green btn-full">Yes, Logout</a><div style="height:8px"></div><button class="btn btn-dark btn-full" onclick="closeLogout()">No, Stay Here</button></div></div>
+<script src="app.js"></script>
+</body>
+                                                                                                                                                                                                                                                                                                                  </html>
