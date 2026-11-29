@@ -4,22 +4,23 @@
 <div class="top"><div class="logo">GOLD<span>PLAY</span></div><button class="btn-dark" onclick="location.href='dashboard.html'">Back</button></div>
 <div class="page">
 <h2>Tasks</h2>
-<p style="color:#94A3B8;font-size:13px">Tasks poore karo, Coins kamao.</p>
+<p style="color:#94A3B8;font-size:13px">Complete tasks and earn Coins.</p>
 <div class="statgrid">
 <div class="stat"><small>Total Tasks</small><b>3</b></div>
 <div class="stat"><small>Completed</small><b class="green" id="taskCompleted">0</b></div>
 <div class="stat"><small>Coins Earned</small><b class="yellow" id="taskCoins">0</b></div>
 </div><br>
-<div class="card"><div class="flex"><div><b>Daily Login</b><br><small style="color:#94A3B8">Roz login karo</small></div><b class="yellow">+10 Coins</b></div>
-<p style="font-size:13px" id="dailyStatus">Aaj ka login reward lo.</p>
+
+<div class="card"><div class="flex"><div><b>Daily Login</b><br><small style="color:#94A3B8">Login every day</small></div><b class="yellow">+10 Coins</b></div>
+<p style="font-size:13px" id="dailyStatus">Claim your daily login reward.</p>
 <button id="dailyBtn" class="btn-green" style="width:100%;padding:12px" onclick="claimDaily()">Claim +10 Coins</button></div>
 
-<div class="card"><div class="flex"><div><b>Play 1 Game</b><br><small style="color:#94A3B8">Koi bhi 1 game khelo</small></div><b class="yellow">+20 Coins</b></div>
-<p style="font-size:13px">Slot game khelo aur reward lo.</p>
-<button class="btn-green" style="width:100%;padding:12px" onclick="location.href='games/slot.html'">Play Game</button></div>
+<div class="card"><div class="flex"><div><b>Play 1 Game</b><br><small style="color:#94A3B8">Play any 1 game</small></div><b class="yellow">+20 Coins</b></div>
+<p style="font-size:13px">Games are Coming Soon.</p>
+<button class="btn-green" style="width:100%;padding:12px;opacity:0.5;cursor:not-allowed" disabled>Coming Soon</button></div>
 
-<div class="card"><div class="flex"><div><b>Invite 1 Friend</b><br><small style="color:#94A3B8">Referral link share karo</small></div><b class="yellow">+50 Coins</b></div>
-<p style="font-size:13px">Dost ko invite karo, dono ko faida.</p>
+<div class="card"><div class="flex"><div><b>Invite 1 Friend</b><br><small style="color:#94A3B8">Share your referral link</small></div><b class="yellow">+50 Coins</b></div>
+<p style="font-size:13px">Invite a friend, both get benefit.</p>
 <button class="btn-green" style="width:100%;padding:12px" onclick="location.href='referral.html'">Invite Friend</button></div>
 </div>
 
@@ -27,4 +28,32 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
+<script>
+async function claimDaily(){
+  // Aaj ki date ke hisab se ek hi baar milega
+  const today = new Date().toISOString().slice(0,10);
+  await completeTask('daily_' + today, 10);
+  const btn = document.getElementById("dailyBtn");
+  if(btn){ btn.innerText = "Claimed"; btn.disabled = true; btn.style.opacity = "0.5"; }
+  const st = document.getElementById("dailyStatus");
+  if(st) st.innerText = "Daily reward claimed.";
+  updateTaskStats();
+}
+async function updateTaskStats(){
+  const user = auth ? auth.currentUser : null;
+  if(!user) return;
+  try{
+    const doc = await db.collection("users").doc(user.uid).get();
+    const d = doc.data() || {};
+    const done = d.tasksDone || [];
+    document.getElementById("taskCompleted").innerText = done.length;
+    // Daily task se mile coins ka hisaab
+    let earned = 0;
+    if(done.some(x => x.startsWith("daily_"))) earned += 10;
+    document.getElementById("taskCoins").innerText = earned;
+  }catch(e){}
+}
+// Page khulte hi status update karo
+setTimeout(updateTaskStats, 800);
+</script>
 </body></html>
