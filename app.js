@@ -17,59 +17,67 @@ function closeSide(){ var s=document.getElementById('sidebar'); if(s) s.classLis
 function askLogout(){ closeSide(); var p=document.getElementById('logoutPopup'); if(p) p.classList.add('show'); }
 function closeLogout(){ var p=document.getElementById('logoutPopup'); if(p) p.classList.remove('show'); }
 function doLogout(){ closeLogout(); if(auth){ auth.signOut().then(()=>{ window.location.href='index.html'; }); } else { window.location.href='index.html'; } }
-var startX=0;
-document.addEventListener('touchstart',function(e){ startX=e.touches[0].clientX; });
-document.addEventListener('touchend',function(e){ var endX=e.changedTouches[0].clientX; var s=document.getElementById('sidebar'); if(s && s.classList.contains('open') && endX-startX>80){ closeSide(); } });
 
 // ===== SIGNUP / LOGIN =====
-function makeReferralCode(name){ const clean=(name||"USER").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4); return clean+Math.floor(1000+Math.random()*9000); }
+function makeReferralCode(name){
+  const clean=(name||"USER").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4);
+  return clean+Math.floor(1000+Math.random()*9000);
+}
+
 async function handleSignup(e){
   if(e) e.preventDefault();
   const name=document.getElementById("signupName").value.trim();
   const email=document.getElementById("signupEmail").value.trim();
   const password=document.getElementById("signupPassword").value;
-  const refBy=document.getElementById("referralInput")?document.getElementById("referralInput").value.trim().toUpperCase():"";
+  const confirm=document.getElementById("signupConfirm") ? document.getElementById("signupConfirm").value : password;
+  const refBy=document.getElementById("referralInput") ? document.getElementById("referralInput").value.trim().toUpperCase() : "";
   const btn=document.getElementById("signupBtn");
+  const err=document.getElementById("err");
+  if(password !== confirm){ if(err) err.innerText="Password match nahi ho raha!"; else alert("Password match nahi ho raha!"); return; }
+  if(password.length < 6){ if(err) err.innerText="Password kam se kam 6 characters ka ho"; else alert("Password kam se kam 6 characters ka ho"); return; }
   if(btn) btn.textContent="Creating Account...";
   try{
     const userCred=await auth.createUserWithEmailAndPassword(email,password);
     const uid=userCred.user.uid;
     const myCode=makeReferralCode(name);
-    // Naye user ko referral bonus
     let startCoins = refBy ? 20 : 0;
-    await db.collection("users").doc(uid).set({
-      name:name,email:email,coins:startCoins,balance:0,
-      referralCode:myCode,myReferralCode:myCode,
-      referredBy:refBy||null,isAdmin:false,
-      createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    // Referrer ko +50
+    await db.collection("users").doc(uid).set({ name:name,email:email,coins:startCoins,balance:0, referralCode:myCode,myReferralCode:myCode, referredBy:refBy||null,isAdmin:false, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
     if(refBy){
       const snap=await db.collection("users").where("referralCode","==",refBy).limit(1).get();
-      if(!snap.empty){
-        await db.collection("users").doc(snap.docs[0].id).update({ coins:firebase.firestore.FieldValue.increment(50) });
-      } else {
-        const snap2=await db.collection("users").where("myReferralCode","==",refBy).limit(1).get();
-        if(!snap2.empty) await db.collection("users").doc(snap2.docs[0].id).update({ coins:firebase.firestore.FieldValue.increment(50) });
-      }
+      if(!snap.empty){ await db.collection("users").doc(snap.docs[0].id).update({ coins:firebase.firestore.FieldValue.increment(50) }); }
     }
-    alert("Account Created Successfully");
     window.location.href="dashboard.html";
-  }catch(err){ alert(err.message); if(btn) btn.textContent="Create Account"; }
+  }catch(er){ if(err) err.innerText=er.message; else alert(er.message); if(btn) btn.textContent="CREATE ACCOUNT"; }
 }
+
 async function handleLogin(e){
   if(e) e.preventDefault();
   const email=document.getElementById("loginEmail").value.trim();
   const password=document.getElementById("loginPassword").value;
+  const err=document.getElementById("err");
   try{ await auth.signInWithEmailAndPassword(email,password); window.location.href="dashboard.html"; }
-  catch(err){ alert(err.message); }
+  catch(er){ if(err) err.innerText=er.message; else alert(er.message); }
 }
+
+function togglePass(id,btn){
+  const f=document.getElementById(id);
+  if(!f) return;
+  if(f.type==="password"){ f.type="text"; btn.innerText="🙈"; }
+  else{ f.type="password"; btn.innerText="👁️"; }
+}
+
+// Login/Signup ke liye doSignup/doLogin bhi isi se chalenge
+async function doSignup(){ await handleSignup(); }
+async function doLogin(){ await handleLogin(); }
+
 document.addEventListener("DOMContentLoaded",()=>{
-  const sForm=document.getElementById("signupForm"); if(sForm) sForm.addEventListener("submit",handleSignup);
-  const lForm=document.getElementById("loginForm"); if(lForm) lForm.addEventListener("submit",handleLogin);
+  const sForm=document.getElementById("signupForm");
+  if(sForm) sForm.addEventListener("submit",handleSignup);
+  const lForm=document.getElementById("loginForm");
+  if(lForm) lForm.addEventListener("submit",handleLogin);
 });
 
-// ===== DASHBOARD + WALLET + PROFILE + REFERRAL - ONE LISTENER =====
+// ===== DASHBOARD + WALLET + PROFILE + REFERRAL =====
 if(auth){
   auth.onAuthStateChanged(async (user)=>{
     const coinEl=document.getElementById("coinBalance");
@@ -93,28 +101,20 @@ if(auth){
       if(walletPKREl) walletPKREl.textContent=Math.floor(coins/10);
       if(profileNameEl){
         profileNameEl.innerText=d.name||"Player";
-        document.getElementById("profileEmail").innerText=user.email||d.email||"...";
-        document.getElementById("profilePhone").innerText=d.phone||"Not Added";
-        document.getElementById("profileCoins").innerText=coins;
-        document.getElementById("profileRefCode").innerText=myCode;
+        const pe=document.getElementById("profileEmail"); if(pe) pe.innerText=user.email||d.email||"...";
+        const pp=document.getElementById("profilePhone"); if(pp) pp.innerText=d.phone||"Not Added";
+        const pc=document.getElementById("profileCoins"); if(pc) pc.innerText=coins;
+        const pr=document.getElementById("profileRefCode"); if(pr) pr.innerText=myCode;
       }
       if(refEl){
         refEl.value=window.location.origin+"/GOLDPLAY-OFFICIAL-WEBSITE/signup.html?ref="+myCode;
         const snap=await db.collection("users").where("referredBy","==",myCode).get();
         const count=snap.size;
-        document.getElementById("totalInvites").innerText=count;
-        document.getElementById("refEarned").innerText=count*50;
+        const ti=document.getElementById("totalInvites"); if(ti) ti.innerText=count;
+        const re=document.getElementById("refEarned"); if(re) re.innerText=count*50;
         const listEl=document.getElementById("invitedList");
-        if(count>0){ listEl.innerHTML=""; snap.forEach(s=>{ const u=s.data(); listEl.innerHTML+=`<p style="font-size:13px">👤 ${u.name||u.email} - <b style="color:#22C55E">+50 Coins</b></p>`; }); }
+        if(listEl && count>0){ listEl.innerHTML=""; snap.forEach(s=>{ const u=s.data(); listEl.innerHTML+=`<p style="font-size:13px">👤 ${u.name||u.email} - <b style="color:#22C55E">+50 Coins</b></p>`; }); }
       }
     }catch(e){ console.log(e); }
   });
 }
-
-// ===== WITHDRAW =====
-let currentUserCoins=0;
-async function loadWithdrawPage(){
-  const coinsEl=document.getElementById("myCoins");
-  if(!coinsEl) return;
-  auth.onAuthStateChanged(async (user)=>{
-    if(!user){ window.location.href="login
