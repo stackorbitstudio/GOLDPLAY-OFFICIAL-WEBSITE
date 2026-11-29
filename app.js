@@ -109,3 +109,22 @@ document.addEventListener("DOMContentLoaded", ()=>{
   const lForm = document.getElementById("loginForm");
   if(lForm) lForm.addEventListener("submit", handleLogin);
 });
+// ========== DASHBOARD - LOAD REAL DATA ==========
+auth.onAuthStateChanged(async (user)=>{
+  const coinEl = document.getElementById("coinBalance");
+  const nameEl = document.getElementById("welcomeName");
+  if(!coinEl && !nameEl) return;
+
+  if(!user){
+    window.location.href = "login.html";
+    return;
+  }
+  try{
+    const doc = await db.collection("users").doc(user.uid).get();
+    if(doc.exists){
+      const d = doc.data();
+      if(nameEl) nameEl.textContent = "Welcome back, " + (d.name || "Player");
+      if(coinEl) coinEl.textContent = d.coins || 0;
+    }
+  } catch(e){ console.log(e); }
+});
