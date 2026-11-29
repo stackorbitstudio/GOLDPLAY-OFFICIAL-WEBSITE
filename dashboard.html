@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - GoldPlay</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TOP BAR - With Hamburger for Account Sidebar -->
+<div class="top"><div class="top-in">
+<a href="index.html" class="logo">GOLD<span>PLAY</span></a>
+<div class="hamburger" onclick="openSide()"><span></span><span></span><span></span></div>
+</div></div>
+
+<div class="center">
+<div class="card" style="margin-top:16px">
+<b>Welcome back, Player</b>
+<p>Your Coin Balance</p>
+<div style="font-size:28px;color:#FACC15;font-weight:900">0 Coins</div>
+<div style="height:10px"></div>
+<a href="wallet.html" class="btn btn-green btn-full">Open Wallet</a>
+<div style="height:8px"></div>
+<a href="profile.html" class="btn btn-dark btn-full">Open Profile</a>
+</div>
+
+<div class="card"><b>🎮 Games</b><p>Bubble Shooter - Puzzle - Runner - Slot</p><a href="#" class="btn btn-green" onclick="alert('Game will open soon');return false">Play Bubble Shooter</a></div>
+<div class="card"><b>🎯 Tasks</b><p>Watch Ad - Daily Check-In</p><a href="#" class="btn btn-dark" onclick="alert('Task started');return false">Start Task</a></div>
+<div class="card"><b>👥 Referrals</b><p>Invite friends and earn coins.</p><a href="#" class="btn btn-dark" onclick="alert('Referral link copied');return false">Copy Referral Link</a></div>
+</div>
+
+<!-- SIDEBAR - Account Only, No Games/Tasks/Wallet Here -->
+<div class="overlay" id="overlay" onclick="closeSide()"></div>
+<div class="sidebar" id="sidebar">
+<div class="side-head"><div><b>Account Menu</b><div style="color:#aaa;font-size:12px">GoldPlay</div></div><button class="side-close" onclick="closeSide()">✕ CLOSE</button></div>
+<div style="padding:8px 0">
+<a href="profile.html" class="side-item">👤 My Profile</a>
+<a href="edit-profile.html" class="side-item">✏️ Edit Profile</a>
+<a href="update-email.html" class="side-item">📧 Update Email</a>
+<a href="update-phone.html" class="side-item">📞 Update Phone Number</a>
+<a href="#" class="side-item" onclick="askLogout();return false">🚪 Logout</a>
+</div>
+<div style="padding:10px;text-align:center;color:#666;font-size:11px">Click Outside or Swipe to Close</div>
+</div>
+
+<!-- LOGOUT CONFIRMATION POPUP -->
+<div class="popup" id="logoutPopup"><div class="popup-box">
+<h3>Logout</h3>
+<p style="color:#aaa">Are you sure you want to Logout?</p>
+<a href="index.html" class="btn btn-green btn-full">Yes, Logout</a>
+<div style="height:8px"></div>
+<button class="btn btn-dark btn-full" onclick="closeLogout()">No, Stay Here</button>
+</div></div>
+
+<script src="app.js"></script>
+</body>
+  </html>
