@@ -11,6 +11,18 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) firebase.initializ
 const auth = (typeof firebase !== "undefined") ? firebase.auth() : null;
 const db = (typeof firebase !== "undefined") ? firebase.firestore() : null;
 
+// ===== SMALL MESSAGE - NO POPUP =====
+function showMsg(msg){
+  let t=document.getElementById("toast");
+  if(!t){
+    t=document.createElement("div"); t.id="toast";
+    t.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:10px;z-index:9999;font-size:14px;box-shadow:0 4px 20px rgba(0,0,0,0.3);text-align:center;max-width:90%";
+    document.body.appendChild(t);
+  }
+  t.innerText=msg; t.style.display="block";
+  setTimeout(()=>{ t.style.display="none"; },3000);
+}
+
 // ===== SIDEBAR =====
 function openSide(){ var s=document.getElementById('sidebar'); if(s) s.classList.add('open'); var o=document.getElementById('overlay'); if(o) o.classList.add('show'); }
 function closeSide(){ var s=document.getElementById('sidebar'); if(s) s.classList.remove('open'); var o=document.getElementById('overlay'); if(o) o.classList.remove('show'); }
@@ -33,21 +45,21 @@ async function handleSignup(e){
   const refBy=document.getElementById("referralInput") ? document.getElementById("referralInput").value.trim().toUpperCase() : "";
   const btn=document.getElementById("signupBtn");
   const err=document.getElementById("err");
-  if(password !== confirm){ if(err) err.innerText="Passwords do not match!"; else alert("Passwords do not match!"); return; }
-  if(password.length < 6){ if(err) err.innerText="Password must be at least 6 characters!"; else alert("Password must be at least 6 characters!"); return; }
+  if(password !== confirm){ if(err) err.innerText="Passwords do not match!"; else showMsg("Passwords do not match!"); return; }
+  if(password.length < 6){ if(err) err.innerText="Password must be at least 6 characters!"; else showMsg("Password must be at least 6 characters!"); return; }
   if(btn) btn.textContent="Creating Account...";
   try{
     const userCred=await auth.createUserWithEmailAndPassword(email,password);
     const uid=userCred.user.uid;
     const myCode=makeReferralCode(name);
     let startCoins = refBy ? 20 : 0;
-    await db.collection("users").doc(uid).set({ name:name,email:email,coins:startCoins,balance:0, referralCode:myCode,myReferralCode:myCode, referredBy:refBy||null,isAdmin:false, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+    await db.collection("users").doc(uid).set({ name:name,email:email,coins:startCoins,balance:0, referralCode:myCode,myReferralCode:myCode, referredBy:refBy||null,isAdmin:false, tasksDone:[], createdAt:firebase.firestore.FieldValue.serverTimestamp() });
     if(refBy){
       const snap=await db.collection("users").where("referralCode","==",refBy).limit(1).get();
       if(!snap.empty){ await db.collection("users").doc(snap.docs[0].id).update({ coins:firebase.firestore.FieldValue.increment(50) }); }
     }
     window.location.href="dashboard.html";
-  }catch(er){ if(err) err.innerText=er.message; else alert(er.message); if(btn) btn.textContent="CREATE ACCOUNT"; }
+  }catch(er){ if(err) err.innerText=er.message; else showMsg(er.message); if(btn) btn.textContent="CREATE ACCOUNT"; }
 }
 
 async function handleLogin(e){
@@ -56,7 +68,7 @@ async function handleLogin(e){
   const password=document.getElementById("loginPassword").value;
   const err=document.getElementById("err");
   try{ await auth.signInWithEmailAndPassword(email,password); window.location.href="dashboard.html"; }
-  catch(er){ if(err) err.innerText=er.message; else alert(er.message); }
+  catch(er){ if(err) err.innerText=er.message; else showMsg(er.message); }
 }
 
 function togglePass(id,btn){
@@ -66,9 +78,13 @@ function togglePass(id,btn){
   else{ f.type="password"; btn.innerText="👁️"; }
 }
 
-// Login/Signup ke liye doSignup/doLogin bhi isi se chalenge
 async function doSignup(){ await handleSignup(); }
 async function doLogin(){ await handleLogin(); }
+
+function goForgot(){
+  const e=document.getElementById("loginEmail") ? document.getElementById("loginEmail").value.trim() : "";
+  window.location.href="forgot.html" + (e ? "?email="+encodeURIComponent(e) : "");
+}
 
 document.addEventListener("DOMContentLoaded",()=>{
   const sForm=document.getElementById("signupForm");
@@ -76,6 +92,27 @@ document.addEventListener("DOMContentLoaded",()=>{
   const lForm=document.getElementById("loginForm");
   if(lForm) lForm.addEventListener("submit",handleLogin);
 });
+
+// ===== TASK / GAME COINS =====
+// Koi bhi game / task complete ho to ye call hoga. Dobara same task pe coins nahi milenge.
+async function completeTask(taskId, reward){
+  const user = auth ? auth.currentUser : null;
+  if(!user){ showMsg("Please login first"); return; }
+  try{
+    const ref = db.collection("users").doc(user.uid);
+    const doc = await ref.get();
+    const d = doc.data() || {};
+    const done = d.tasksDone || [];
+    if(done.includes(taskId)){ showMsg("Already completed"); return; }
+    await ref.update({
+      coins: firebase.firestore.FieldValue.increment(reward),
+      tasksDone: firebase.firestore.FieldValue.arrayUnion(taskId)
+    });
+    showMsg("+" + reward + " Coins Added!");
+    const coinEl=document.getElementById("coinBalance");
+    if(coinEl) coinEl.textContent = (parseInt(coinEl.textContent||"0") + reward);
+  }catch(e){ showMsg(e.message); }
+}
 
 // ===== DASHBOARD + WALLET + PROFILE + REFERRAL =====
 if(auth){
@@ -95,7 +132,7 @@ if(auth){
       const d=doc.data();
       const coins=d.coins||0;
       const myCode=d.myReferralCode||d.referralCode||user.uid.slice(0,6).toUpperCase();
-      if(nameEl) nameEl.textContent="Welcome back, "+(d.name||"Player");
+      if(nameEl) nameEl.textContent="Welcome, "+(d.name||"Player");
       if(coinEl) coinEl.textContent=coins;
       if(walletCoinsEl) walletCoinsEl.textContent=coins;
       if(walletPKREl) walletPKREl.textContent=Math.floor(coins/10);
@@ -117,4 +154,4 @@ if(auth){
       }
     }catch(e){ console.log(e); }
   });
-}
+                          }
