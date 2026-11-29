@@ -7,8 +7,6 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<!-- TOP BAR - With Hamburger for Account Sidebar -->
 <div class="top"><div class="top-in">
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
 <div class="hamburger" onclick="openSide()"><span></span><span></span><span></span></div>
@@ -16,9 +14,9 @@
 
 <div class="center">
 <div class="card" style="margin-top:16px">
-<b>Welcome back, Player</b>
+<b id="welcomeName">Welcome back...</b>
 <p>Your Coin Balance</p>
-<div style="font-size:28px;color:#FACC15;font-weight:900">0 Coins</div>
+<div style="font-size:28px;color:#FACC15;font-weight:900"><span id="coinBalance">0</span> Coins</div>
 <div style="height:10px"></div>
 <a href="wallet.html" class="btn btn-green btn-full">Open Wallet</a>
 <a href="withdraw.html" class="btn btn-dark btn-full">Withdraw Now</a>
@@ -26,12 +24,11 @@
 <a href="profile.html" class="btn btn-dark btn-full">Open Profile</a>
 </div>
 
-<div class="card"><b>🎮 Games</b><p>Bubble Shooter - Puzzle - Runner - Slot</p><a href="#" class="btn btn-green" onclick="alert('Game will open soon');return false">Play Bubble Shooter</a></div>
-<div class="card"><b>🎯 Tasks</b><p>Watch Ad - Daily Check-In</p><a href="tasks.html" class="btn btn-dark" onclick="alert('Task started');return false">Start Task</a></div>
-<div class="card"><b>👥 Referrals</b><p>Invite friends and earn coins.</p><a href="referral.html" class="btn btn-dark" onclick="alert('Referral link copied');return false">Copy Referral Link</a></div>
+<div class="card"><b>🎮 Games</b><p>Bubble Shooter - Puzzle - Runner - Slot</p><a href="games/bubble.html" class="btn btn-green">Play Bubble Shooter</a></div>
+<div class="card"><b>🎯 Tasks</b><p>Watch Ad - Daily Check-In</p><a href="tasks.html" class="btn btn-dark">Start Task</a></div>
+<div class="card"><b>👥 Referrals</b><p>Invite friends and earn coins.</p><a href="referral.html" class="btn btn-dark">Copy Referral Link</a></div>
 </div>
 
-<!-- SIDEBAR - Account Only, No Games/Tasks/Wallet Here -->
 <div class="overlay" id="overlay" onclick="closeSide()"></div>
 <div class="sidebar" id="sidebar">
 <div class="side-head"><div><b>Account Menu</b><div style="color:#aaa;font-size:12px">GoldPlay</div></div><button class="side-close" onclick="closeSide()">✕ CLOSE</button></div>
@@ -46,15 +43,14 @@
 <div style="padding:10px;text-align:center;color:#666;font-size:11px">Click Outside or Swipe to Close</div>
 </div>
 
-<!-- LOGOUT CONFIRMATION POPUP -->
 <div class="popup" id="logoutPopup"><div class="popup-box">
 <h3>Logout</h3>
 <p style="color:#aaa">Are you sure you want to Logout?</p>
-<a href="index.html" class="btn btn-green btn-full">Yes, Logout</a>
+<button class="btn btn-green btn-full" onclick="doLogout()" style="border:none;width:100%;cursor:pointer">Yes, Logout</button>
 <div style="height:8px"></div>
 <button class="btn btn-dark btn-full" onclick="closeLogout()">No, Stay Here</button>
 </div></div>
-<script src="app.js"></script>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
