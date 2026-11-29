@@ -5,29 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create Account - GoldPlay</title>
 <link rel="stylesheet" href="style.css">
+<style>
+.pass-box{position:relative;width:100%}
+.pass-box input{width:100%;padding-right:42px;box-sizing:border-box}
+.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer}
+</style>
 </head>
 <body>
 <div class="top"><div class="top-in">
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
 <a href="index.html" class="navlink">Back to Home</a>
 </div></div>
-
 <div class="center">
 <div class="card" style="text-align:center;margin-top:20px">
 <h2>Create Your Account</h2>
 <p>Join GoldPlay in 1 minute</p>
-
-<form id="signupForm">
+<p id="err" style="color:red;font-size:13px"></p>
+<form id="signupForm" onsubmit="return false;">
 <input id="signupName" placeholder="Full Name" required>
 <input id="signupEmail" placeholder="Email Address" type="email" required>
-<input id="signupPassword" placeholder="Password" type="password" required>
-<input id="signupConfirm" placeholder="Confirm Password" type="password" required>
-<input id="referralInput" placeholder="Referral Code (Optional)">
-<button id="signupBtn" type="submit" class="btn btn-green btn-full" style="border:none;width:100%;cursor:pointer">CREATE ACCOUNT</button>
-</form>
 
+<div class="pass-box">
+<input id="signupPassword" placeholder="Password" type="password" required>
+<button type="button" class="eye" onclick="togglePass('signupPassword',this)">👁️</button>
+</div>
+
+<div class="pass-box">
+<input id="signupConfirm" placeholder="Confirm Password" type="password" required>
+<button type="button" class="eye" onclick="togglePass('signupConfirm',this)">👁️</button>
+</div>
+
+<input id="referralInput" placeholder="Referral Code (Optional)">
+<button id="signupBtn" type="button" onclick="doSignup()" class="btn btn-green btn-full" style="border:none;width:100%;cursor:pointer">CREATE ACCOUNT</button>
+</form>
 <p>Already have an account? <a href="login.html">Login</a></p>
-<p style="font-size:11px">By creating an account, you agree to our <a href="terms.html">Terms and Conditions</a> and <a href="privacy.html">Privacy Policy</a></p>
 </div>
 </div>
 
@@ -35,5 +46,35 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
+<script>
+function togglePass(id,btn){
+  const f=document.getElementById(id);
+  if(f.type==="password"){ f.type="text"; btn.innerText="🙈"; }
+  else{ f.type="password"; btn.innerText="👁️"; }
+}
+async function doSignup(){
+  const err=document.getElementById("err");
+  const name=document.getElementById("signupName").value.trim();
+  const email=document.getElementById("signupEmail").value.trim();
+  const pass=document.getElementById("signupPassword").value;
+  const confirm=document.getElementById("signupConfirm").value;
+  const refBy=document.getElementById("referralInput").value.trim().toUpperCase();
+  err.innerText="";
+  if(pass!==confirm){ err.innerText="Password match nahi ho raha!"; return; }
+  if(pass.length<6){ err.innerText="Password kam se kam 6 characters ka ho"; return; }
+  document.getElementById("signupBtn").innerText="Creating...";
+  try{
+    const cred=await auth.createUserWithEmailAndPassword(email,pass);
+    const uid=cred.user.uid;
+    const code=(name||"USER").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4)+Math.floor(1000+Math.random()*9000);
+    await db.collection("users").doc(uid).set({name:name,email:email,coins:refBy?20:0,balance:0,referralCode:code,myReferralCode:code,referredBy:refBy||null,isAdmin:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    if(refBy){
+      const s=await db.collection("users").where("referralCode","==",refBy).limit(1).get();
+      if(!s.empty) await db.collection("users").doc(s.docs[0].id).update({coins:firebase.firestore.FieldValue.increment(50)});
+    }
+    window.location.href="dashboard.html";
+  }catch(e){ err.innerText=e.message; document.getElementById("signupBtn").innerText="CREATE ACCOUNT"; }
+}
+</script>
 </body>
-</html>
+  </html>
