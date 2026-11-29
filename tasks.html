@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tasks - GoldPlay</title><link rel="stylesheet" href="style.css"></head><body>
+
+<div class="top"><div class="logo">GOLD<span>PLAY</span></div><button class="btn-dark" onclick="location.href='dashboard.html'">Back</button></div>
+
+<div class="page">
+<h2>Tasks</h2>
+<p style="color:#94A3B8;font-size:13px">Tasks poore karo, Coins kamao.</p>
+
+<div class="statgrid">
+<div class="stat"><small>Total Tasks</small><b>3</b></div>
+<div class="stat"><small>Completed</small><b class="green">0</b></div>
+<div class="stat"><small>Coins Earned</small><b class="yellow">0</b></div>
+</div><br>
+
+<!-- TASK 1 -->
+<div class="card"><div class="flex"><div><b>Daily Login</b><br><small style="color:#94A3B8">Roz login karo</small></div><b class="yellow">+10 Coins</b></div>
+<p style="font-size:13px">Aaj ka login reward lo.</p>
+<button class="btn-green" style="width:100%;padding:12px" onclick="completeTask(this,10)">Complete Task</button></div>
+
+<!-- TASK 2 -->
+<div class="card"><div class="flex"><div><b>Play 1 Game</b><br><small style="color:#94A3B8">Koi bhi 1 game khelo</small></div><b class="yellow">+20 Coins</b></div>
+<p style="font-size:13px">Slot game khelo aur reward lo.</p>
+<button class="btn-green" style="width:100%;padding:12px" onclick="location.href='games/slot.html'">Play Game</button></div>
+
+<!-- TASK 3 -->
+<div class="card"><div class="flex"><div><b>Invite 1 Friend</b><br><small style="color:#94A3B8">Referral link share karo</small></div><b class="yellow">+50 Coins</b></div>
+<p style="font-size:13px">Dost ko invite karo, dono ko faida.</p>
+<button class="btn-green" style="width:100%;padding:12px" onclick="location.href='referral.html'">Invite Friend</button></div>
+
+</div>
+
+<script src="app.js"></script>
+<script>
+function completeTask(btn,coins){
+let bal = parseInt(localStorage.getItem('gp_coins')||'0');
+bal += coins;
+localStorage.setItem('gp_coins',bal);
+btn.innerText = 'Completed ✓';
+btn.disabled = true;
+btn.style.opacity = '0.5';
+alert(coins + ' Coins mil gaye! Total: ' + bal);
+}
+</script></body></html>
