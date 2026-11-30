@@ -1,47 +1,115 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Referral - GoldPlay</title><link rel="stylesheet" href="style.css"></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<title>Referral - GoldPlay</title>
+<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
+.top-in{display:flex;align-items:center;justify-content:space-between}
+.back-btn{background:#FACC15;color:#111 !important;text-decoration:none;font-weight:900;font-size:13px;padding:8px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:6px}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px 20px}
+.top-poster{background:linear-gradient(180deg,#5B21B6,#9333EA 55%,#F59E0B);border-radius:22px;padding:20px 16px;text-align:center;margin-top:14px;color:#fff}
+.top-poster h2{margin:0;font-size:26px}
+.top-poster p{color:#E9D5FF;font-size:13px;margin:6px 0 0}
+.statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.stat{border-radius:16px;padding:14px 8px;text-align:center;color:#fff}
+.stat small{font-size:11px;opacity:.9}
+.stat b{font-size:16px;display:block;margin-top:6px}
+.s1{background:linear-gradient(135deg,#7C3AED,#EC4899)}
+.s2{background:linear-gradient(135deg,#059669,#34D399)}
+.s3{background:linear-gradient(135deg,#D97706,#FACC15)}
+.form-card{background:linear-gradient(180deg,#7C3AED,#9333EA 45%,#F59E0B);border-radius:20px;padding:20px 16px;margin-top:14px;color:#fff;box-shadow:0 10px 25px rgba(124,58,237,.35)}
+.form-card b{font-size:18px}
+.form-card p{font-size:13px;color:#E9D5FF;margin:8px 0}
+.form-card input{width:100%;padding:13px 12px;border-radius:12px;border:none;background:#fff;color:#111;font-size:13px;outline:none;margin:8px 0 12px}
+.btn-main{display:block;width:100%;padding:14px;border-radius:12px;border:none;font-weight:900;font-size:15px;cursor:pointer;text-decoration:none;text-align:center}
+.btn-gold{background:#FACC15;color:#111}
+.btn-white{background:#fff;color:#111}
+.info-card{background:linear-gradient(135deg,#2563EB,#38BDF8);border-radius:20px;padding:18px 16px;margin-top:14px;color:#fff}
+.info-card b{font-size:17px}
+.info-card p{font-size:13px;line-height:1.7;margin:8px 0 0}
+.friend-item{background:#fff;color:#111;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+<a href="index.html" class="logo">GOLD<span>PLAY</span></a>
+<a href="dashboard.html" class="back-btn">⬅ Back</a>
+</div></div>
 
-<div class="top"><div class="logo">GOLD<span>PLAY</span></div><button class="btn-dark" onclick="location.href='dashboard.html'">Back</button></div>
-
-<div class="page">
-<h2>Referrals</h2>
-<p style="color:#94A3B8;font-size:13px">Dost ko bulao, dono ko Coins milenge.</p>
+<div class="wrap">
+<div class="top-poster">
+<h2>👥 Referrals</h2>
+<p>Invite friends, both of you earn Coins.</p>
+</div>
 
 <div class="statgrid">
-<div class="stat"><small>Total Invites</small><b>0</b></div>
-<div class="stat"><small>Coins Earned</small><b class="yellow">0</b></div>
-<div class="stat"><small>Your Rate</small><b class="green">+50 / Friend</b></div>
-</div><br>
+<div class="stat s1"><small>Total Invites</small><b id="totalInvites">0</b></div>
+<div class="stat s2"><small>Coins Earned</small><b id="coinsEarned">0</b></div>
+<div class="stat s3"><small>Your Rate</small><b>+50 / Friend</b></div>
+</div>
 
-<div class="card"><b>Your Referral Link</b>
-<p style="color:#94A3B8;font-size:13px">Ye link share karo.</p>
+<div class="form-card">
+<b>Your Referral Link</b>
+<p>Share this link with your friends.</p>
 <input id="refLink" value="https://goldplay.app/signup.html?ref=USER123" readonly>
-<button class="btn-green" style="width:100%;padding:12px" onclick="copyRef()">Copy Link</button>
+<button class="btn-main btn-gold" onclick="copyRef()">Copy Link</button>
+<p id="copyMsg" style="text-align:center;font-weight:700;color:#FACC15"></p>
 </div>
 
-<div class="card"><b>How it works?</b>
-<p style="font-size:13px">1. Link share karo<br>2. Dost Signup kare<br>3. Tumko +50 Coins, Dost ko +20 Coins</p>
-<button class="btn-green" style="width:100%;padding:12px" onclick="shareRef()">Share on WhatsApp</button>
+<div class="form-card" style="background:linear-gradient(135deg,#059669,#34D399)">
+<b>How it works?</b>
+<p style="color:#fff">1. Share your link<br>2. Your friend signs up<br>3. You get +50 Coins, Your friend gets +20 Coins</p>
+<button class="btn-main btn-white" onclick="shareRef()">Share on WhatsApp</button>
 </div>
 
-<div class="card"><b>Your Invited Friends</b>
-<p style="color:#94A3B8;font-size:13px">Abhi koi friend nahi hai.</p></div>
-
+<div class="info-card">
+<b>Your Invited Friends</b>
+<div id="friendsList"><p style="font-size:13px;color:#fff">No friends invited yet.</p></div>
+</div>
 </div>
 
-<script src="app.js"></script>
-<script>
-function copyRef(){
-let link=document.getElementById('refLink');
-link.select();document.execCommand('copy');
-alert('Link Copy ho gaya!');
-}
-function shareRef(){
-let link=document.getElementById('refLink').value;
-window.open('https://wa.me/?text='+encodeURIComponent('GoldPlay join karo aur Coins kamao! '+link));
-}
-</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
-</body></html>
+<script>
+let currentCode="USER123";
+auth.onAuthStateChanged(async (user)=>{
+  if(!user){ window.location.href="login.html"; return; }
+  try{
+    const doc=await db.collection("users").doc(user.uid).get();
+    if(doc.exists){
+      const d=doc.data();
+      currentCode=d.referralCode||d.myReferralCode||"USER123";
+      document.getElementById("refLink").value=window.location.origin+"/signup.html?ref="+currentCode;
+      const invites=d.totalInvites||0;
+      document.getElementById("totalInvites").innerText=invites;
+      document.getElementById("coinsEarned").innerText=d.referralCoins||(invites*50);
+    }
+    const s=await db.collection("users").where("referredBy","==",currentCode).limit(20).get();
+    if(!s.empty){
+      document.getElementById("totalInvites").innerText=s.size;
+      document.getElementById("coinsEarned").innerText=s.size*50;
+      let html="";
+      s.forEach(x=>{ const d=x.data(); html+=`<div class="friend-item"><span>${d.name||d.email||"Friend"}</span><span style="color:#059669">+50 Coins</span></div>`; });
+      document.getElementById("friendsList").innerHTML=html;
+    }
+  }catch(e){}
+});
+async function copyRef(){
+  const link=document.getElementById("refLink").value;
+  try{ await navigator.clipboard.writeText(link); }
+  catch(e){ const el=document.getElementById("refLink"); el.select(); document.execCommand("copy"); }
+  document.getElementById("copyMsg").innerText="Link copied successfully!";
+}
+function shareRef(){
+  const link=document.getElementById("refLink").value;
+  window.open("https://wa.me/?text="+encodeURIComponent("Join GoldPlay and earn Coins! "+link));
+}
+</script>
+</body>
+  </html>
