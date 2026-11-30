@@ -5,10 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GoldPlay - Play More, Achieve More</title>
 <link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0B0B12;font-family:Arial,sans-serif;color:#fff}
+.hero{background:linear-gradient(180deg,#5B21B6 0%,#9333EA 45%,#FACC15 100%);padding:34px 16px 22px;text-align:center;border-radius:0 0 28px 28px}
+.hero small{color:#FDE68A;letter-spacing:2px;font-weight:800;font-size:11px}
+.hero h1{font-size:34px;line-height:1.1;margin:10px 0}
+.hero h1 span{color:#FACC15}
+.hero p{color:#E9D5FF;font-size:13px;line-height:1.5;max-width:380px;margin:0 auto}
+.hero-badge{width:92px;height:92px;background:radial-gradient(circle,#FACC15,#B45309);border:4px solid #fff;border-radius:50%;margin:18px auto;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#111;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.btn-main{display:block;width:100%;padding:14px;border-radius:12px;border:none;font-weight:900;font-size:15px;cursor:pointer;text-decoration:none;text-align:center}
+.btn-gold{background:#FACC15;color:#111}
+.btn-white{background:#fff;color:#111;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-dark2{background:#1F2937;color:#fff;border:1px solid #374151}
+.divider{display:flex;align-items:center;gap:10px;color:#9CA3AF;font-size:12px;margin:14px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:#374151}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px}
+.card2{background:linear-gradient(135deg,#7C3AED,#DB2777);border-radius:18px;padding:16px;margin-top:16px;display:flex;gap:12px;align-items:center}
+.card2:nth-child(2){background:linear-gradient(135deg,#1E40AF,#7C3AED)}
+.card2:nth-child(3){background:linear-gradient(135deg,#B45309,#F59E0B)}
+.card2 .big{font-size:44px}
+.card2 b{font-size:15px}
+.card2 p{font-size:12px;color:#E9D5FF;line-height:1.4;margin:6px 0 0}
+.card2 .tag{background:#FACC15;color:#111;font-size:11px;font-weight:800;padding:4px 8px;border-radius:20px;display:inline-block;margin-top:8px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.mini2{background:#1F2937;border:1px solid #374151;border-radius:16px;padding:16px 10px;text-align:center}
+.mini2 div{font-size:28px}
+.mini2 b{font-size:13px}
+.mini2 p{font-size:11px;color:#9CA3AF;margin:4px 0 0}
+.community{background:linear-gradient(135deg,#4C1D95,#9333EA);border-radius:18px;padding:20px 14px;text-align:center;margin-top:16px}
+.community p{font-size:12px;color:#E9D5FF;line-height:1.5}
+.footer2{background:#1E1B4B;padding:18px 14px;text-align:center;margin-top:18px}
+.footer2 a{color:#C4B5FD;font-size:11px;text-decoration:none;margin:4px 8px;display:inline-block}
+.footer2 p{color:#6B7280;font-size:11px}
+</style>
 </head>
 <body>
-
-<!-- HOME HEADER - No Hamburger Here, This is Website -->
 <div class="top"><div class="top-in">
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
 <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end">
@@ -21,35 +53,65 @@
 </div>
 </div></div>
 
-<div class="center" style="text-align:center;padding:28px 0 10px">
-<p style="color:#FACC15;font-size:11px;letter-spacing:1px;font-weight:800">WELCOME TO GOLDPLAY</p>
-<h1 style="font-size:32px;line-height:1.15;margin:8px 0">PLAY MORE.<br><span style="color:#FACC15">ACHIEVE MORE.</span></h1>
-<p style="color:#aaa;font-size:13px;line-height:1.5">Play games, complete tasks, invite friends, and earn coins. Every activity brings you closer to real rewards.</p>
-<div style="width:84px;height:84px;border:2px solid #FACC15;border-radius:50%;margin:16px auto;display:flex;align-items:center;justify-content:center;font-size:38px;color:#FACC15">G</div>
-<a href="signup.html" class="btn btn-green btn-full">Create Account</a>
+<div class="hero">
+<small>WELCOME TO GOLDPLAY</small>
+<h1>MEGA & BIG WIN<br><span>ALWAYS HERE!</span></h1>
+<p>Play games, complete tasks, invite friends, and earn coins. Every activity brings you closer to real rewards.</p>
+<div class="hero-badge">G</div>
+<div class="wrap">
+<a href="signup.html" class="btn-main btn-gold">Create Account</a>
 <div style="height:10px"></div>
-<a href="login.html" class="btn btn-dark btn-full">Login</a>
+<button onclick="signInWithGoogle()" class="btn-main btn-white"><span style="font-size:18px;font-weight:900;color:#4285F4">G</span> Continue with Google</button>
+<div style="height:10px"></div>
+<a href="login.html" class="btn-main btn-dark2">Login</a>
+<p id="err" style="color:#FECACA;font-size:13px"></p>
+</div>
 </div>
 
-<div class="center"><div class="card"><b>Everything in One Place</b><p>Games, Tasks, Referrals, Wallet - all in one place.</p><div class="grid2"><div class="mini">🎮<br>Games</div><div class="mini">🎯<br>Tasks</div><div class="mini">👥<br>Referrals</div><div class="mini">💰<br>Rewards</div></div></div></div>
+<div class="wrap">
+<div class="card2"><div class="big">🦈</div><div><b>Dive Deep, Find Fortunes!</b><p>Exciting slot games with daily rewards and big jackpots.</p><span class="tag">COMING SOON</span></div></div>
+<div class="card2"><div class="big">🎰</div><div><b>Rich System & Mini-Games</b><p>Slots, spin, tasks and more - all in one place for more fun.</p><span class="tag">COMING SOON</span></div></div>
+<div class="card2"><div class="big">💰</div><div><b>Ride To Shiny Fortunes</b><p>Complete tasks, invite friends and collect coins every day.</p><span class="tag">EARN DAILY</span></div></div>
 
-<div class="footer">
-<a href="index.html" class="footer-link">Home</a>
-<a href="about.html" class="footer-link">About Us</a>
-<a href="features.html" class="footer-link">Features</a>
-<a href="how.html" class="footer-link">How It Works</a>
-<a href="faq.html" class="footer-link">FAQ</a>
-<a href="contact.html" class="footer-link">Contact Us</a>
-<a href="contact.html" class="footer-link">Support</a>
-<a href="privacy.html" class="footer-link">Privacy Policy</a>
-<a href="cookie.html" class="footer-link">Cookie Policy</a>
-<a href="terms.html" class="footer-link">Terms and Conditions</a>
-<p style="color:#666;font-size:11px;margin-top:14px">© 2026 GoldPlay. All rights reserved.</p>
+<div class="grid4">
+<div class="mini2"><div>🎮</div><b>Games</b><p>Fun & Rewards</p></div>
+<div class="mini2"><div>🎯</div><b>Tasks</b><p>Daily Coins</p></div>
+<div class="mini2"><div>👥</div><b>Referrals</b><p>Invite & Earn</p></div>
+<div class="mini2"><div>💰</div><b>Rewards</b><p>Real Benefits</p></div>
 </div>
+
+<div class="community">
+<b>CONVENIENT & GOOD COMMUNITY</b>
+<p>Join GoldPlay and be part of a growing community. Play, earn and grow together.</p>
+<div style="font-size:22px;margin-top:8px">❤️ 🎁 👍 😍</div>
+</div>
+</div>
+
+<div class="footer2">
+<a href="index.html">Home</a><a href="about.html">About Us</a><a href="features.html">Features</a><a href="how.html">How It Works</a><a href="faq.html">FAQ</a><a href="contact.html">Contact Us</a><a href="contact.html">Support</a><a href="privacy.html">Privacy Policy</a><a href="cookie.html">Cookie Policy</a><a href="terms.html">Terms and Conditions</a>
+<p>© 2026 GoldPlay. All rights reserved.</p>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
-</body>
+<script>
+async function signInWithGoogle(){
+  const err=document.getElementById("err"); err.innerText="";
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    const result=await auth.signInWithPopup(provider);
+    const user=result.user;
+    const ref=db.collection("users").doc(user.uid);
+    const doc=await ref.get();
+    if(!doc.exists){
+      const code=(user.displayName||"USER").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4)+Math.floor(1000+Math.random()*9000);
+      await ref.set({name:user.displayName||"Player",email:user.email||"",coins:0,balance:0,referralCode:code,myReferralCode:code,referredBy:null,isAdmin:false,tasksDone:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    }
+    window.location.href="dashboard.html";
+  }catch(e){ err.innerText=e.message; }
+}
+</script>
 </body>
   </html>
