@@ -11,20 +11,45 @@
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
 <a href="index.html" class="navlink">Back to Home</a>
 </div></div>
-
 <div class="center">
 <div class="card" style="text-align:center;margin-top:20px">
 <h2>Forgot Password</h2>
 <p>Enter your email to reset password.</p>
-<input placeholder="Email Address">
-<a href="login.html" class="btn btn-green btn-full" onclick="alert('Reset link sent to your email')">SEND RESET LINK</a>
+<p id="err" style="color:red;font-size:13px"></p>
+<p id="ok" style="color:green;font-size:13px"></p>
+<input id="forgotEmail" placeholder="Email Address" type="email">
+<button id="sendBtn" class="btn btn-green btn-full" onclick="sendReset()" style="border:none;width:100%;cursor:pointer">SEND RESET LINK</button>
 <div style="height:8px"></div>
 <a href="login.html" class="btn btn-dark btn-full">Back to Login</a>
+<p style="font-size:12px;color:#94A3B8;margin-top:10px">If you don't see the email, please check your Spam / Promotions folder.</p>
 </div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
+<script>
+// Login se aaye to email pehle se bhar do
+const em = new URLSearchParams(location.search).get("email");
+if(em) document.getElementById("forgotEmail").value = em;
+
+async function sendReset(){
+  const email = document.getElementById("forgotEmail").value.trim();
+  const err = document.getElementById("err");
+  const ok = document.getElementById("ok");
+  const btn = document.getElementById("sendBtn");
+  err.innerText = ""; ok.innerText = "";
+  if(!email){ err.innerText = "Please enter your email address."; return; }
+  btn.innerText = "Sending..."; btn.disabled = true;
+  try{
+    await auth.sendPasswordResetEmail(email);
+    ok.innerText = "Reset link sent to your email. Please check Inbox and Spam folder.";
+    btn.innerText = "SEND RESET LINK"; btn.disabled = false;
+  }catch(e){
+    err.innerText = e.message;
+    btn.innerText = "SEND RESET LINK"; btn.disabled = false;
+  }
+}
+</script>
 </body>
-</html>
+  </html>
