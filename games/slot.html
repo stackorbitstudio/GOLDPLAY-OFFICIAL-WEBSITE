@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DollarsPlay - PRO Slots</title>
+<title>GoldPlay - PRO Slots</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Arial Black',Arial}
 body{background:radial-gradient(circle at top,#2b1055,#0f0f2a 70%);color:#fff;text-align:center;min-height:100vh;padding:15px}
@@ -32,96 +32,140 @@ body{background:radial-gradient(circle at top,#2b1055,#0f0f2a 70%);color:#fff;te
 </style>
 </head>
 <body>
-
 <div class="top">
-<button class="back" onclick="location.href='index.html'">⬅ Home</button>
-<div class="logo">DollarsPlay</div>
+<button class="back" onclick="location.href='../index.html'">⬅ Home</button>
+<div class="logo">GoldPlay</div>
 <div class="coinBox">🪙 <span id="coins">0</span></div>
 </div>
-
 <div class="jackpotBox">🏆 MEGA JACKPOT: <span id="jackpot">5000</span> COINS 🏆</div>
-
 <div class="tabs">
 <button class="tab active" id="tabLight" onclick="switchGame('light')">⚡ LIGHTNING</button>
 <button class="tab" id="tabJack" onclick="switchGame('jackpot')">🎰 JACKPOT</button>
 </div>
-
 <div class="machine">
 <div class="lights"><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span></div>
 <h2 id="gameTitle" style="margin-top:10px">⚡ LIGHTNING SLOT</h2>
-<p id="betText" style="color:#ccc;font-size:13px">Bet 20 Coins | Win up to 1000</p>
-
+<p id="betText" style="color:#ccc;font-size:13px">Bet 10 Coins | Win up to 200</p>
 <div class="reels">
 <div class="reel" id="r1">💎</div>
 <div class="reel" id="r2">7️⃣</div>
 <div class="reel" id="r3">⭐</div>
 </div>
-
-<div class="pay" id="payTable">
-💎💎💎 = 1000 Coins &nbsp; | &nbsp; 7️⃣7️⃣7️⃣ = 500<br>
-Koi bhi 3 Same = 200 &nbsp; | &nbsp; 2 Same = 40
-</div>
-
-<div class="winMsg" id="winMsg">Good Luck Malik!</div>
+<div class="pay" id="payTable">💎💎💎 = 200 Coins &nbsp; | &nbsp; 7️⃣7️⃣7️⃣ = 100<br>Any 3 Same = 40 &nbsp; | &nbsp; 2 Same = 8</div>
+<div class="winMsg" id="winMsg">Good Luck!</div>
 <button class="btn" id="spinBtn" onclick="spin()">🎰 SPIN NOW</button>
-<button class="btn2" onclick="freeCoins()">🎥 Watch Ad +30 Free Coins</button>
+<button class="btn2" onclick="freeCoins()">🎥 Watch Ad +2 Free Coins</button>
 </div>
+<p style="font-size:12px;color:#aaa;margin-top:10px">Play And Earn Coins - GoldPlay</p>
 
-<p style="font-size:12px;color:#aaa;margin-top:10px">Free Coins Game - No Real Money</p>
+<!-- Firebase - Path fixed for games folder -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="../firebase-config.js"></script>
 
 <script>
-let coins = parseInt(localStorage.getItem('dp_coins')||'0');
-let jackpot = parseInt(localStorage.getItem('dp_jackpot')||'5000');
+let coins = 0;
+let jackpot = 5000;
 let mode = 'light';
 let spinning = false;
+let currentUser = null;
 let symbols = ['🍒','🍋','⭐','💎','7️⃣','🔔','🍇','💰'];
-function update(){ document.getElementById('coins').innerText=coins; document.getElementById('jackpot').innerText=jackpot; localStorage.setItem('dp_coins',coins); localStorage.setItem('dp_jackpot',jackpot); }
-update();
+
+const coinsEl = document.getElementById('coins');
+const jackpotEl = document.getElementById('jackpot');
+
+firebase.auth().onAuthStateChanged(async (user) => {
+  if (!user) { location.href = '../login.html'; return; }
+  currentUser = user;
+  try {
+    const doc = await firebase.firestore().collection('users').doc(user.uid).get();
+    if (doc.exists) {
+      coins = doc.data().coins || 0;
+      jackpot = doc.data().jackpotPool || 5000;
+    }
+    updateUI();
+  } catch(e){ console.log(e); }
+});
+
+async function saveCoins(){
+  coinsEl.innerText = coins;
+  jackpotEl.innerText = jackpot;
+  if(!currentUser) return;
+  try{
+    await firebase.firestore().collection('users').doc(currentUser.uid).set({ coins: coins, jackpotPool: jackpot }, { merge: true });
+  }catch(e){ console.log(e); }
+}
+function updateUI(){ coinsEl.innerText = coins; jackpotEl.innerText = jackpot; }
 
 function switchGame(m){
   mode=m;
   document.getElementById('tabLight').classList.toggle('active', m=='light');
   document.getElementById('tabJack').classList.toggle('active', m=='jackpot');
   document.getElementById('gameTitle').innerText = m=='light' ? '⚡ LIGHTNING SLOT' : '🎰 JACKPOT SLOT';
-  document.getElementById('betText').innerText = m=='light' ? 'Bet 20 Coins | Win up to 1000' : 'Bet 50 Coins | Win Full Jackpot Pool';
-  document.getElementById('payTable').innerHTML = m=='light' ? '💎💎💎 = 1000 Coins &nbsp; | &nbsp; 7️⃣7️⃣7️⃣ = 500<br>Koi bhi 3 Same = 200 &nbsp; | &nbsp; 2 Same = 40' : '💎💎💎 = FULL JACKPOT<br>Koi bhi 3 Same = 300 &nbsp; | &nbsp; 2 Same = 80';
-  document.getElementById('winMsg').innerText='Good Luck Malik!';
+  document.getElementById('betText').innerText = m=='light' ? 'Bet 10 Coins | Win up to 200' : 'Bet 20 Coins | Win Full Jackpot Pool';
+  document.getElementById('payTable').innerHTML = m=='light' ? '💎💎💎 = 200 Coins &nbsp; | &nbsp; 7️⃣7️⃣7️⃣ = 100<br>Any 3 Same = 40 &nbsp; | &nbsp; 2 Same = 8' : '💎💎💎 = FULL JACKPOT<br>Any 3 Same = 60 &nbsp; | &nbsp; 2 Same = 15';
+  document.getElementById('winMsg').innerText='Good Luck!';
   document.getElementById('winMsg').classList.remove('bigWin');
 }
 
-function spin(){
+async function spin(){
   if(spinning) return;
-  let bet = mode=='light' ? 20 : 50;
-  if(coins < bet){ document.getElementById('winMsg').innerText='Coins khatam! Ad dekh ke Free Coins lo.'; return; }
-  coins -= bet; if(mode=='jackpot') jackpot += bet; update();
+  let bet = mode=='light' ? 10 : 20;
+  if(coins < bet){
+    document.getElementById('winMsg').innerText='Not Enough Coins! Watch Ad For Free Coins.';
+    return;
+  }
+  coins -= bet;
+  if(mode=='jackpot') jackpot += bet;
+  await saveCoins();
   spinning=true;
   document.getElementById('spinBtn').innerText='SPINNING...';
   document.getElementById('winMsg').innerText='';
   let r1=document.getElementById('r1'), r2=document.getElementById('r2'), r3=document.getElementById('r3');
   r1.classList.add('spin'); r2.classList.add('spin'); r3.classList.add('spin');
-  let t=setInterval(()=>{ r1.innerText=symbols[Math.floor(Math.random()*symbols.length)]; r2.innerText=symbols[Math.floor(Math.random()*symbols.length)]; r3.innerText=symbols[Math.floor(Math.random()*symbols.length)]; },100);
+  let t=setInterval(()=>{
+    r1.innerText=symbols[Math.floor(Math.random()*symbols.length)];
+    r2.innerText=symbols[Math.floor(Math.random()*symbols.length)];
+    r3.innerText=symbols[Math.floor(Math.random()*symbols.length)];
+  },100);
   setTimeout(()=>{ r1.classList.remove('spin'); },800);
   setTimeout(()=>{ r2.classList.remove('spin'); },1400);
-  setTimeout(()=>{
-    clearInterval(t); r3.classList.remove('spin'); spinning=false;
+  setTimeout(async ()=>{
+    clearInterval(t);
+    r3.classList.remove('spin');
+    spinning=false;
     document.getElementById('spinBtn').innerText='🎰 SPIN NOW';
     let a=r1.innerText, b=r2.innerText, c=r3.innerText;
     let msg=document.getElementById('winMsg');
     if(a==b && b==c){
-      if(a=='💎' && mode=='jackpot'){ let w=jackpot; coins+=w; jackpot=5000; msg.innerText='🎉 MEGA JACKPOT! +'+w+' COINS!'; msg.classList.add('bigWin'); }
-      else if(a=='💎'){ coins+=1000; msg.innerText='💎 JACKPOT! +1000 Coins!'; msg.classList.add('bigWin'); }
-      else if(a=='7️⃣'){ coins+=500; msg.innerText='7️⃣ SUPER WIN! +500 Coins!'; msg.classList.add('bigWin'); }
-      else { let w = mode=='light'?200:300; coins+=w; msg.innerText='🎉 3 MATCH! +'+w+' Coins!'; }
-    } else if(a==b || b==c || a==c){ let w=mode=='light'?40:80; coins+=w; msg.innerText='Nice! 2 Match +'+w+' Coins'; msg.classList.remove('bigWin'); }
-    else { msg.innerText='Koi match nahi, dobara try karo!'; msg.classList.remove('bigWin'); }
-    update();
+      if(a=='💎' && mode=='jackpot'){
+        let w=jackpot; coins+=w; jackpot=5000;
+        msg.innerText='🎉 MEGA JACKPOT! +'+w+' COINS!'; msg.classList.add('bigWin');
+      } else if(a=='💎'){
+        coins+=200; msg.innerText='💎 JACKPOT! +200 Coins!'; msg.classList.add('bigWin');
+      } else if(a=='7️⃣'){
+        coins+=100; msg.innerText='7️⃣ SUPER WIN! +100 Coins!'; msg.classList.add('bigWin');
+      } else {
+        let w = mode=='light'?40:60; coins+=w; msg.innerText='🎉 3 MATCH! +'+w+' Coins!';
+      }
+    } else if(a==b || b==c || a==c){
+      let w=mode=='light'?8:15; coins+=w; msg.innerText='Nice! 2 Match +'+w+' Coins'; msg.classList.remove('bigWin');
+    } else {
+      msg.innerText='No Match, Try Again!'; msg.classList.remove('bigWin');
+    }
+    await saveCoins();
   },2000);
 }
 
-function freeCoins(){
-  document.getElementById('winMsg').innerText='Ad chal raha hai... 2 sec';
-  setTimeout(()=>{ coins+=30; update(); document.getElementById('winMsg').innerText='+30 Free Coins Mil Gaye!'; },2000);
+async function freeCoins(){
+  document.getElementById('winMsg').innerText='Ad Is Loading... Please Wait';
+  setTimeout(async ()=>{
+    coins+=2;
+    await saveCoins();
+    document.getElementById('winMsg').innerText='+2 Free Coins Added!';
+  },2000);
 }
 </script>
 </body>
-</html>
+  </html>
