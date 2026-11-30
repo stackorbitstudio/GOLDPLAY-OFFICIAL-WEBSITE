@@ -1,27 +1,75 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tasks - GoldPlay</title><link rel="stylesheet" href="style.css"></head>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<title>Tasks - GoldPlay</title>
+<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
+.top-in{display:flex;align-items:center;justify-content:space-between}
+.back-btn{background:#FACC15;color:#111 !important;text-decoration:none;font-weight:900;font-size:13px;padding:8px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:6px}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px 20px}
+.top-poster{background:linear-gradient(180deg,#5B21B6,#9333EA 55%,#F59E0B);border-radius:22px;padding:20px 16px;text-align:center;margin-top:14px;color:#fff}
+.top-poster h2{margin:0;font-size:26px}
+.top-poster p{color:#E9D5FF;font-size:13px;margin:6px 0 0}
+.statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.stat{border-radius:16px;padding:14px 8px;text-align:center;color:#fff}
+.stat small{font-size:11px;opacity:.9}
+.stat b{font-size:16px;display:block;margin-top:6px}
+.s1{background:linear-gradient(135deg,#7C3AED,#EC4899)}
+.s2{background:linear-gradient(135deg,#059669,#34D399)}
+.s3{background:linear-gradient(135deg,#D97706,#FACC15)}
+.task-card{border-radius:20px;padding:18px 16px;margin-top:14px;color:#fff}
+.task-card .flex{display:flex;justify-content:space-between;align-items:flex-start}
+.task-card b{font-size:17px}
+.task-card small{font-size:12px;opacity:.9}
+.task-card p{font-size:13px;margin:10px 0 12px;color:rgba(255,255,255,.95)}
+.coin-badge{font-size:16px;color:#FACC15;font-weight:900;white-space:nowrap;margin-left:10px}
+.btn-main{display:block;width:100%;padding:13px;border-radius:12px;border:none;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none;text-align:center}
+.btn-gold{background:#FACC15;color:#111}
+.btn-white{background:#fff;color:#111}
+.t1{background:linear-gradient(135deg,#7C3AED,#EC4899)}
+.t2{background:linear-gradient(135deg,#2563EB,#38BDF8)}
+.t3{background:linear-gradient(135deg,#059669,#34D399)}
+</style>
+</head>
 <body>
-<div class="top"><div class="logo">GOLD<span>PLAY</span></div><button class="btn-dark" onclick="location.href='dashboard.html'">Back</button></div>
-<div class="page">
-<h2>Tasks</h2>
-<p style="color:#94A3B8;font-size:13px">Complete tasks and earn Coins.</p>
+<div class="top"><div class="top-in">
+<a href="index.html" class="logo">GOLD<span>PLAY</span></a>
+<a href="dashboard.html" class="back-btn">⬅ Back</a>
+</div></div>
+
+<div class="wrap">
+<div class="top-poster">
+<h2>🎯 Tasks</h2>
+<p>Complete tasks and earn Coins.</p>
+</div>
+
 <div class="statgrid">
-<div class="stat"><small>Total Tasks</small><b>3</b></div>
-<div class="stat"><small>Completed</small><b class="green" id="taskCompleted">0</b></div>
-<div class="stat"><small>Coins Earned</small><b class="yellow" id="taskCoins">0</b></div>
-</div><br>
+<div class="stat s1"><small>Total Tasks</small><b>3</b></div>
+<div class="stat s2"><small>Completed</small><b id="taskCompleted">0</b></div>
+<div class="stat s3"><small>Coins Earned</small><b id="taskCoins">0</b></div>
+</div>
 
-<div class="card"><div class="flex"><div><b>Daily Login</b><br><small style="color:#94A3B8">Login every day</small></div><b class="yellow">+10 Coins</b></div>
-<p style="font-size:13px" id="dailyStatus">Claim your daily login reward.</p>
-<button id="dailyBtn" class="btn-green" style="width:100%;padding:12px" onclick="claimDaily()">Claim +10 Coins</button></div>
+<div class="task-card t1">
+<div class="flex"><div><b>Daily Login</b><br><small>Login every day</small></div><b class="coin-badge">+10 Coins</b></div>
+<p id="dailyStatus">Claim your daily login reward.</p>
+<button id="dailyBtn" class="btn-main btn-gold" onclick="claimDaily()">Claim +10 Coins</button>
+</div>
 
-<div class="card"><div class="flex"><div><b>Play 1 Game</b><br><small style="color:#94A3B8">Play any 1 game</small></div><b class="yellow">+20 Coins</b></div>
-<p style="font-size:13px">Games are Coming Soon.</p>
-<button class="btn-green" style="width:100%;padding:12px;opacity:0.5;cursor:not-allowed" disabled>Coming Soon</button></div>
+<div class="task-card t2">
+<div class="flex"><div><b>Play 1 Game</b><br><small>Play any 1 game</small></div><b class="coin-badge">+20 Coins</b></div>
+<p>Games are Coming Soon.</p>
+<button class="btn-main btn-white" style="opacity:.6;cursor:not-allowed" disabled>Coming Soon</button>
+</div>
 
-<div class="card"><div class="flex"><div><b>Invite 1 Friend</b><br><small style="color:#94A3B8">Share your referral link</small></div><b class="yellow">+50 Coins</b></div>
-<p style="font-size:13px">Invite a friend, both get benefit.</p>
-<button class="btn-green" style="width:100%;padding:12px" onclick="location.href='referral.html'">Invite Friend</button></div>
+<div class="task-card t3">
+<div class="flex"><div><b>Invite 1 Friend</b><br><small>Share your referral link</small></div><b class="coin-badge">+50 Coins</b></div>
+<p>Invite a friend, both get benefit.</p>
+<button class="btn-main btn-white" onclick="location.href='referral.html'">Invite Friend</button>
+</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -30,7 +78,7 @@
 <script src="app.js"></script>
 <script>
 async function claimDaily(){
-  // Aaj ki date ke hisab se ek hi baar milega
+  // Only once per day based on today's date
   const today = new Date().toISOString().slice(0,10);
   await completeTask('daily_' + today, 10);
   const btn = document.getElementById("dailyBtn");
@@ -47,13 +95,22 @@ async function updateTaskStats(){
     const d = doc.data() || {};
     const done = d.tasksDone || [];
     document.getElementById("taskCompleted").innerText = done.length;
-    // Daily task se mile coins ka hisaab
+    // Coins from daily task
     let earned = 0;
     if(done.some(x => x.startsWith("daily_"))) earned += 10;
     document.getElementById("taskCoins").innerText = earned;
+    // If today's daily already claimed, disable button
+    const today = new Date().toISOString().slice(0,10);
+    if(done.includes("daily_" + today)){
+      const btn = document.getElementById("dailyBtn");
+      if(btn){ btn.innerText = "Claimed"; btn.disabled = true; btn.style.opacity = "0.5"; }
+      const st = document.getElementById("dailyStatus");
+      if(st) st.innerText = "Daily reward claimed.";
+    }
   }catch(e){}
 }
-// Page khulte hi status update karo
+// Update status when page opens
 setTimeout(updateTaskStats, 800);
 </script>
-</body></html>
+</body>
+  </html>
