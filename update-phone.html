@@ -5,6 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Update Phone Number - GoldPlay</title>
 <link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
+.top-in{display:flex;align-items:center;justify-content:space-between}
+.hamburger{background:#FACC15;width:42px;height:42px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.hamburger span{display:block;width:22px;height:3px;background:#111;border-radius:3px}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px 20px}
+.form-card{background:linear-gradient(180deg,#5B21B6,#9333EA 55%,#F59E0B);border-radius:22px;padding:22px 16px;margin-top:14px;color:#fff;box-shadow:0 10px 25px rgba(124,58,237,.35)}
+.form-card h2{margin:0;font-size:26px}
+.form-card p{color:#E9D5FF;font-size:13px;margin:8px 0 0}
+.form-card label{font-size:13px;display:block;margin:14px 0 6px}
+.form-card input{width:100%;padding:13px 12px;border-radius:12px;border:none;background:#fff;color:#111;font-size:14px;outline:none}
+.current-box{background:rgba(255,255,255,.2);border-radius:12px;padding:12px;margin-top:14px;font-size:13px}
+.btn-main{display:block;width:100%;padding:14px;border-radius:12px;border:none;font-weight:900;font-size:15px;cursor:pointer;text-decoration:none;text-align:center;margin-top:12px}
+.btn-gold{background:#FACC15;color:#111}
+.btn-white{background:#fff;color:#111}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:90}
+.overlay.show{display:block}
+.sidebar{position:fixed;top:0;right:-320px;width:300px;max-width:85%;height:100%;background:#17141F;color:#fff;z-index:100;transition:.3s;padding:16px;overflow-y:auto}
+.sidebar.open{right:0}
+.side-head{display:flex;justify-content:space-between;align-items:center}
+.side-head b{font-size:18px}
+.side-close{background:#FACC15;border:none;padding:8px 12px;border-radius:12px;font-weight:900;cursor:pointer}
+.side-item{display:block;background:#262033;color:#fff;text-decoration:none;padding:13px 12px;border-radius:12px;margin-top:10px;font-weight:700;font-size:14px}
+.side-item:hover{background:#7C3AED}
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.popup.show{display:flex}
+.popup-box{background:#fff;color:#111;border-radius:20px;padding:22px 16px;width:100%;max-width:360px;text-align:center}
+.popup-box h3{margin:0}
+.popup-box p{color:#666;font-size:13px}
+</style>
 </head>
 <body>
 <div class="top"><div class="top-in">
@@ -12,14 +43,16 @@
 <div class="hamburger" onclick="openSide()"><span></span><span></span><span></span></div>
 </div></div>
 
-<div class="center">
-<div class="card" style="margin-top:20px">
-<h2>Update Phone Number</h2>
+<div class="wrap">
+<div class="form-card">
+<h2>📞 Update Phone Number</h2>
 <p>Enter your new phone number.</p>
-<input placeholder="New Phone Number">
-<a href="profile.html" class="btn btn-green btn-full" onclick="alert('Phone update request sent')">UPDATE PHONE</a>
-<div style="height:8px"></div>
-<a href="profile.html" class="btn btn-dark btn-full">Back to Profile</a>
+<div class="current-box">Current Phone: <b id="currentPhone">Not Added</b></div>
+<label>New Phone Number</label>
+<input id="newPhone" placeholder="New Phone Number - e.g 03001234567" type="tel">
+<p id="phoneMsg" style="text-align:center;font-weight:700;font-size:13px;min-height:18px"></p>
+<button class="btn-main btn-gold" onclick="updatePhone()">UPDATE PHONE</button>
+<a href="profile.html" class="btn-main btn-white">Back to Profile</a>
 </div>
 </div>
 
@@ -31,14 +64,47 @@
 <a href="edit-profile.html" class="side-item">✏️ Edit Profile</a>
 <a href="update-email.html" class="side-item">📧 Update Email</a>
 <a href="update-phone.html" class="side-item">📞 Update Phone Number</a>
+<a href="dashboard.html" class="side-item">🏠 Dashboard</a>
 <a href="#" class="side-item" onclick="askLogout();return false">🚪 Logout</a>
 </div>
 </div>
-<div class="popup" id="logoutPopup"><div class="popup-box"><h3>Logout</h3><p style="color:#aaa">Are you sure you want to Logout?</p><a href="index.html" class="btn btn-green btn-full">Yes, Logout</a><div style="height:8px"></div><button class="btn btn-dark btn-full" onclick="closeLogout()">No, Stay Here</button></div></div>
-<script src="app.js"></script>
+
+<div class="popup" id="logoutPopup"><div class="popup-box">
+<h3>Logout</h3><p>Are you sure you want to Logout?</p>
+<button class="btn-main btn-gold" onclick="doLogout()" style="border:none;cursor:pointer">Yes, Logout</button>
+<div style="height:8px"></div>
+<button class="btn-main" onclick="closeLogout()" style="background:#1F2937;color:#fff">No, Stay Here</button>
+</div></div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
+<script>
+function openSide(){ document.getElementById("sidebar").classList.add("open"); document.getElementById("overlay").classList.add("show"); }
+function closeSide(){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("overlay").classList.remove("show"); }
+function askLogout(){ closeSide(); document.getElementById("logoutPopup").classList.add("show"); }
+function closeLogout(){ document.getElementById("logoutPopup").classList.remove("show"); }
+async function doLogout(){ try{ await auth.signOut(); }catch(e){} window.location.href="index.html"; }
+let currentUser=null;
+auth.onAuthStateChanged(async (user)=>{
+  if(!user){ window.location.href="login.html"; return; }
+  currentUser=user;
+  try{
+    const doc=await db.collection("users").doc(user.uid).get();
+    if(doc.exists && doc.data().phone){ document.getElementById("currentPhone").innerText=doc.data().phone; }
+  }catch(e){}
+});
+async function updatePhone(){
+  const msg=document.getElementById("phoneMsg"); msg.innerText="Updating...";
+  const phone=document.getElementById("newPhone").value.trim();
+  if(!phone||phone.length<10){ msg.innerText="Please enter a valid phone number"; return; }
+  try{
+    await db.collection("users").doc(currentUser.uid).update({phone:phone});
+    msg.innerText="Phone number updated successfully!";
+    setTimeout(()=>{ window.location.href="profile.html"; },800);
+  }catch(e){ msg.innerText=e.message; }
+}
+</script>
 </body>
-                                                                                                                                                                                                                                                                                                                  </html>
+  </html>
