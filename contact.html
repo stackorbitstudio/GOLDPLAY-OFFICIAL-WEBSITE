@@ -5,11 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact Us - GoldPlay</title>
 <link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
+.top-in{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.navlinks{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px 20px}
+.top-poster{background:linear-gradient(180deg,#5B21B6,#9333EA 55%,#F59E0B);border-radius:22px;padding:22px 16px;text-align:center;margin-top:14px;color:#fff}
+.top-poster h2{margin:0;font-size:26px}
+.top-poster p{color:#E9D5FF;font-size:13px;margin:6px 0 0}
+.form-card{background:linear-gradient(180deg,#5B21B6,#9333EA 55%,#F59E0B);border-radius:22px;padding:22px 16px;margin-top:14px;color:#fff;box-shadow:0 10px 25px rgba(124,58,237,.35)}
+.form-card h2{margin:0;font-size:22px}
+.form-card p{color:#E9D5FF;font-size:13px;margin:8px 0 0}
+.form-card label{font-size:13px;display:block;margin:14px 0 6px}
+.form-card input,.form-card textarea{width:100%;padding:13px 12px;border-radius:12px;border:none;background:#fff;color:#111;font-size:14px;outline:none;resize:none}
+.btn-main{display:block;width:100%;padding:14px;border-radius:12px;border:none;font-weight:900;font-size:15px;cursor:pointer;text-decoration:none;text-align:center;margin-top:12px}
+.btn-gold{background:#FACC15;color:#111}
+.btn-white{background:#fff;color:#111;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.info-card{background:#fff;border-radius:20px;padding:18px 16px;margin-top:14px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.info-card b{font-size:15px}
+.info-card p{font-size:13px;color:#444;margin:4px 0 14px}
+.footer{max-width:480px;margin:20px auto 0;padding:16px 14px;text-align:center}
+.footer-link{color:#666;font-size:12px;text-decoration:none;margin:0 6px;line-height:2}
+</style>
 </head>
 <body>
 <div class="top"><div class="top-in">
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
-<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end">
+<div class="navlinks">
 <a href="index.html" class="navlink">Home</a>
 <a href="about.html" class="navlink">About Us</a>
 <a href="features.html" class="navlink">Features</a>
@@ -19,17 +42,32 @@
 </div>
 </div></div>
 
-<div class="center">
-<div class="card" style="margin-top:20px;text-align:center">
-<h2>Contact Us / Support</h2>
+<div class="wrap">
+<div class="top-poster">
+<h2>📩 Contact Us / Support</h2>
 <p>Have a question? Send us a message. We will reply soon.</p>
-<input placeholder="Your Name">
-<input placeholder="Your Email Address">
-<input placeholder="Your Message">
-<a href="index.html" class="btn btn-green btn-full" onclick="alert('Message Sent')">Send Message</a>
 </div>
-<div class="card"><b>Support Email</b><p>support@goldplay.com</p><b>Working Hours</b><p>Monday to Saturday - 9 AM to 6 PM</p></div>
-<a href="index.html" class="btn btn-dark btn-full">Back to Home</a>
+
+<div class="form-card">
+<h2>Send a Message</h2>
+<label>Your Name</label>
+<input id="cName" placeholder="Your Name">
+<label>Your Email Address</label>
+<input id="cEmail" placeholder="Your Email Address" type="email">
+<label>Your Message</label>
+<textarea id="cMsg" placeholder="Your Message" rows="4"></textarea>
+<p id="contactMsg" style="text-align:center;font-weight:700;font-size:13px;min-height:18px"></p>
+<button class="btn-main btn-gold" onclick="sendContact()">Send Message</button>
+</div>
+
+<div class="info-card">
+<b>📧 Support Email</b>
+<p>support@goldplay.com</p>
+<b>🕐 Working Hours</b>
+<p style="margin-bottom:0">Monday to Saturday - 9 AM to 6 PM</p>
+</div>
+
+<a href="index.html" class="btn-main btn-white">Back to Home</a>
 </div>
 
 <div class="footer">
@@ -45,5 +83,30 @@
 <a href="terms.html" class="footer-link">Terms and Conditions</a>
 <p style="color:#666;font-size:11px;margin-top:14px">© 2026 GoldPlay. All rights reserved.</p>
 </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="app.js"></script>
+<script>
+async function sendContact(){
+  const msg=document.getElementById("contactMsg"); msg.innerText="Sending...";
+  const name=document.getElementById("cName").value.trim();
+  const email=document.getElementById("cEmail").value.trim();
+  const text=document.getElementById("cMsg").value.trim();
+  if(!name){ msg.innerText="Please enter your name"; return; }
+  if(!email||!email.includes("@")){ msg.innerText="Please enter a valid email"; return; }
+  if(!text){ msg.innerText="Please write your message"; return; }
+  try{
+    await db.collection("contactMessages").add({name:name,email:email,message:text,status:"New",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    msg.innerText="Message Sent Successfully! We will reply soon.";
+    document.getElementById("cName").value=""; document.getElementById("cEmail").value=""; document.getElementById("cMsg").value="";
+  }catch(e){
+    // If Firestore not allowed, fallback to email
+    window.location.href="mailto:support@goldplay.com?subject=GoldPlay Support&body="+encodeURIComponent("Name: "+name+"\nEmail: "+email+"\n\n"+text);
+    msg.innerText="Opening your email app...";
+  }
+}
+</script>
 </body>
-</html>
+  </html>
