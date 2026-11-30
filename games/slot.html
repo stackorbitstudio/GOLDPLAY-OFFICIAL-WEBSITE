@@ -58,11 +58,11 @@ body{background:radial-gradient(circle at top,#2b1055,#0f0f2a 70%);color:#fff;te
 </div>
 <p style="font-size:12px;color:#aaa;margin-top:10px">Play And Earn Coins - GoldPlay</p>
 
-<!-- Firebase - Path fixed for games folder -->
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-<script src="../firebase-config.js"></script>
+<!-- FIXED: Same Firebase setup as Dashboard/Wallet -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../app.js"></script>
 
 <script>
 let coins = 0;
@@ -75,11 +75,11 @@ let symbols = ['🍒','🍋','⭐','💎','7️⃣','🔔','🍇','💰'];
 const coinsEl = document.getElementById('coins');
 const jackpotEl = document.getElementById('jackpot');
 
-firebase.auth().onAuthStateChanged(async (user) => {
+auth.onAuthStateChanged(async (user) => {
   if (!user) { location.href = '../login.html'; return; }
   currentUser = user;
   try {
-    const doc = await firebase.firestore().collection('users').doc(user.uid).get();
+    const doc = await db.collection('users').doc(user.uid).get();
     if (doc.exists) {
       coins = doc.data().coins || 0;
       jackpot = doc.data().jackpotPool || 5000;
@@ -93,10 +93,22 @@ async function saveCoins(){
   jackpotEl.innerText = jackpot;
   if(!currentUser) return;
   try{
-    await firebase.firestore().collection('users').doc(currentUser.uid).set({ coins: coins, jackpotPool: jackpot }, { merge: true });
+    await db.collection('users').doc(currentUser.uid).set({ coins: coins, jackpotPool: jackpot }, { merge: true });
   }catch(e){ console.log(e); }
 }
 function updateUI(){ coinsEl.innerText = coins; jackpotEl.innerText = jackpot; }
+
+async function addTransaction(title, winCoins){
+  if(!currentUser || winCoins <= 0) return;
+  try{
+    await db.collection('users').doc(currentUser.uid).collection('transactions').add({
+      title: title,
+      type: 'Slot Win',
+      coins: winCoins,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }catch(e){ console.log(e); }
+}
 
 function switchGame(m){
   mode=m;
@@ -138,23 +150,30 @@ async function spin(){
     document.getElementById('spinBtn').innerText='🎰 SPIN NOW';
     let a=r1.innerText, b=r2.innerText, c=r3.innerText;
     let msg=document.getElementById('winMsg');
+    let winAmount = 0;
+    let winTitle = '';
     if(a==b && b==c){
       if(a=='💎' && mode=='jackpot'){
-        let w=jackpot; coins+=w; jackpot=5000;
+        let w=jackpot; coins+=w; jackpot=5000; winAmount=w; winTitle='MEGA JACKPOT Win';
         msg.innerText='🎉 MEGA JACKPOT! +'+w+' COINS!'; msg.classList.add('bigWin');
       } else if(a=='💎'){
-        coins+=200; msg.innerText='💎 JACKPOT! +200 Coins!'; msg.classList.add('bigWin');
+        coins+=200; winAmount=200; winTitle='Slot Jackpot Win';
+        msg.innerText='💎 JACKPOT! +200 Coins!'; msg.classList.add('bigWin');
       } else if(a=='7️⃣'){
-        coins+=100; msg.innerText='7️⃣ SUPER WIN! +100 Coins!'; msg.classList.add('bigWin');
+        coins+=100; winAmount=100; winTitle='Slot Super Win';
+        msg.innerText='7️⃣ SUPER WIN! +100 Coins!'; msg.classList.add('bigWin');
       } else {
-        let w = mode=='light'?40:60; coins+=w; msg.innerText='🎉 3 MATCH! +'+w+' Coins!';
+        let w = mode=='light'?40:60; coins+=w; winAmount=w; winTitle='Slot 3 Match Win';
+        msg.innerText='🎉 3 MATCH! +'+w+' Coins!';
       }
     } else if(a==b || b==c || a==c){
-      let w=mode=='light'?8:15; coins+=w; msg.innerText='Nice! 2 Match +'+w+' Coins'; msg.classList.remove('bigWin');
+      let w=mode=='light'?8:15; coins+=w; winAmount=w; winTitle='Slot 2 Match Win';
+      msg.innerText='Nice! 2 Match +'+w+' Coins'; msg.classList.remove('bigWin');
     } else {
       msg.innerText='No Match, Try Again!'; msg.classList.remove('bigWin');
     }
     await saveCoins();
+    if(winAmount > 0) await addTransaction(winTitle, winAmount);
   },2000);
 }
 
@@ -163,9 +182,10 @@ async function freeCoins(){
   setTimeout(async ()=>{
     coins+=2;
     await saveCoins();
+    await addTransaction('Watch Ad Reward', 2);
     document.getElementById('winMsg').innerText='+2 Free Coins Added!';
   },2000);
 }
 </script>
 </body>
-  </html>
+</html>
