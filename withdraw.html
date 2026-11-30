@@ -14,13 +14,14 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 .top-poster{background:linear-gradient(180deg,#5B21B6,#9333EA 55%,#F59E0B);border-radius:22px;padding:20px 16px;text-align:center;margin-top:14px;color:#fff}
 .top-poster h2{margin:0;font-size:26px}
 .top-poster p{color:#E9D5FF;font-size:13px;margin:6px 0 0}
-.statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .stat{border-radius:16px;padding:14px 8px;text-align:center;color:#fff}
 .stat small{font-size:11px;opacity:.9}
 .stat b{font-size:16px;display:block;margin-top:6px}
 .s1{background:linear-gradient(135deg,#7C3AED,#EC4899)}
 .s2{background:linear-gradient(135deg,#059669,#34D399)}
 .s3{background:linear-gradient(135deg,#D97706,#FACC15)}
+.s4{background:linear-gradient(135deg,#2563EB,#38BDF8)}
 .form-card{background:linear-gradient(180deg,#7C3AED,#9333EA 45%,#F59E0B);border-radius:20px;padding:20px 16px;margin-top:14px;color:#fff;box-shadow:0 10px 25px rgba(124,58,237,.35)}
 .form-card b{font-size:18px}
 .form-card label{font-size:13px;display:block;margin:14px 0 6px}
@@ -41,13 +42,14 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <div class="wrap">
 <div class="top-poster">
 <h2>💸 Withdraw</h2>
-<p>Coins ko paiso me badlo.</p>
+<p>Convert your coins into cash.</p>
 </div>
 
 <div class="statgrid">
 <div class="stat s1"><small>Your Coins</small><b id="myCoins">0</b></div>
 <div class="stat s2"><small>Your Balance</small><b id="myBalance">PKR 0</b></div>
-<div class="stat s3"><small>Min Withdraw</small><b>1000 Coins</b></div>
+<div class="stat s3"><small>Min Withdraw</small><b>5000 Coins</b></div>
+<div class="stat s4"><small>Max Withdraw</small><b>50000 Coins</b></div>
 </div>
 
 <div class="form-card">
@@ -61,15 +63,15 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <label>Account Details</label>
 <input id="accNum" placeholder="Account Number / Mobile Number">
 <input id="accName" placeholder="Account Holder Name">
-<input id="coins" type="number" placeholder="Coins - e.g 1000">
-<p style="color:#fff;font-size:13px">1000 Coins = PKR 100</p>
+<input id="coins" type="number" placeholder="Coins - e.g 5000">
+<p style="color:#fff;font-size:13px">5000 Coins = PKR 500 &nbsp;|&nbsp; 50000 Coins = PKR 5000</p>
 <p id="withdrawMsg" style="text-align:center;font-weight:bold;font-size:13px"></p>
 <button class="btn-main btn-gold" onclick="requestWithdraw()">Request Withdraw</button>
 </div>
 
 <div class="hist-card">
 <b>🧾 Withdraw History</b>
-<div id="withdrawHistory"><p style="color:#fff;font-size:13px">Abhi koi withdraw nahi hai.</p></div>
+<div id="withdrawHistory"><p style="color:#fff;font-size:13px">No withdraw yet.</p></div>
 </div>
 </div>
 
@@ -105,16 +107,17 @@ async function requestWithdraw(){
   const accNum=document.getElementById("accNum").value.trim();
   const accName=document.getElementById("accName").value.trim();
   const coins=parseInt(document.getElementById("coins").value);
-  if(!accNum||!accName){ msg.innerText="Account Number aur Name likho"; return; }
-  if(!coins||coins<1000){ msg.innerText="Minimum withdraw 1000 Coins hai"; return; }
-  if(coins>userCoins){ msg.innerText="Tumhare paas itne coins nahi hain"; return; }
+  if(!accNum||!accName){ msg.innerText="Please enter Account Number and Name"; return; }
+  if(!coins||coins<5000){ msg.innerText="Minimum withdraw is 5000 Coins"; return; }
+  if(coins>50000){ msg.innerText="Maximum withdraw is 50000 Coins"; return; }
+  if(coins>userCoins){ msg.innerText="You do not have enough coins"; return; }
   try{
     await db.collection("withdrawals").add({uid:currentUser.uid,email:currentUser.email,method:method,accNum:accNum,accName:accName,coins:coins,amount:Math.floor(coins*0.1),status:"Pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
     await db.collection("users").doc(currentUser.uid).update({coins:firebase.firestore.FieldValue.increment(-coins)});
     userCoins-=coins;
     document.getElementById("myCoins").innerText=userCoins;
     document.getElementById("myBalance").innerText="PKR "+Math.floor(userCoins*0.1);
-    msg.style.color="#FACC15"; msg.innerText="Withdraw request bhej diya gaya!";
+    msg.style.color="#FACC15"; msg.innerText="Withdraw request sent successfully!";
     document.getElementById("coins").value="";
     loadHistory();
   }catch(e){ msg.innerText=e.message; }
