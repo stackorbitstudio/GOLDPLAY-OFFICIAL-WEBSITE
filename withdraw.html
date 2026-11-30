@@ -1,48 +1,44 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
 <title>Withdraw - GoldPlay</title>
 <link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
+.top-in{display:flex;align-items:center;justify-content:space-between}
+.back-btn{background:#FACC15;color:#111 !important;text-decoration:none;font-weight:900;font-size:13px;padding:8px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:6px}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px 20px}
+.top-poster{background:linear-gradient(180deg,#5B21B6,#9333EA 55%,#F59E0B);border-radius:22px;padding:20px 16px;text-align:center;margin-top:14px;color:#fff}
+.top-poster h2{margin:0;font-size:26px}
+.top-poster p{color:#E9D5FF;font-size:13px;margin:6px 0 0}
+.statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.stat{border-radius:16px;padding:14px 8px;text-align:center;color:#fff}
+.stat small{font-size:11px;opacity:.9}
+.stat b{font-size:16px;display:block;margin-top:6px}
+.s1{background:linear-gradient(135deg,#7C3AED,#EC4899)}
+.s2{background:linear-gradient(135deg,#059669,#34D399)}
+.s3{background:linear-gradient(135deg,#D97706,#FACC15)}
+.form-card{background:linear-gradient(180deg,#7C3AED,#9333EA 45%,#F59E0B);border-radius:20px;padding:20px 16px;margin-top:14px;color:#fff;box-shadow:0 10px 25px rgba(124,58,237,.35)}
+.form-card b{font-size:18px}
+.form-card label{font-size:13px;display:block;margin:14px 0 6px}
+.form-card input,.form-card select{width:100%;padding:13px 12px;border-radius:12px;border:none;background:#fff;color:#111;font-size:14px;margin-bottom:4px;outline:none}
+.btn-main{display:block;width:100%;padding:14px;border-radius:12px;border:none;font-weight:900;font-size:15px;cursor:pointer;text-decoration:none;text-align:center}
+.btn-gold{background:#FACC15;color:#111}
+.hist-card{background:linear-gradient(135deg,#2563EB,#38BDF8);border-radius:20px;padding:18px 16px;margin-top:14px;color:#fff}
+.hist-card b{font-size:17px}
+.hist-item{background:#fff;color:#111;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between}
+</style>
 </head>
 <body>
-<div class="top">
-<div class="logo">GOLD<span>PLAY</span></div>
-<button class="btn-dark" onclick="location.href='dashboard.html'">Back</button>
-</div>
-<div class="page">
-<h2>Withdraw</h2>
-<p style="color:#94A3B8;font-size:13px">Coins ko paiso me badlo.</p>
-<div class="statgrid">
-<div class="stat"><small>Your Coins</small><b class="yellow" id="myCoins">0</b></div>
-<div class="stat"><small>Your Balance</small><b class="green" id="myBalance">PKR 0</b></div>
-<div class="stat"><small>Min Withdraw</small><b>1000 Coins</b></div>
-</div>
-<br>
-<div class="card">
-<b>Withdraw Request</b>
-<label style="font-size:13px">Payment Method</label>
-<select id="method">
-<option value="JazzCash">JazzCash</option>
-<option value="EasyPaisa">EasyPaisa</option>
-<option value="Bank Transfer">Bank Transfer</option>
-</select>
-<input id="accNum" placeholder="Account Number / Mobile Number">
-<input id="accName" placeholder="Account Holder Name">
-<input id="coins" type="number" placeholder="Coins - e.g 1000">
-<p style="color:#94A3B8;font-size:13px">1000 Coins = PKR 100</p>
-<p id="withdrawMsg" style="text-align:center;font-weight:bold;font-size:13px"></p>
-<button class="btn-green" style="width:100%;padding:12px" onclick="requestWithdraw()">Request Withdraw</button>
-</div>
-<div class="card">
-<b>Withdraw History</b>
-<div id="withdrawHistory"><p style="color:#94A3B8;font-size:13px">Abhi koi withdraw nahi hai.</p></div>
-</div>
-</div>
+<div class="top"><div class="top-in">
+<a href="index.html" class="logo">GOLD<span>PLAY</span></a>
+<a href="dashboard.html" class="back-btn">⬅ Back</a>
+</div></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+<div class="wrap">
+<div class="top-poster">
+<h2>💸 Withdraw</h2>
+<p>Coins
