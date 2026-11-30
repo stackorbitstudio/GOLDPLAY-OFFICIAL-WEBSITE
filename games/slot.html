@@ -58,46 +58,54 @@ body{background:radial-gradient(circle at top,#2b1055,#0f0f2a 70%);color:#fff;te
 </div>
 <p style="font-size:12px;color:#aaa;margin-top:10px">Play And Earn Coins - GoldPlay</p>
 
-<!-- FIXED: Same Firebase setup as Dashboard/Wallet -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../app.js"></script>
-
 <script>
 let coins = 0;
 let jackpot = 5000;
 let mode = 'light';
 let spinning = false;
 let currentUser = null;
+let isLoaded = false;
 let symbols = ['🍒','🍋','⭐','💎','7️⃣','🔔','🍇','💰'];
-
 const coinsEl = document.getElementById('coins');
 const jackpotEl = document.getElementById('jackpot');
 
-auth.onAuthStateChanged(async (user) => {
-  if (!user) { location.href = '../login.html'; return; }
-  currentUser = user;
-  try {
-    const doc = await db.collection('users').doc(user.uid).get();
-    if (doc.exists) {
-      coins = doc.data().coins || 0;
-      jackpot = doc.data().jackpotPool || 5000;
-    }
-    updateUI();
-  } catch(e){ console.log(e); }
-});
-
-async function saveCoins(){
+function getLocalCoins(){
+  return Math.max(
+    parseInt(localStorage.getItem('gp_coins')||'0'),
+    parseInt(localStorage.getItem('goldplay_coins')||'0'),
+    parseInt(localStorage.getItem('coins')||'0'),
+    parseInt(localStorage.getItem('balance')||'0')
+  );
+}
+function saveLocal(){
+  localStorage.setItem('gp_coins', coins);
+  localStorage.setItem('goldplay_coins', coins);
+  localStorage.setItem('coins', coins);
+  localStorage.setItem('balance', coins);
+  localStorage.setItem('gp_jackpot', jackpot);
+}
+function updateUI(){
   coinsEl.innerText = coins;
   jackpotEl.innerText = jackpot;
-  if(!currentUser) return;
-  try{
-    await db.collection('users').doc(currentUser.uid).set({ coins: coins, jackpotPool: jackpot }, { merge: true });
-  }catch(e){ console.log(e); }
 }
-function updateUI(){ coinsEl.innerText = coins; jackpotEl.innerText = jackpot; }
-
+async function saveCoins(){
+  updateUI();
+  saveLocal();
+  if(!currentUser || !isLoaded) return;
+  try{
+    await db.collection('users').doc(currentUser.uid).set({
+      coins: coins,
+      balance: coins,
+      totalCoins: coins,
+      wallet: coins,
+      jackpotPool: jackpot
+    }, { merge: true });
+  }catch(e){ console.log('Save Error:', e); }
+}
 async function addTransaction(title, winCoins){
   if(!currentUser || winCoins <= 0) return;
   try{
@@ -109,6 +117,41 @@ async function addTransaction(title, winCoins){
     });
   }catch(e){ console.log(e); }
 }
+
+auth.onAuthStateChanged((user) => {
+  if (!user) { location.href = '../login.html'; return; }
+  currentUser = user;
+  // 1. Pehle local se dikhao taake 0 na lage
+  coins = getLocalCoins();
+  jackpot = parseInt(localStorage.getItem('gp_jackpot')||'5000');
+  updateUI();
+
+  // 2. Phir Firebase se LIVE suno
+  db.collection('users').doc(user.uid).onSnapshot((doc)=>{
+    if(doc.exists){
+      let d = doc.data();
+      let fbCoins = Math.max(d.coins||0, d.balance||0, d.totalCoins||0, d.wallet||0);
+      // Jo zyada hai wohi rakho, taake koi balance overwrite na ho
+      let newCoins = Math.max(fbCoins, getLocalCoins());
+      // Agar pehli baar load ho raha hai to seedha le lo, baad me sirf tab update karo jab Firebase se zyada aaye ya spinning na ho
+      if(!isLoaded){
+        coins = newCoins;
+        jackpot = d.jackpotPool || 5000;
+        isLoaded = true;
+        updateUI();
+        saveLocal();
+      } else if(!spinning && fbCoins !== coins){
+        // Wallet / Dashboard se change hua hai to sync karo
+        if(fbCoins > coins) coins = fbCoins;
+        updateUI();
+        saveLocal();
+      }
+    } else {
+      isLoaded = true;
+      saveCoins();
+    }
+  }, (e)=>{ console.log(e); isLoaded = true; });
+});
 
 function switchGame(m){
   mode=m;
@@ -123,6 +166,7 @@ function switchGame(m){
 
 async function spin(){
   if(spinning) return;
+  if(!isLoaded){ document.getElementById('winMsg').innerText='Loading Balance... Please Wait'; return; }
   let bet = mode=='light' ? 10 : 20;
   if(coins < bet){
     document.getElementById('winMsg').innerText='Not Enough Coins! Watch Ad For Free Coins.';
@@ -178,6 +222,7 @@ async function spin(){
 }
 
 async function freeCoins(){
+  if(!isLoaded){ document.getElementById('winMsg').innerText='Loading Balance... Please Wait'; return; }
   document.getElementById('winMsg').innerText='Ad Is Loading... Please Wait';
   setTimeout(async ()=>{
     coins+=2;
@@ -188,4 +233,4 @@ async function freeCoins(){
 }
 </script>
 </body>
-</html>
+  </html>
