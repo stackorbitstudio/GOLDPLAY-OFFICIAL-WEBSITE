@@ -7,10 +7,10 @@
 <link rel="stylesheet" href="style.css">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0B0B12;font-family:Arial,sans-serif;color:#fff}
+body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 .hero{background:linear-gradient(180deg,#5B21B6 0%,#9333EA 45%,#FACC15 100%);padding:34px 16px 22px;text-align:center;border-radius:0 0 28px 28px}
 .hero small{color:#FDE68A;letter-spacing:2px;font-weight:800;font-size:11px}
-.hero h1{font-size:34px;line-height:1.1;margin:10px 0}
+.hero h1{font-size:34px;line-height:1.1;margin:10px 0;color:#fff}
 .hero h1 span{color:#FACC15}
 .hero p{color:#E9D5FF;font-size:13px;line-height:1.5;max-width:380px;margin:0 auto}
 .hero-badge{width:92px;height:92px;background:radial-gradient(circle,#FACC15,#B45309);border:4px solid #fff;border-radius:50%;margin:18px auto;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#111;box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -18,8 +18,8 @@ body{margin:0;background:#0B0B12;font-family:Arial,sans-serif;color:#fff}
 .btn-gold{background:#FACC15;color:#111}
 .btn-white{background:#fff;color:#111;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-dark2{background:#1F2937;color:#fff;border:1px solid #374151}
-.wrap{max-width:480px;margin:0 auto;padding:0 14px}
-.card2{background:linear-gradient(135deg,#7C3AED,#DB2777);border-radius:18px;padding:16px;margin-top:16px;display:flex;gap:12px;align-items:center}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px 18px}
+.card2{background:linear-gradient(135deg,#7C3AED,#DB2777);border-radius:18px;padding:16px;margin-top:16px;display:flex;gap:12px;align-items:center;color:#fff}
 .card2:nth-child(2){background:linear-gradient(135deg,#1E40AF,#7C3AED)}
 .card2:nth-child(3){background:linear-gradient(135deg,#B45309,#F59E0B)}
 .card2 .big{font-size:44px}
@@ -27,19 +27,19 @@ body{margin:0;background:#0B0B12;font-family:Arial,sans-serif;color:#fff}
 .card2 p{font-size:12px;color:#E9D5FF;line-height:1.4;margin:6px 0 0}
 .card2 .tag{background:#FACC15;color:#111;font-size:11px;font-weight:800;padding:4px 8px;border-radius:20px;display:inline-block;margin-top:8px}
 .grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.mini2{border-radius:16px;padding:18px 10px;text-align:center;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.mini2{border-radius:16px;padding:18px 10px;text-align:center;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .mini2 div{font-size:30px}
 .mini2 b{font-size:14px}
-.mini2 p{font-size:11px;color:#fff;opacity:.85;margin:4px 0 0}
+.mini2 p{font-size:11px;color:#fff;opacity:.9;margin:4px 0 0}
 .c-games{background:linear-gradient(135deg,#7C3AED,#EC4899)}
 .c-tasks{background:linear-gradient(135deg,#059669,#34D399)}
 .c-ref{background:linear-gradient(135deg,#2563EB,#38BDF8)}
 .c-rew{background:linear-gradient(135deg,#D97706,#FACC15)}
-.community{background:linear-gradient(135deg,#4C1D95,#9333EA);border-radius:18px;padding:20px 14px;text-align:center;margin-top:16px}
+.community{background:linear-gradient(135deg,#4C1D95,#9333EA);border-radius:18px;padding:20px 14px;text-align:center;margin-top:16px;color:#fff}
 .community p{font-size:12px;color:#E9D5FF;line-height:1.5}
 .footer2{background:#1E1B4B;padding:18px 14px;text-align:center;margin-top:18px}
 .footer2 a{color:#C4B5FD;font-size:11px;text-decoration:none;margin:4px 8px;display:inline-block}
-.footer2 p{color:#6B7280;font-size:11px}
+.footer2 p{color:#A5B4FC;font-size:11px}
 </style>
 </head>
 <body>
@@ -60,13 +60,13 @@ body{margin:0;background:#0B0B12;font-family:Arial,sans-serif;color:#fff}
 <h1>MEGA & BIG WIN<br><span>ALWAYS HERE!</span></h1>
 <p>Play games, complete tasks, invite friends, and earn coins. Every activity brings you closer to real rewards.</p>
 <div class="hero-badge">G</div>
-<div class="wrap">
+<div class="wrap" style="padding-bottom:0">
 <a href="signup.html" class="btn-main btn-gold">Create Account</a>
 <div style="height:10px"></div>
 <button onclick="signInWithGoogle()" class="btn-main btn-white"><span style="font-size:18px;font-weight:900;color:#4285F4">G</span> Continue with Google</button>
 <div style="height:10px"></div>
 <a href="login.html" class="btn-main btn-dark2">Login</a>
-<p id="err" style="color:#FECACA;font-size:13px"></p>
+<p id="err" style="color:#fff;font-size:13px;font-weight:700"></p>
 </div>
 </div>
 
