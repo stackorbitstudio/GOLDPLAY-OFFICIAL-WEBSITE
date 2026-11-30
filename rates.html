@@ -1,36 +1,90 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rates - GoldPlay</title><link rel="stylesheet" href="style.css"></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<title>Rates - GoldPlay</title>
+<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
+.top-in{display:flex;align-items:center;justify-content:space-between}
+.back-btn{background:#FACC15;color:#111 !important;text-decoration:none;font-weight:900;font-size:13px;padding:8px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:6px}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px 20px}
+.top-poster{background:linear-gradient(180deg,#5B21B6,#9333EA 55%,#F59E0B);border-radius:22px;padding:20px 16px;text-align:center;margin-top:14px;color:#fff}
+.top-poster h2{margin:0;font-size:26px}
+.top-poster p{color:#E9D5FF;font-size:13px;margin:6px 0 0}
+.pack-card{border-radius:20px;padding:18px 16px;margin-top:14px;color:#fff}
+.pack-card .flex{display:flex;justify-content:space-between;align-items:flex-start}
+.pack-card b{font-size:17px}
+.pack-card small{font-size:12px;opacity:.9}
+.pack-card p{font-size:13px;margin:10px 0 12px;color:rgba(255,255,255,.95)}
+.price{font-size:17px;color:#FACC15;font-weight:900;white-space:nowrap;margin-left:10px}
+.btn-main{display:block;width:100%;padding:13px;border-radius:12px;border:none;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none;text-align:center}
+.btn-gold{background:#FACC15;color:#111}
+.btn-white{background:#fff;color:#111}
+.p1{background:linear-gradient(135deg,#7C3AED,#EC4899)}
+.p2{background:linear-gradient(135deg,#059669,#34D399)}
+.p3{background:linear-gradient(135deg,#2563EB,#38BDF8)}
+.rate-card{background:linear-gradient(135deg,#D97706,#FACC15);border-radius:20px;padding:18px 16px;margin-top:14px;color:#fff}
+.rate-card b{font-size:17px}
+.rate-card p{font-size:13px;line-height:1.8;margin:8px 0 0}
+.badge{background:#FACC15;color:#111;font-size:11px;font-weight:900;padding:4px 10px;border-radius:20px;display:inline-block;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+<a href="index.html" class="logo">GOLD<span>PLAY</span></a>
+<a href="dashboard.html" class="back-btn">⬅ Back</a>
+</div></div>
 
-<div class="top"><div class="logo">GOLD<span>PLAY</span></div><button class="btn-dark" onclick="location.href='dashboard.html'">Back</button></div>
-
-<div class="page">
-<h2>Rates & Packages</h2>
-<p style="color:#94A3B8;font-size:13px">Coins khareedo, zyada jeeto.</p>
-
-<div class="card"><div class="flex"><div><b>Starter Pack</b><br><small style="color:#94A3B8">Roz ke liye best</small></div><b class="yellow">PKR 100</b></div>
-<p style="font-size:13px">1000 Coins + 100 Bonus</p>
-<button class="btn-green" style="width:100%;padding:12px" onclick="buyPack('Starter Pack',100)">Buy Now</button></div>
-
-<div class="card"><div class="flex"><div><b>Gold Pack</b><br><small style="color:#94A3B8">Sab se zyada popular</small></div><b class="yellow">PKR 500</b></div>
-<p style="font-size:13px">6000 Coins + 1000 Bonus</p>
-<button class="btn-green" style="width:100%;padding:12px" onclick="buyPack('Gold Pack',500)">Buy Now</button></div>
-
-<div class="card"><div class="flex"><div><b>Diamond Pack</b><br><small style="color:#94A3B8">VIP Players ke liye</small></div><b class="yellow">PKR 1000</b></div>
-<p style="font-size:13px">13000 Coins + 3000 Bonus</p>
-<button class="btn-green" style="width:100%;padding:12px" onclick="buyPack('Diamond Pack',1000)">Buy Now</button></div>
-
-<div class="card"><b>Coin Rate</b>
-<p style="font-size:13px">1000 Coins = PKR 100<br>1 Coin = PKR 0.10<br>Min Withdraw = 1000 Coins</p></div>
-
+<div class="wrap">
+<div class="top-poster">
+<h2>💰 Rates & Packages</h2>
+<p>Buy Coins, win more.</p>
 </div>
 
-<script src="app.js"></script>
-<script>
-function buyPack(name,price){
-alert(name + ' select kiya! Payment: PKR ' + price + '\nAdmin se contact karo JazzCash / EasyPaisa ke liye.');
-}
-</script>
+<div class="pack-card p1">
+<div class="flex"><div><b>Starter Pack</b><br><small>Best for daily play</small></div><b class="price">PKR 100</b></div>
+<p>1000 Coins + 100 Bonus</p>
+<button class="btn-main btn-gold" onclick="buyPack('Starter Pack',100)">Buy Now</button>
+</div>
+
+<div class="pack-card p2">
+<div class="flex"><div><b>Gold Pack</b><br><small>Most popular</small></div><b class="price">PKR 500</b></div>
+<p>6000 Coins + 1000 Bonus</p>
+<span class="badge">⭐ MOST POPULAR</span>
+<button class="btn-main btn-white" onclick="buyPack('Gold Pack',500)" style="margin-top:10px">Buy Now</button>
+</div>
+
+<div class="pack-card p3">
+<div class="flex"><div><b>Diamond Pack</b><br><small>For VIP Players</small></div><b class="price">PKR 1000</b></div>
+<p>13000 Coins + 3000 Bonus</p>
+<button class="btn-main btn-white" onclick="buyPack('Diamond Pack',1000)">Buy Now</button>
+</div>
+
+<div class="rate-card">
+<b>🪙 Coin Rate</b>
+<p>1000 Coins = PKR 100<br>1 Coin = PKR 0.10<br>Min Withdraw = 5000 Coins<br>Max Withdraw = 50000 Coins</p>
+</div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
-</body></html>
+<script>
+async function buyPack(name, price){
+  const user = auth ? auth.currentUser : null;
+  if(user){
+    try{
+      await db.collection("purchases").add({uid:user.uid,email:user.email,pack:name,price:price,status:"Pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      alert(name + " selected! Payment: PKR " + price + "\nYour request has been saved. Contact admin on JazzCash / EasyPaisa to complete payment.");
+      return;
+    }catch(e){}
+  }
+  alert(name + " selected! Payment: PKR " + price + "\nContact admin on JazzCash / EasyPaisa to complete payment.");
+}
+</script>
+</body>
+</html>
