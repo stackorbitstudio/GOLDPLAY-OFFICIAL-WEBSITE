@@ -33,6 +33,8 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 .t1{background:linear-gradient(135deg,#7C3AED,#EC4899)}
 .t2{background:linear-gradient(135deg,#2563EB,#38BDF8)}
 .t3{background:linear-gradient(135deg,#059669,#34D399)}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:10px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:#FACC15;border-radius:10px;width:0%}
 </style>
 </head>
 <body>
@@ -66,10 +68,14 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 </div>
 
 <div class="task-card t3">
-<div class="flex"><div><b>Invite 1 Friend</b><br><small>Share your referral link</small></div><b class="coin-badge">+50 Coins</b></div>
-<p>Invite a friend, both get benefit.</p>
-<button class="btn-main btn-white" onclick="location.href='referral.html'">Invite Friend</button>
+<div class="flex"><div><b>Invite 5 Friends</b><br><small>Share your referral link</small></div><b class="coin-badge">+50 Coins</b></div>
+<p id="referralTaskText">Invite 5 friends with your link to complete this task.</p>
+<div class="bar"><i id="referralTaskBar"></i></div>
+<p style="margin:0;font-size:12px"><span id="referralTaskProgress">0/5 Friends</span> • <span id="myRefCodeText"></span></p>
+<button id="referralTaskBtn" class="btn-main btn-white" onclick="claimReferralTask()">Check & Claim +50 Coins</button>
+<button class="btn-main btn-gold" style="margin-top:8px" onclick="copyRefLink()">📋 Copy My Referral Link</button>
 </div>
+
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -78,7 +84,6 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <script src="app.js"></script>
 <script>
 async function claimDaily(){
-  // Only once per day based on today's date
   const today = new Date().toISOString().slice(0,10);
   await completeTask('daily_' + today, 10);
   const btn = document.getElementById("dailyBtn");
@@ -87,6 +92,24 @@ async function claimDaily(){
   if(st) st.innerText = "Daily reward claimed.";
   updateTaskStats();
 }
+
+async function claimReferralTask(){
+  await completeReferralTask(50);
+  updateTaskStats();
+}
+
+function copyRefLink(){
+  const user = auth ? auth.currentUser : null;
+  if(!user) return;
+  db.collection("users").doc(user.uid).get().then((doc)=>{
+    const d = doc.data() || {};
+    const code = d.myReferralCode || d.referralCode || "";
+    const link = window.location.origin + "/GOLDPLAY-OFFICIAL-WEBSITE/signup.html?ref=" + code;
+    if(navigator.clipboard) navigator.clipboard.writeText(link).then(()=> showMsg("Referral Link Copy ho gaya!"));
+    else showMsg(link);
+  });
+}
+
 async function updateTaskStats(){
   const user = auth ? auth.currentUser : null;
   if(!user) return;
@@ -94,12 +117,17 @@ async function updateTaskStats(){
     const doc = await db.collection("users").doc(user.uid).get();
     const d = doc.data() || {};
     const done = d.tasksDone || [];
-    document.getElementById("taskCompleted").innerText = done.length;
-    // Coins from daily task
+    // Completed me sirf asal tasks gino, daily_ wale alag-alag din ke hain isliye unko 1 gino
+    let completedCount = 0;
+    if(done.some(x => x.startsWith("daily_"))) completedCount++;
+    if(done.includes("invite_5_friends")) completedCount++;
+    document.getElementById("taskCompleted").innerText = completedCount;
+
     let earned = 0;
     if(done.some(x => x.startsWith("daily_"))) earned += 10;
+    if(done.includes("invite_5_friends")) earned += 50;
     document.getElementById("taskCoins").innerText = earned;
-    // If today's daily already claimed, disable button
+
     const today = new Date().toISOString().slice(0,10);
     if(done.includes("daily_" + today)){
       const btn = document.getElementById("dailyBtn");
@@ -107,9 +135,34 @@ async function updateTaskStats(){
       const st = document.getElementById("dailyStatus");
       if(st) st.innerText = "Daily reward claimed.";
     }
+
+    // Referral Task - Progress
+    const myCode = d.myReferralCode || d.referralCode || "";
+    const codeEl = document.getElementById("myRefCodeText");
+    if(codeEl) codeEl.innerText = "Your Code: " + myCode;
+    let count = d.referralCount || 0;
+    if(count < 5){
+      const snap = await db.collection("users").where("referredBy","==",myCode).get();
+      count = snap.size;
+    }
+    const prog = document.getElementById("referralTaskProgress");
+    if(prog) prog.innerText = count + "/5 Friends";
+    const bar = document.getElementById("referralTaskBar");
+    if(bar) bar.style.width = Math.min(100, (count/5)*100) + "%";
+    const rText = document.getElementById("referralTaskText");
+    const rBtn = document.getElementById("referralTaskBtn");
+    if(done.includes("invite_5_friends")){
+      if(rText) rText.innerText = "Task Completed! +50 Coins mil gaye.";
+      if(rBtn){ rBtn.innerText = "Completed ✅"; rBtn.disabled = true; rBtn.style.opacity = "0.5"; }
+    } else if(count >= 5){
+      if(rText) rText.innerText = "5 Friends poore ho gaye! Ab Claim dabao.";
+      if(rBtn) rBtn.innerText = "Claim +50 Coins";
+    } else {
+      if(rText) rText.innerText = "Abhi " + count + "/5 Friends aaye hain. " + (5-count) + " aur dosto ko apne link se lao.";
+    }
   }catch(e){}
 }
-// Update status when page opens
+
 setTimeout(updateTaskStats, 800);
 </script>
 </body>
