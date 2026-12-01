@@ -32,6 +32,8 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 .info-card b{font-size:17px}
 .info-card p{font-size:13px;line-height:1.7;margin:8px 0 0}
 .friend-item{background:#fff;color:#111;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:10px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:#FACC15;border-radius:10px;width:0%}
 </style>
 </head>
 <body>
@@ -43,26 +45,32 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <div class="wrap">
 <div class="top-poster">
 <h2>👥 Referrals</h2>
-<p>Invite friends, both of you earn Coins.</p>
+<p>Invite friends, complete the Task in Tasks page.</p>
 </div>
 
 <div class="statgrid">
 <div class="stat s1"><small>Total Invites</small><b id="totalInvites">0</b></div>
 <div class="stat s2"><small>Coins Earned</small><b id="coinsEarned">0</b></div>
-<div class="stat s3"><small>Your Rate</small><b>+50 / Friend</b></div>
+<div class="stat s3"><small>Your Rate</small><b id="rateText">+50 / Friend</b></div>
 </div>
 
 <div class="form-card">
 <b>Your Referral Link</b>
 <p>Share this link with your friends.</p>
-<input id="refLink" value="https://goldplay.app/signup.html?ref=USER123" readonly>
+<input id="refLink" value="Loading..." readonly>
 <button class="btn-main btn-gold" onclick="copyRef()">Copy Link</button>
 <p id="copyMsg" style="text-align:center;font-weight:700;color:#FACC15"></p>
+<div style="background:rgba(255,255,255,.15);border-radius:12px;padding:12px;margin-top:10px">
+<b style="font-size:14px">🎯 Invite 5 Friends Task</b>
+<p style="color:#fff;margin:6px 0" id="taskProgressText">0/5 Friends</p>
+<div class="bar"><i id="taskBar"></i></div>
+<a href="tasks.html" class="btn-main btn-white" style="margin-top:8px">Go to Tasks & Claim</a>
+</div>
 </div>
 
 <div class="form-card" style="background:linear-gradient(135deg,#059669,#34D399)">
 <b>How it works?</b>
-<p style="color:#fff">1. Share your link<br>2. Your friend signs up<br>3. You get +50 Coins, Your friend gets +20 Coins</p>
+<p style="color:#fff" id="howText">1. Share your link<br>2. Your friend signs up<br>3. You get +50 Coins, Your friend gets +20 Coins<br>4. 5 Friends poore hon to Tasks me jaake +50 Coins Claim karo.</p>
 <button class="btn-main btn-white" onclick="shareRef()">Share on WhatsApp</button>
 </div>
 
@@ -78,37 +86,51 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <script src="app.js"></script>
 <script>
 let currentCode="USER123";
+
 auth.onAuthStateChanged(async (user)=>{
   if(!user){ window.location.href="login.html"; return; }
   try{
-    const doc=await db.collection("users").doc(user.uid).get();
+    await loadAppSettings();
+    const bonus = (typeof APP_SETTINGS !== "undefined") ? (APP_SETTINGS.referralBonus ?? 50) : 50;
+    const signupB = (typeof APP_SETTINGS !== "undefined") ? (APP_SETTINGS.signupBonus ?? 20) : 20;
+    document.getElementById("rateText").innerText = "+" + bonus + " / Friend";
+    document.getElementById("howText").innerHTML = "1. Share your link<br>2. Your friend signs up<br>3. You get +" + bonus + " Coins, Your friend gets +" + signupB + " Coins<br>4. 5 Friends poore hon to Tasks me jaake +50 Coins Claim karo.";
+
+    const doc = await db.collection("users").doc(user.uid).get();
     if(doc.exists){
-      const d=doc.data();
-      currentCode=d.referralCode||d.myReferralCode||"USER123";
-      document.getElementById("refLink").value=window.location.origin+"/signup.html?ref="+currentCode;
-      const invites=d.totalInvites||0;
-      document.getElementById("totalInvites").innerText=invites;
-      document.getElementById("coinsEarned").innerText=d.referralCoins||(invites*50);
+      const d = doc.data();
+      currentCode = d.myReferralCode || d.referralCode || "USER123";
+      // ✅ FIXED: Sahi Link - pehle /signup.html tha, sahi /GOLDPLAY-OFFICIAL-WEBSITE/signup.html hai
+      document.getElementById("refLink").value = window.location.origin + "/GOLDPLAY-OFFICIAL-WEBSITE/signup.html?ref=" + currentCode;
     }
-    const s=await db.collection("users").where("referredBy","==",currentCode).limit(20).get();
+    // ✅ FIXED: totalInvites field se nahi, asal query se gino
+    const s = await db.collection("users").where("referredBy","==",currentCode).limit(20).get();
+    const count = s.size;
+    document.getElementById("totalInvites").innerText = count;
+    document.getElementById("coinsEarned").innerText = count * bonus;
+    document.getElementById("taskProgressText").innerText = count + "/5 Friends";
+    document.getElementById("taskBar").style.width = Math.min(100, (count/5)*100) + "%";
     if(!s.empty){
-      document.getElementById("totalInvites").innerText=s.size;
-      document.getElementById("coinsEarned").innerText=s.size*50;
-      let html="";
-      s.forEach(x=>{ const d=x.data(); html+=`<div class="friend-item"><span>${d.name||d.email||"Friend"}</span><span style="color:#059669">+50 Coins</span></div>`; });
-      document.getElementById("friendsList").innerHTML=html;
+      let html = "";
+      s.forEach(x=>{
+        const d = x.data();
+        html += `<div class="friend-item"><span>${d.name||d.email||"Friend"}</span><span style="color:#059669">+${bonus} Coins</span></div>`;
+      });
+      document.getElementById("friendsList").innerHTML = html;
     }
   }catch(e){}
 });
+
 async function copyRef(){
-  const link=document.getElementById("refLink").value;
+  const link = document.getElementById("refLink").value;
   try{ await navigator.clipboard.writeText(link); }
   catch(e){ const el=document.getElementById("refLink"); el.select(); document.execCommand("copy"); }
   document.getElementById("copyMsg").innerText="Link copied successfully!";
+  if(typeof showMsg === "function") showMsg("Link Copy ho gaya!");
 }
 function shareRef(){
-  const link=document.getElementById("refLink").value;
-  window.open("https://wa.me/?text="+encodeURIComponent("Join GoldPlay and earn Coins! "+link));
+  const link = document.getElementById("refLink").value;
+  window.open("https://wa.me/?text=" + encodeURIComponent("Join GoldPlay and earn Coins! " + link));
 }
 </script>
 </body>
