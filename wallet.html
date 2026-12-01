@@ -46,7 +46,6 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
 <div class="hamburger" onclick="openSide()"><span></span><span></span><span></span></div>
 </div></div>
-
 <div class="wrap">
 <div class="wallet-card">
 <h2>💰 Wallet</h2>
@@ -56,13 +55,11 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <a href="withdraw.html" class="btn-main btn-gold">Withdraw Now</a>
 <a href="dashboard.html" class="btn-main btn-white">Back to Dashboard</a>
 </div>
-
 <div class="txn-card"><b>🧾 Transaction History</b>
 <p id="txnText">No transactions yet. Play games and complete tasks to earn coins.</p>
 <div id="txnList"></div>
 </div>
 </div>
-
 <div class="overlay" id="overlay" onclick="closeSide()"></div>
 <div class="sidebar" id="sidebar">
 <div class="side-head"><div><b>Account Menu</b><div style="color:#aaa;font-size:12px">GoldPlay</div></div><button class="side-close" onclick="closeSide()">✕ CLOSE</button></div>
@@ -75,7 +72,6 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <a href="#" class="side-item" onclick="askLogout();return false">🚪 Logout</a>
 </div>
 </div>
-
 <div class="popup" id="logoutPopup"><div class="popup-box">
 <h3>Logout</h3>
 <p>Are you sure you want to Logout?</p>
@@ -83,7 +79,6 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <div style="height:8px"></div>
 <button class="btn-main btn-dark2" onclick="closeLogout()">No, Stay Here</button>
 </div></div>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -94,28 +89,50 @@ function closeSide(){ document.getElementById("sidebar").classList.remove("open"
 function askLogout(){ closeSide(); document.getElementById("logoutPopup").classList.add("show"); }
 function closeLogout(){ document.getElementById("logoutPopup").classList.remove("show"); }
 async function doLogout(){ try{ await auth.signOut(); }catch(e){} window.location.href="index.html"; }
-auth.onAuthStateChanged(async (user)=>{
+
+function getLocalCoins(){
+  return Math.max(
+    parseInt(localStorage.getItem('gp_coins')||'0'),
+    parseInt(localStorage.getItem('coins')||'0'),
+    parseInt(localStorage.getItem('balance')||'0'),
+    parseInt(localStorage.getItem('goldplay_coins')||'0')
+  );
+}
+function showCoins(coins, rate){
+  document.getElementById("walletCoins").innerText = coins;
+  document.getElementById("walletPKR").innerText = Math.floor(coins * (rate||0.1));
+  localStorage.setItem('gp_coins', coins);
+  localStorage.setItem('coins', coins);
+  localStorage.setItem('balance', coins);
+}
+
+// TURANT local se dikhao, 0 ka wait nahi
+showCoins(getLocalCoins(), 0.1);
+
+auth.onAuthStateChanged((user)=>{
   if(!user){ window.location.href="login.html"; return; }
-  try{
-    const doc=await db.collection("users").doc(user.uid).get();
+  // LIVE listener - Game se coin badlega to Wallet khud update hoga
+  db.collection("users").doc(user.uid).onSnapshot((doc)=>{
     if(doc.exists){
-      const d=doc.data();
-      const coins=d.coins||0;
-      document.getElementById("walletCoins").innerText=coins;
-      // 100 Coins = 10 Rs (agar tumhara rate alag hai to yahan badal do)
-      const rate=d.coinRate||0.1;
-      document.getElementById("walletPKR").innerText=Math.floor(coins*rate);
+      const d = doc.data();
+      const coins = Math.max(d.coins||0, d.balance||0, d.totalCoins||0, d.wallet||0, getLocalCoins());
+      const rate = d.coinRate || 0.1;
+      showCoins(coins, rate);
     }
-    // Transaction history agar hai to
-    const t=await db.collection("users").doc(user.uid).collection("transactions").orderBy("createdAt","desc").limit(10).get();
+  });
+  // Transactions LIVE
+  db.collection("users").doc(user.uid).collection("transactions").orderBy("createdAt","desc").limit(10).onSnapshot((t)=>{
     if(!t.empty){
       document.getElementById("txnText").innerText="";
       let html="";
-      t.forEach(x=>{ const d=x.data(); html+=`<div class="txn-item"><span>${d.title||d.type||"Transaction"}</span><span style="color:#059669">${d.coins?"+ "+d.coins+" Coins":""}</span></div>`; });
+      t.forEach(x=>{
+        const d=x.data();
+        html+=`<div class="txn-item"><span>${d.title||d.type||"Transaction"}</span><span style="color:#059669">${d.coins?"+ "+d.coins+" Coins":""}</span></div>`;
+      });
       document.getElementById("txnList").innerHTML=html;
     }
-  }catch(e){}
+  });
 });
 </script>
 </body>
-                                                                </html>
+  </html>
