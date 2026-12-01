@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Princess Runner PRO</title>
+<title>Princess Runner - GoldPlay</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:linear-gradient(180deg,#0f0f2a,#4a0a4a);color:#fff;text-align:center;padding:12px}
 .top{display:flex;justify-content:space-between;max-width:420px;margin:0 auto;align-items:center}
 .logo{font-size:18px;font-weight:900;color:#ffd700}
 .coin{background:#1a1a4a;border:2px solid #ffd700;padding:6px 12px;border-radius:20px;color:#ffd700;font-weight:900}
-.back{background:#222;padding:7px 12px;border-radius:15px;color:#fff;border:none}
+.back{background:#222;padding:7px 12px;border-radius:15px;color:#fff;border:none;cursor:pointer}
 .stats{display:flex;gap:8px;max-width:420px;margin:10px auto}
 .box{flex:1;background:#1e1e50;padding:10px;border-radius:12px}
 .box b{color:#ffd700;font-size:18px}
@@ -30,7 +30,7 @@ body{background:linear-gradient(180deg,#0f0f2a,#4a0a4a);color:#fff;text-align:ce
 </head>
 <body>
 <div class="top">
-<button class="back" onclick="location.href='index.html'">⬅ Home</button>
+<button class="back" onclick="location.href='../dashboard.html'">⬅ Dashboard</button>
 <div class="logo">👸 PRINCESS RUNNER</div>
 <div class="coin">🪙 <span id="coins">0</span></div>
 </div>
@@ -49,38 +49,114 @@ body{background:linear-gradient(180deg,#0f0f2a,#4a0a4a);color:#fff;text-align:ce
 <div class="msg" id="msg">START dabao, phir JUMP se bacho!</div>
 <button class="btn green" onclick="startGame()">▶ START GAME</button>
 <button class="btn gold jumpBtn" onclick="jump()">⬆️ JUMP</button>
-<br><button class="btn" style="background:#222;color:#fff" onclick="location.href='index.html'">🏠 Home</button>
+<br><button class="btn" style="background:#222;color:#fff" onclick="location.href='../dashboard.html'">🏠 Dashboard</button>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../app.js"></script>
 <script>
-let coins=parseInt(localStorage.getItem('dp_coins')||'0');
+let currentUser=null;
 let score=0, won=0, playing=false, pos=0, blockX=450, coinX=300;
-let best=parseInt(localStorage.getItem('dp_runner_best')||'0');
+let best=parseInt(localStorage.getItem('gp_runner_best')||'0');
 document.getElementById('best').innerText=best;
+
+function getLocalCoins(){
+  return Math.max(
+    parseInt(localStorage.getItem('gp_coins')||'0'),
+    parseInt(localStorage.getItem('goldplay_coins')||'0'),
+    parseInt(localStorage.getItem('coins')||'0'),
+    parseInt(localStorage.getItem('balance')||'0')
+  );
+}
+let coins = getLocalCoins();
 document.getElementById('coins').innerText=coins;
-function update(){ document.getElementById('score').innerText=score; document.getElementById('coins').innerText=coins; document.getElementById('won').innerText=won; localStorage.setItem('dp_coins',coins); }
+function saveLocal(){
+  localStorage.setItem('gp_coins', coins);
+  localStorage.setItem('goldplay_coins', coins);
+  localStorage.setItem('coins', coins);
+  localStorage.setItem('balance', coins);
+}
+function saveCoins(){
+  document.getElementById('coins').innerText=coins;
+  saveLocal();
+  if(!currentUser) return;
+  db.collection('users').doc(currentUser.uid).set({
+    coins: coins, balance: coins, totalCoins: coins, wallet: coins
+  }, { merge: true }).catch(e=>console.log(e));
+}
+function addTransaction(title, winCoins){
+  if(!currentUser || winCoins <= 0) return;
+  db.collection('users').doc(currentUser.uid).collection('transactions').add({
+    title: title, type: 'Runner Win', coins: winCoins,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(e=>console.log(e));
+}
+auth.onAuthStateChanged((user)=>{
+  if(!user){ location.href='../login.html'; return; }
+  currentUser=user;
+  coins=getLocalCoins();
+  update();
+  db.collection('users').doc(user.uid).onSnapshot((doc)=>{
+    if(doc.exists){
+      let d=doc.data();
+      let fbCoins=Math.max(d.coins||0, d.balance||0, d.totalCoins||0, d.wallet||0);
+      if(fbCoins > coins){ coins=fbCoins; update(); saveLocal(); }
+    }
+  });
+});
+
+function update(){
+  document.getElementById('score').innerText=score;
+  document.getElementById('coins').innerText=coins;
+  document.getElementById('won').innerText=won;
+  saveLocal();
+}
 function jump(){
   if(pos>0 || !playing) return;
   let up=setInterval(()=>{
-    pos+=12; document.getElementById('player').style.bottom=(25+pos)+'px';
-    if(pos>=100){ clearInterval(up); setTimeout(()=>{ let down=setInterval(()=>{ pos-=12; if(pos<=0){pos=0;clearInterval(down);} document.getElementById('player').style.bottom=(25+pos)+'px'; },20); },120); }
+    pos+=12;
+    document.getElementById('player').style.bottom=(25+pos)+'px';
+    if(pos>=100){
+      clearInterval(up);
+      setTimeout(()=>{
+        let down=setInterval(()=>{
+          pos-=12; if(pos<=0){pos=0;clearInterval(down);}
+          document.getElementById('player').style.bottom=(25+pos)+'px';
+        },20);
+      },120);
+    }
   },20);
 }
 function startGame(){
   if(playing) return;
-  playing=true; score=0; won=0; blockX=450; coinX=300; update();
+  playing=true; score=0; won=0; blockX=450; coinX=300;
+  update();
   document.getElementById('msg').innerText='Bhaag rahi hai... JUMP dabate raho!';
   let game=setInterval(()=>{
     blockX-=7; coinX-=7;
     document.getElementById('block').style.right=(450-blockX)+'px';
     document.getElementById('coinObj').style.right=(450-coinX)+'px';
-    if(blockX<0){ blockX=450+Math.random()*200; score+=10; coins+=2; won+=2; update(); }
+    if(blockX<0){
+      blockX=450+Math.random()*200; score+=10; coins+=2; won+=2;
+      addTransaction('Runner Survival', 2);
+      saveCoins(); update();
+    }
     if(coinX<0){ coinX=450+Math.random()*300; }
-    // coin collect
-    if(coinX<90 && coinX>40 && pos>40){ coins+=10; won+=10; coinX=450+Math.random()*300; document.getElementById('msg').innerText='🪙 Coin Mila! +10'; update(); }
-    // takrao
+    if(coinX<90 && coinX>40 && pos>40){
+      coins+=10; won+=10; coinX=450+Math.random()*300;
+      document.getElementById('msg').innerText='🪙 Coin Mila! +10';
+      addTransaction('Runner Coin Collect', 10);
+      saveCoins(); update();
+    }
     if(blockX<85 && blockX>25 && pos<45){
       clearInterval(game); playing=false;
-      if(score>best){ best=score; localStorage.setItem('dp_runner_best',best); document.getElementById('best').innerText=best; }
+      if(score>best){
+        best=score;
+        localStorage.setItem('gp_runner_best',best);
+        document.getElementById('best').innerText=best;
+      }
       document.getElementById('msg').innerText='💥 Game Over! Score: '+score+' | Won: '+won+' Coins';
+      saveCoins();
     }
   },30);
 }
