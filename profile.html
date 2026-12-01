@@ -50,6 +50,7 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <div class="avatar">👤</div>
 <h2 id="profileName">Loading...</h2>
 <p style="color:#E9D5FF;font-size:13px;margin:6px 0 0">GoldPlay Player</p>
+<p style="color:#fff;font-size:13px;margin:8px 0 0">Rs <span id="profilePKR">0</span> &nbsp;•&nbsp; <span id="profileInvites">0 Friends Invited</span></p>
 </div>
 
 <div class="info">
@@ -60,6 +61,7 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <div class="info-row"><span>🌍 Country</span><b>Pakistan (PKR)</b></div>
 </div>
 
+<button class="btn-main btn-white" style="box-shadow:0 4px 12px rgba(0,0,0,.1)" onclick="copyMyLink()">📋 Copy Referral Link</button>
 <a href="edit-profile.html" class="btn-main btn-white" style="box-shadow:0 4px 12px rgba(0,0,0,.1)">Edit Profile</a>
 <a href="dashboard.html" class="btn-main btn-gold">Back to Dashboard</a>
 </div>
@@ -89,27 +91,43 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
 <script>
-function openSide(){ document.getElementById("sidebar").classList.add("open"); document.getElementById("overlay").classList.add("show"); }
-function closeSide(){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("overlay").classList.remove("show"); }
-function askLogout(){ closeSide(); document.getElementById("logoutPopup").classList.add("show"); }
-function closeLogout(){ document.getElementById("logoutPopup").classList.remove("show"); }
-async function doLogout(){ try{ await auth.signOut(); }catch(e){} window.location.href="index.html"; }
-auth.onAuthStateChanged(async (user)=>{
+// Sidebar / Logout wale functions app.js me hain
+let myRefCode = "";
+
+function copyMyLink(){
+  if(!myRefCode){ showMsg("Referral Code abhi load ho raha hai."); return; }
+  const link = window.location.origin + "/GOLDPLAY-OFFICIAL-WEBSITE/signup.html?ref=" + myRefCode;
+  if(navigator.clipboard) navigator.clipboard.writeText(link).then(()=> showMsg("Referral Link Copy ho gaya!"));
+  else showMsg(link);
+}
+
+auth.onAuthStateChanged((user)=>{
   if(!user){ window.location.href="login.html"; return; }
-  try{
-    const doc=await db.collection("users").doc(user.uid).get();
-    if(doc.exists){
-      const d=doc.data();
-      document.getElementById("profileName").innerText=d.name||user.displayName||"Player";
-      document.getElementById("profileEmail").innerText=d.email||user.email||"...";
-      document.getElementById("profilePhone").innerText=d.phone||"Not Added";
-      document.getElementById("profileCoins").innerText=d.coins||0;
-      document.getElementById("profileRefCode").innerText=d.referralCode||d.myReferralCode||"...";
-    }else{
-      document.getElementById("profileName").innerText=user.displayName||"Player";
-      document.getElementById("profileEmail").innerText=user.email||"...";
+  // ✅ FIXED: LIVE - Admin Coins dega to Profile khud update hogi
+  db.collection("users").doc(user.uid).onSnapshot(async (doc)=>{
+    if(!doc.exists){
+      document.getElementById("profileName").innerText = user.displayName || "Player";
+      document.getElementById("profileEmail").innerText = user.email || "...";
+      return;
     }
-  }catch(e){}
+    const d = doc.data();
+    document.getElementById("profileName").innerText = d.name || user.displayName || "Player";
+    document.getElementById("profileEmail").innerText = d.email || user.email || "...";
+    document.getElementById("profilePhone").innerText = d.phone || "Not Added";
+    const coins = d.coins || 0;
+    document.getElementById("profileCoins").innerText = coins;
+    const pkrEl = document.getElementById("profilePKR");
+    if(pkrEl) pkrEl.innerText = (typeof coinsToPKR === "function") ? coinsToPKR(coins) : Math.floor(coins * 0.1);
+    myRefCode = d.myReferralCode || d.referralCode || "";
+    document.getElementById("profileRefCode").innerText = myRefCode || "...";
+    // Invites - asal query se
+    if(myRefCode){
+      try{
+        const s = await db.collection("users").where("referredBy","==",myRefCode).get();
+        document.getElementById("profileInvites").innerText = s.size + " Friends Invited";
+      }catch(e){}
+    }
+  });
 });
 </script>
 </body>
