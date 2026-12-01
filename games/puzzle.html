@@ -38,40 +38,33 @@ body{background:linear-gradient(180deg,#0f0f2a,#2a0a4a);color:#fff;text-align:ce
 <div class="msg" id="msg">Chalo, puzzle solve karo!</div>
 <button class="btn gold" onclick="newGame()">🔄 New Puzzle</button>
 <button class="btn green" onclick="location.href='../dashboard.html'">🏠 Dashboard</button>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../app.js"></script>
 <script>
 let currentUser=null;
-let board=[], moves=0;
+let board=[], moves=0, won=false;
+let coins = 0;
 let arrows=['⬆️','➡️','⬇️','⬅️'];
 let colors={'⬆️':'#00e676','➡️':'#2196f3','⬇️':'#ff3b3b','⬅️':'#ffd700'};
-let best=localStorage.getItem('gp_puzzle_best')||'-';
+let best='-';
 document.getElementById('best').innerText=best;
 
-function getLocalCoins(){
-  return Math.max(
-    parseInt(localStorage.getItem('gp_coins')||'0'),
-    parseInt(localStorage.getItem('goldplay_coins')||'0'),
-    parseInt(localStorage.getItem('coins')||'0'),
-    parseInt(localStorage.getItem('balance')||'0')
-  );
-}
-let coins = getLocalCoins();
-function saveLocal(){
-  localStorage.setItem('gp_coins', coins);
-  localStorage.setItem('goldplay_coins', coins);
-  localStorage.setItem('coins', coins);
-  localStorage.setItem('balance', coins);
-}
-function saveCoins(){
+function update(){
   document.getElementById('coins').innerText=coins;
-  saveLocal();
+  document.getElementById('moves').innerText=moves;
+  let up=board.filter(a=>a=='⬆️').length;
+  document.getElementById('bar').style.width=(up/16*100)+'%';
+}
+
+// ✅ FIXED: Sirf Firebase - LocalStorage Coins khatam
+async function saveCoins(){
+  document.getElementById('coins').innerText=coins;
   if(!currentUser) return;
-  db.collection('users').doc(currentUser.uid).set({
-    coins: coins, balance: coins, totalCoins: coins, wallet: coins
-  }, { merge: true }).catch(e=>console.log(e));
+  try{ await db.collection('users').doc(currentUser.uid).update({ coins: coins }); }
+  catch(e){ console.log(e); }
 }
 function addTransaction(title, winCoins){
   if(!currentUser || winCoins <= 0) return;
@@ -80,31 +73,26 @@ function addTransaction(title, winCoins){
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   }).catch(e=>console.log(e));
 }
+
 auth.onAuthStateChanged((user)=>{
   if(!user){ location.href='../login.html'; return; }
   currentUser=user;
-  coins=getLocalCoins();
-  update();
+  // ✅ FIXED: LIVE Firebase se
   db.collection('users').doc(user.uid).onSnapshot((doc)=>{
     if(doc.exists){
       let d=doc.data();
-      let fbCoins=Math.max(d.coins||0, d.balance||0, d.totalCoins||0, d.wallet||0);
-      if(fbCoins > coins){ coins=fbCoins; update(); saveLocal(); }
+      coins = d.coins || 0;
+      if(d.puzzleBest) { best = d.puzzleBest; document.getElementById('best').innerText=best; }
+      update();
     }
   });
 });
 
-function update(){
-  document.getElementById('coins').innerText=coins;
-  document.getElementById('moves').innerText=moves;
-  let up=board.filter(a=>a=='⬆️').length;
-  document.getElementById('bar').style.width=(up/16*100)+'%';
-  saveLocal();
-}
 function newGame(){
-  moves=0; board=[];
+  moves=0; won=false; board=[];
   document.getElementById('msg').innerText='Naya Puzzle!';
-  let g=document.getElementById('grid'); g.innerHTML='';
+  let g=document.getElementById('grid');
+  g.innerHTML='';
   for(let i=0;i<16;i++){
     let a=arrows[Math.floor(Math.random()*4)];
     if(i<4) a='⬆️';
@@ -113,6 +101,7 @@ function newGame(){
     d.className='cell'; d.innerText=a; d.style.background=colors[a];
     if(a=='⬆️') d.classList.add('up');
     d.onclick=()=>{
+      if(won) return;
       let idx=arrows.indexOf(board[i]);
       board[i]=arrows[(idx+1)%4];
       d.innerText=board[i]; d.style.background=colors[board[i]];
@@ -123,17 +112,21 @@ function newGame(){
   }
   update();
 }
-function checkWin(){
+
+async function checkWin(){
+  if(won) return;
   if(board.every(a=>a=='⬆️')){
+    won = true; // ✅ FIXED: Ek Puzzle ka Bonus sirf ek baar
     let bonus = moves<=20 ? 150 : 100;
     coins+=bonus;
-    saveCoins(); update();
+    await saveCoins();
+    update();
     addTransaction('Arrow Puzzle Win', bonus);
     document.getElementById('msg').innerText='🎉 JEET GAYE! +'+bonus+' Coins! Moves: '+moves;
     if(best=='-' || moves<parseInt(best)){
       best=moves;
-      localStorage.setItem('gp_puzzle_best',best);
       document.getElementById('best').innerText=best;
+      if(currentUser) db.collection('users').doc(currentUser.uid).update({ puzzleBest: best }).catch(()=>{});
     }
   }
 }
