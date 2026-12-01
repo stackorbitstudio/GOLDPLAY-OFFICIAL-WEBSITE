@@ -57,6 +57,7 @@ body{background:radial-gradient(circle at top,#2b1055,#0f0f2a 70%);color:#fff;te
 <button class="btn2" onclick="freeCoins()">🎥 Watch Ad +2 Free Coins</button>
 </div>
 <p style="font-size:12px;color:#aaa;margin-top:10px">Play And Earn Coins - GoldPlay</p>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -69,27 +70,14 @@ let picked = 0;
 let diceFaces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
 const coinsEl = document.getElementById('coins');
 
-function getLocalCoins(){
-  return Math.max(
-    parseInt(localStorage.getItem('gp_coins')||'0'),
-    parseInt(localStorage.getItem('goldplay_coins')||'0'),
-    parseInt(localStorage.getItem('coins')||'0'),
-    parseInt(localStorage.getItem('balance')||'0')
-  );
-}
-function saveLocal(){
-  localStorage.setItem('gp_coins', coins);
-  localStorage.setItem('goldplay_coins', coins);
-  localStorage.setItem('coins', coins);
-  localStorage.setItem('balance', coins);
-}
 function updateUI(){ coinsEl.innerText = coins; }
-function saveCoins(){
-  updateUI(); saveLocal();
+
+// ✅ FIXED: Sirf Firebase - LocalStorage khatam
+async function saveCoins(){
+  updateUI();
   if(!currentUser) return;
-  db.collection('users').doc(currentUser.uid).set({
-    coins: coins, balance: coins, totalCoins: coins, wallet: coins
-  }, { merge: true }).catch(e=>console.log(e));
+  try{ await db.collection('users').doc(currentUser.uid).update({ coins: coins }); }
+  catch(e){ console.log(e); }
 }
 function addTransaction(title, winCoins){
   if(!currentUser || winCoins <= 0) return;
@@ -98,19 +86,19 @@ function addTransaction(title, winCoins){
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   }).catch(e=>console.log(e));
 }
+
 auth.onAuthStateChanged((user)=>{
   if(!user){ location.href='../login.html'; return; }
   currentUser=user;
-  coins=getLocalCoins();
-  updateUI();
+  // ✅ FIXED: LIVE Firebase se - Admin dega to Game me bhi dikhega
   db.collection('users').doc(user.uid).onSnapshot((doc)=>{
     if(doc.exists){
       let d=doc.data();
-      let fbCoins=Math.max(d.coins||0, d.balance||0, d.totalCoins||0, d.wallet||0);
-      if(!spinning && fbCoins > coins){ coins=fbCoins; updateUI(); saveLocal(); }
+      if(!spinning){ coins = d.coins || 0; updateUI(); }
     }
   });
 });
+
 function pick(n, btn){
   picked=n;
   document.querySelectorAll('#chooseBox button').forEach(b=>b.classList.remove('active'));
@@ -118,30 +106,22 @@ function pick(n, btn){
   document.getElementById('winMsg').innerText='Number '+n+' Selected! Ab Roll Karo';
   document.getElementById('winMsg').classList.remove('bigWin');
 }
-function roll(){
+
+async function roll(){
   if(spinning) return;
-  if(!picked){
-    document.getElementById('winMsg').innerText='Pehle Number Chuno! 1-6';
-    return;
-  }
-  if(coins < 10){
-    document.getElementById('winMsg').innerText='Not Enough Coins! Watch Ad For Free Coins.';
-    return;
-  }
+  if(!picked){ document.getElementById('winMsg').innerText='Pehle Number Chuno! 1-6'; return; }
+  if(coins < 10){ document.getElementById('winMsg').innerText='Not Enough Coins! Watch Ad For Free Coins.'; return; }
   coins -= 10;
-  saveCoins();
+  await saveCoins();
   spinning=true;
   document.getElementById('rollBtn').innerText='ROLLING...';
   document.getElementById('rollBtn').disabled=true;
   document.getElementById('winMsg').innerText='';
   let diceEl=document.getElementById('dice');
   diceEl.classList.add('roll');
-  let t=setInterval(()=>{
-    diceEl.innerText=diceFaces[Math.floor(Math.random()*6)];
-  },100);
-  setTimeout(()=>{
-    clearInterval(t);
-    diceEl.classList.remove('roll');
+  let t=setInterval(()=>{ diceEl.innerText=diceFaces[Math.floor(Math.random()*6)]; },100);
+  setTimeout(async ()=>{
+    clearInterval(t); diceEl.classList.remove('roll');
     let result=Math.floor(Math.random()*6)+1;
     diceEl.innerText=diceFaces[result-1];
     spinning=false;
@@ -149,24 +129,21 @@ function roll(){
     document.getElementById('rollBtn').disabled=false;
     let msg=document.getElementById('winMsg');
     if(result===picked){
-      coins+=50;
-      saveCoins();
-      addTransaction('Dice Win', 50);
-      msg.innerText='🎉 WIN! Dice '+result+' Aaya! +50 Coins!';
-      msg.classList.add('bigWin');
+      coins+=50; await saveCoins(); addTransaction('Dice Win', 50);
+      msg.innerText='🎉 WIN! Dice '+result+' Aaya! +50 Coins!'; msg.classList.add('bigWin');
     } else {
-      msg.innerText='Dice '+result+' Aaya, Tumhara '+picked+' Tha. Try Again!';
-      msg.classList.remove('bigWin');
+      msg.innerText='Dice '+result+' Aaya, Tumhara '+picked+' Tha. Try Again!'; msg.classList.remove('bigWin');
     }
   },1500);
 }
-function freeCoins(){
+
+async function freeCoins(){
   document.getElementById('winMsg').innerText='Ad Is Loading... Please Wait';
-  setTimeout(()=>{
-    coins+=2; saveCoins(); addTransaction('Watch Ad Reward', 2);
+  setTimeout(async ()=>{
+    coins+=2; await saveCoins(); addTransaction('Watch Ad Reward', 2);
     document.getElementById('winMsg').innerText='+2 Free Coins Added!';
   },2000);
 }
 </script>
 </body>
-                          </html>
+</html>
