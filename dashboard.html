@@ -50,17 +50,20 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
 <div class="hamburger" onclick="openSide()"><span></span><span></span><span></span></div>
 </div></div>
+
 <div class="wrap">
+<div id="maintBanner" style="display:none;background:#FEF3C7;color:#92400E;padding:12px;border-radius:12px;margin-top:14px;font-size:13px;font-weight:700;text-align:center">⚠️ Website Maintenance me hai. Withdraw band hai.</div>
+
 <div class="balance-card">
 <b id="welcomeName">Welcome...</b>
 <p>Your Coin Balance</p>
 <div class="coins"><span id="coinBalance">0</span> Coins</div>
+<p style="margin-top:0">≈ Rs <span id="coinPKR">0</span> &nbsp;•&nbsp; <span id="coinRateText">1000 Coins = Rs 100</span></p>
 <a href="wallet.html" class="btn-main btn-gold">Open Wallet</a>
 <a href="withdraw.html" class="btn-main btn-white">Withdraw Now</a>
 <a href="profile.html" class="btn-main btn-dark2">Open Profile</a>
 </div>
 
-<!-- ✅ FIXED: SARE 9 GAMES KE BUTTONS -->
 <div class="d-card c-games">
 <b>🎮 Games</b>
 <p>Play Games And Earn Coins! 9 Games - Jo Chaho Khelo, Coins Jeeto.</p>
@@ -75,9 +78,11 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <a href="games/runner.html" class="btn-main btn-white game-btn">👸 Play Princess Runner</a>
 </div>
 
-<div class="d-card c-tasks"><b>🎯 Tasks</b><p>Watch Ad - Daily Check-In</p><a href="tasks.html" class="btn-main btn-gold">Start Task</a></div>
-<div class="d-card c-ref"><b>👥 Referrals</b><p>Invite friends and earn coins.</p><a href="referral.html" class="btn-main btn-white">Copy Referral Link</a></div>
+<div class="d-card c-tasks"><b>🎯 Tasks</b><p>Daily Login + Invite 5 Friends - Complete karke Coins jeeto.</p><a href="tasks.html" class="btn-main btn-gold">Start Task</a></div>
+
+<div class="d-card c-ref"><b>👥 Referrals</b><p>5 Friends lao, Task Complete karo, +50 Coins jeeto.</p><a href="tasks.html" class="btn-main btn-white">Invite 5 Friends</a></div>
 </div>
+
 <div class="overlay" id="overlay" onclick="closeSide()"></div>
 <div class="sidebar" id="sidebar">
 <div class="side-head"><div><b>Account Menu</b><div style="color:#aaa;font-size:12px">GoldPlay</div></div><button class="side-close" onclick="closeSide()">✕ CLOSE</button></div>
@@ -91,6 +96,7 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 </div>
 <div style="padding:10px;text-align:center;color:#888;font-size:11px">Click Outside or Swipe to Close</div>
 </div>
+
 <div class="popup" id="logoutPopup"><div class="popup-box">
 <h3>Logout</h3>
 <p>Are you sure you want to Logout?</p>
@@ -98,45 +104,44 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <div style="height:8px"></div>
 <button class="btn-main btn-dark2" onclick="closeLogout()">No, Stay Here</button>
 </div></div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
 <script>
-function openSide(){ document.getElementById("sidebar").classList.add("open"); document.getElementById("overlay").classList.add("show"); }
-function closeSide(){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("overlay").classList.remove("show"); }
-function askLogout(){ closeSide(); document.getElementById("logoutPopup").classList.add("show"); }
-function closeLogout(){ document.getElementById("logoutPopup").classList.remove("show"); }
-async function doLogout(){ try{ await auth.signOut(); }catch(e){} window.location.href="index.html"; }
-function getLocalCoins(){
-  return Math.max(
-    parseInt(localStorage.getItem('gp_coins')||'0'),
-    parseInt(localStorage.getItem('goldplay_coins')||'0'),
-    parseInt(localStorage.getItem('coins')||'0'),
-    parseInt(localStorage.getItem('balance')||'0')
-  );
-}
+// Sidebar / Logout wale functions app.js me hain
+
+// ✅ FIXED: Sirf Firebase se - LocalStorage wala purana Coins nahi
 function showCoins(c){
   document.getElementById("coinBalance").innerText = c;
-  localStorage.setItem('gp_coins', c);
-  localStorage.setItem('goldplay_coins', c);
-  localStorage.setItem('coins', c);
-  localStorage.setItem('balance', c);
+  const pkrEl = document.getElementById("coinPKR");
+  if(pkrEl) pkrEl.innerText = (typeof coinsToPKR === "function") ? coinsToPKR(c) : Math.floor(c * 0.1);
+  const rateEl = document.getElementById("coinRateText");
+  if(rateEl && typeof coinsToPKR === "function") rateEl.innerText = "1000 Coins = Rs " + coinsToPKR(1000);
 }
-showCoins(getLocalCoins());
+
 auth.onAuthStateChanged((user)=>{
   if(!user){ window.location.href="login.html"; return; }
   db.collection("users").doc(user.uid).onSnapshot((doc)=>{
     if(doc.exists){
       const d = doc.data();
       document.getElementById("welcomeName").innerText = "Welcome, " + (d.name || "Player");
-      let fbCoins = Math.max(d.coins||0, d.balance||0, d.totalCoins||0, d.wallet||0);
-      showCoins(Math.max(fbCoins, getLocalCoins()));
+      showCoins(d.coins || 0);
     } else {
       document.getElementById("welcomeName").innerText = "Welcome, " + (user.displayName || "Player");
     }
   });
+  // Admin Settings - Maintenance / Rate
+  db.collection("settings").doc("app").onSnapshot((doc)=>{
+    if(!doc.exists) return;
+    const d = doc.data();
+    const banner = document.getElementById("maintBanner");
+    if(banner) banner.style.display = d.maintenance === true ? "block" : "none";
+    const rateEl = document.getElementById("coinRateText");
+    if(rateEl && typeof coinsToPKR === "function") rateEl.innerText = "1000 Coins = Rs " + coinsToPKR(1000);
+  });
 });
 </script>
 </body>
-  </html>
+</html>
