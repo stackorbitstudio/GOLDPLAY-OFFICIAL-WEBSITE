@@ -65,7 +65,7 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 
 <div class="rate-card">
 <b>🪙 Coin Rate</b>
-<p>1000 Coins = PKR 100<br>1 Coin = PKR 0.10<br>Min Withdraw = 5000 Coins<br>Max Withdraw = 50000 Coins</p>
+<p id="rateText">1000 Coins = PKR 100<br>1 Coin = PKR 0.10<br>Min Withdraw = 1000 Coins<br>Max Withdraw = 50000 Coins</p>
 </div>
 </div>
 
@@ -74,16 +74,29 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
 <script>
+function refreshRate(){
+  const rate1000 = (typeof coinsToPKR === "function") ? coinsToPKR(1000) : 100;
+  const rate1 = (typeof APP_SETTINGS !== "undefined" && APP_SETTINGS.coinRate) ? APP_SETTINGS.coinRate : 0.1;
+  const minW = (typeof APP_SETTINGS !== "undefined" && APP_SETTINGS.minWithdrawCoins) ? APP_SETTINGS.minWithdrawCoins : 1000;
+  const el = document.getElementById("rateText");
+  if(el) el.innerHTML = "1000 Coins = PKR " + rate1000 + "<br>1 Coin = PKR " + rate1 + "<br>Min Withdraw = " + minW + " Coins<br>Max Withdraw = 50000 Coins";
+}
+// Page khulte hi + Admin badle to bhi
+setTimeout(refreshRate, 800);
+if(typeof db !== "undefined"){
+  db.collection("settings").doc("app").onSnapshot(()=>{ refreshRate(); });
+}
+
 async function buyPack(name, price){
   const user = auth ? auth.currentUser : null;
   if(user){
     try{
       await db.collection("purchases").add({uid:user.uid,email:user.email,pack:name,price:price,status:"Pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-      alert(name + " selected! Payment: PKR " + price + "\nYour request has been saved. Contact admin on JazzCash / EasyPaisa to complete payment.");
+      showMsg(name + " selected! Payment: PKR " + price + " - Request save ho gayi.");
       return;
-    }catch(e){}
+    }catch(e){ showMsg(e.message); return; }
   }
-  alert(name + " selected! Payment: PKR " + price + "\nContact admin on JazzCash / EasyPaisa to complete payment.");
+  showMsg(name + " selected! Payment: PKR " + price + " - Pehle Login karo.");
 }
 </script>
 </body>
