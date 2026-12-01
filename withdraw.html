@@ -38,20 +38,17 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
 <a href="dashboard.html" class="back-btn">⬅ Back</a>
 </div></div>
-
 <div class="wrap">
 <div class="top-poster">
 <h2>💸 Withdraw</h2>
 <p>Convert your coins into cash.</p>
 </div>
-
 <div class="statgrid">
 <div class="stat s1"><small>Your Coins</small><b id="myCoins">0</b></div>
 <div class="stat s2"><small>Your Balance</small><b id="myBalance">PKR 0</b></div>
 <div class="stat s3"><small>Min Withdraw</small><b>5000 Coins</b></div>
 <div class="stat s4"><small>Max Withdraw</small><b>50000 Coins</b></div>
 </div>
-
 <div class="form-card">
 <b>Withdraw Request</b>
 <label>Payment Method</label>
@@ -68,41 +65,66 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <p id="withdrawMsg" style="text-align:center;font-weight:bold;font-size:13px"></p>
 <button class="btn-main btn-gold" onclick="requestWithdraw()">Request Withdraw</button>
 </div>
-
 <div class="hist-card">
 <b>🧾 Withdraw History</b>
 <div id="withdrawHistory"><p style="color:#fff;font-size:13px">No withdraw yet.</p></div>
 </div>
 </div>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
 <script>
 let currentUser=null, userCoins=0;
-auth.onAuthStateChanged(async (user)=>{
+
+function getLocalCoins(){
+  return Math.max(
+    parseInt(localStorage.getItem('gp_coins')||'0'),
+    parseInt(localStorage.getItem('coins')||'0'),
+    parseInt(localStorage.getItem('balance')||'0'),
+    parseInt(localStorage.getItem('goldplay_coins')||'0')
+  );
+}
+function showCoins(c){
+  userCoins = c;
+  document.getElementById("myCoins").innerText = c;
+  document.getElementById("myBalance").innerText = "PKR " + Math.floor(c*0.1);
+  localStorage.setItem('gp_coins', c);
+  localStorage.setItem('coins', c);
+  localStorage.setItem('balance', c);
+}
+// TURANT local se dikhao
+showCoins(getLocalCoins());
+
+auth.onAuthStateChanged((user)=>{
   if(!user){ window.location.href="login.html"; return; }
   currentUser=user;
-  try{
-    const doc=await db.collection("users").doc(user.uid).get();
-    if(doc.exists){ userCoins=doc.data().coins||0; }
-    document.getElementById("myCoins").innerText=userCoins;
-    document.getElementById("myBalance").innerText="PKR "+Math.floor(userCoins*0.1);
-    loadHistory();
-  }catch(e){}
+  // LIVE - Game/Wallet se coin badlega to yahan bhi update hoga
+  db.collection("users").doc(user.uid).onSnapshot((doc)=>{
+    if(doc.exists){
+      let d = doc.data();
+      let fb = Math.max(d.coins||0, d.balance||0, d.totalCoins||0, d.wallet||0);
+      showCoins(Math.max(fb, getLocalCoins()));
+    }
+  });
+  loadHistory();
 });
-async function loadHistory(){
-  try{
-    const s=await db.collection("withdrawals").where("uid","==",currentUser.uid).orderBy("createdAt","desc").limit(10).get();
+
+function loadHistory(){
+  db.collection("withdrawals").where("uid","==",currentUser.uid).orderBy("createdAt","desc").limit(10).onSnapshot((s)=>{
     if(s.empty) return;
     let html="";
-    s.forEach(d=>{ const x=d.data(); html+=`<div class="hist-item"><span>${x.coins} Coins - ${x.method||""}</span><span style="color:${x.status==="Approved"?"#059669":"#D97706"}">${x.status||"Pending"}</span></div>`; });
+    s.forEach(d=>{
+      const x=d.data();
+      html+=`<div class="hist-item"><span>${x.coins} Coins - ${x.method||""}</span><span style="color:${x.status==="Approved"?"#059669":"#D97706"}">${x.status||"Pending"}</span></div>`;
+    });
     document.getElementById("withdrawHistory").innerHTML=html;
-  }catch(e){}
+  });
 }
+
 async function requestWithdraw(){
-  const msg=document.getElementById("withdrawMsg"); msg.innerText=""; msg.style.color="#fff";
+  const msg=document.getElementById("withdrawMsg");
+  msg.innerText=""; msg.style.color="#fff";
   const method=document.getElementById("method").value;
   const accNum=document.getElementById("accNum").value.trim();
   const accName=document.getElementById("accName").value.trim();
@@ -112,16 +134,22 @@ async function requestWithdraw(){
   if(coins>50000){ msg.innerText="Maximum withdraw is 50000 Coins"; return; }
   if(coins>userCoins){ msg.innerText="You do not have enough coins"; return; }
   try{
-    await db.collection("withdrawals").add({uid:currentUser.uid,email:currentUser.email,method:method,accNum:accNum,accName:accName,coins:coins,amount:Math.floor(coins*0.1),status:"Pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    await db.collection("users").doc(currentUser.uid).update({coins:firebase.firestore.FieldValue.increment(-coins)});
-    userCoins-=coins;
-    document.getElementById("myCoins").innerText=userCoins;
-    document.getElementById("myBalance").innerText="PKR "+Math.floor(userCoins*0.1);
-    msg.style.color="#FACC15"; msg.innerText="Withdraw request sent successfully!";
+    await db.collection("withdrawals").add({
+      uid:currentUser.uid, email:currentUser.email, method:method, accNum:accNum, accName:accName,
+      coins:coins, amount:Math.floor(coins*0.1), status:"Pending",
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    // FIX: Sirf coins nahi, 4on fields kam karo taake Dashboard/Wallet me bhi kam dikhe
+    let newBal = userCoins - coins;
+    await db.collection("users").doc(currentUser.uid).set({
+      coins: newBal, balance: newBal, totalCoins: newBal, wallet: newBal
+    }, { merge: true });
+    showCoins(newBal);
+    msg.style.color="#FACC15";
+    msg.innerText="Withdraw request sent successfully!";
     document.getElementById("coins").value="";
-    loadHistory();
   }catch(e){ msg.innerText=e.message; }
 }
 </script>
 </body>
-  </html>
+</html>
