@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bubble Shooter PRO - DollarsPlay</title>
+<title>Bubble Shooter - GoldPlay</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:linear-gradient(180deg,#0f0f2a,#1a0533);color:#fff;text-align:center;padding:12px;min-height:100vh}
 .top{display:flex;justify-content:space-between;align-items:center;max-width:420px;margin:0 auto}
 .logo{font-size:20px;font-weight:900;color:#ffd700}
 .coin{background:#1a1a4a;border:2px solid #ffd700;padding:6px 12px;border-radius:20px;color:#ffd700;font-weight:900}
-.back{background:#222;padding:7px 12px;border-radius:15px;color:#fff;border:none}
+.back{background:#222;padding:7px 12px;border-radius:15px;color:#fff;border:none;cursor:pointer}
 .scoreBar{display:flex;gap:8px;max-width:420px;margin:12px auto}
 .box{flex:1;background:#1e1e50;padding:10px;border-radius:12px;border:1px solid #333}
 .box b{color:#ffd700;font-size:18px}
@@ -30,108 +30,136 @@ body{background:linear-gradient(180deg,#0f0f2a,#1a0533);color:#fff;text-align:ce
 </style>
 </head>
 <body>
-
 <div class="top">
-<button class="back" onclick="location.href='index.html'">⬅ Home</button>
+<button class="back" onclick="location.href='../dashboard.html'">⬅ Dashboard</button>
 <div class="logo">🫧 BUBBLE SHOOTER</div>
 <div class="coin">🪙 <span id="coins">0</span></div>
 </div>
-
 <div class="scoreBar">
 <div class="box">Score<br><b id="score">0</b></div>
 <div class="box">Level<br><b id="level">1</b></div>
 <div class="box">Target<br><b id="target">100</b></div>
 </div>
-
 <div class="progress"><div id="bar"></div></div>
 <p class="target">Same color wale bubble pe tap karo - 3 ek sath phoro to BONUS!</p>
-
 <div class="board">
 <div class="grid" id="grid"></div>
 </div>
-
-<div class="msg" id="msg">Chalo Malik, shuru karo!</div>
+<div class="msg" id="msg">Chalo, shuru karo!</div>
 <button class="btn btn-gold" onclick="newGame()">🔄 New Game</button>
-<button class="btn btn-green" onclick="location.href='index.html'">🏠 Home</button>
-
+<button class="btn btn-green" onclick="location.href='../dashboard.html'">🏠 Dashboard</button>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../app.js"></script>
 <script>
-let coins = parseInt(localStorage.getItem('dp_coins')||'0');
+let currentUser=null;
 let score=0, level=1, target=100;
-let colors=[
-  {c:'#ff3b3b', e:'🔴'},
-  {c:'#00e676', e:'🟢'},
-  {c:'#2196f3', e:'🔵'},
-  {c:'#ffd700', e:'🟡'},
-  {c:'#e040fb', e:'🟣'},
-  {c:'#ff9800', e:'🟠'}
-];
+let colors=[ {c:'#ff3b3b', e:'🔴'}, {c:'#00e676', e:'🟢'}, {c:'#2196f3', e:'🔵'}, {c:'#ffd700', e:'🟡'}, {c:'#e040fb', e:'🟣'}, {c:'#ff9800', e:'🟠'} ];
+
+function getLocalCoins(){
+  return Math.max(
+    parseInt(localStorage.getItem('gp_coins')||'0'),
+    parseInt(localStorage.getItem('goldplay_coins')||'0'),
+    parseInt(localStorage.getItem('coins')||'0'),
+    parseInt(localStorage.getItem('balance')||'0')
+  );
+}
+let coins = getLocalCoins();
+function saveLocal(){
+  localStorage.setItem('gp_coins', coins);
+  localStorage.setItem('goldplay_coins', coins);
+  localStorage.setItem('coins', coins);
+  localStorage.setItem('balance', coins);
+}
+function saveCoins(){
+  document.getElementById('coins').innerText=coins;
+  saveLocal();
+  if(!currentUser) return;
+  db.collection('users').doc(currentUser.uid).set({
+    coins: coins, balance: coins, totalCoins: coins, wallet: coins
+  }, { merge: true }).catch(e=>console.log(e));
+}
+function addTransaction(title, winCoins){
+  if(!currentUser || winCoins <= 0) return;
+  db.collection('users').doc(currentUser.uid).collection('transactions').add({
+    title: title, type: 'Bubble Win', coins: winCoins,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(e=>console.log(e));
+}
+auth.onAuthStateChanged((user)=>{
+  if(!user){ location.href='../login.html'; return; }
+  currentUser=user;
+  coins=getLocalCoins();
+  update();
+  db.collection('users').doc(user.uid).onSnapshot((doc)=>{
+    if(doc.exists){
+      let d=doc.data();
+      let fbCoins=Math.max(d.coins||0, d.balance||0, d.totalCoins||0, d.wallet||0);
+      if(fbCoins > coins){ coins=fbCoins; update(); saveLocal(); }
+    }
+  });
+});
+
 function update(){
   document.getElementById('coins').innerText=coins;
   document.getElementById('score').innerText=score;
   document.getElementById('level').innerText=level;
   document.getElementById('target').innerText=target;
   document.getElementById('bar').style.width=Math.min(100, score/target*100)+'%';
-  localStorage.setItem('dp_coins', coins);
+  saveLocal();
 }
 function newGame(){
   score=0; level=1; target=100;
   document.getElementById('msg').innerText='Level 1 - Target 100';
-  build();
+  build(); update();
+}
+function makeBubble(){
+  let col = colors[Math.floor(Math.random()*colors.length)];
+  let d=document.createElement('div');
+  d.className='bubble';
+  d.style.background = 'radial-gradient(circle at 30% 30%, #ffffffaa, '+col.c+' 60%)';
+  d.innerText = col.e;
+  d.dataset.color = col.c;
+  d.onclick = () => { popBubble(d); };
+  return d;
+}
+function popBubble(d){
+  if(d.classList.contains('pop')) return;
+  let grid=document.getElementById('grid');
+  let all=[...grid.children];
+  let same = all.filter(x=>x.dataset.color==d.dataset.color && !x.classList.contains('pop'));
+  if(same.length>=3){
+    same.slice(0,3).forEach(el=>{ el.classList.add('pop'); });
+    let bonus = same.length>=5 ? 50 : 25;
+    score+=30+bonus; coins+=15;
+    document.getElementById('msg').innerText='💥 COMBO! +15 Coins + '+bonus+' Bonus!';
+    addTransaction('Bubble Combo Win', 15);
+  } else {
+    d.classList.add('pop');
+    score+=10; coins+=5;
+    document.getElementById('msg').innerText='Pop! +5 Coins';
+    addTransaction('Bubble Pop Win', 5);
+  }
+  saveCoins();
   update();
+  setTimeout(()=>{ d.remove(); refill(); checkLevel(); },300);
 }
 function build(){
   let grid=document.getElementById('grid');
   grid.innerHTML='';
-  for(let i=0;i<30;i++){
-    let col = colors[Math.floor(Math.random()*colors.length)];
-    let d=document.createElement('div');
-    d.className='bubble';
-    d.style.background = 'radial-gradient(circle at 30% 30%, #ffffffaa, '+col.c+' 60%)';
-    d.innerText = col.e;
-    d.dataset.color = col.c;
-    d.onclick = () => {
-      if(d.classList.contains('pop')) return;
-      // paas wale same color dhoondo
-      let all=[...grid.children];
-      let same = all.filter(x=>x.dataset.color==d.dataset.color && !x.classList.contains('pop'));
-      if(same.length>=3){
-        // 3 ya zyada hain to sab phor do
-        same.slice(0,3).forEach(el=>{ el.classList.add('pop'); });
-        let bonus = same.length>=5 ? 50 : 25;
-        score+=30+bonus; coins+=15;
-        document.getElementById('msg').innerText='💥 COMBO! +15 Coins + '+bonus+' Bonus!';
-      } else {
-        d.classList.add('pop');
-        score+=10; coins+=5;
-        document.getElementById('msg').innerText='Pop! +5 Coins';
-      }
-      update();
-      setTimeout(()=>{ d.remove(); refill(); checkLevel(); },300);
-    };
-    grid.appendChild(d);
-  }
+  for(let i=0;i<30;i++){ grid.appendChild(makeBubble()); }
 }
 function refill(){
   let grid=document.getElementById('grid');
-  while(grid.children.length<30){
-    let col=colors[Math.floor(Math.random()*colors.length)];
-    let d=document.createElement('div');
-    d.className='bubble';
-    d.style.background='radial-gradient(circle at 30% 30%, #ffffffaa, '+col.c+' 60%)';
-    d.innerText=col.e; d.dataset.color=col.c;
-    d.onclick=()=>{
-      if(d.classList.contains('pop')) return;
-      d.classList.add('pop'); score+=10; coins+=5; update();
-      setTimeout(()=>{ d.remove(); refill(); checkLevel(); },300);
-    };
-    grid.appendChild(d);
-  }
+  while(grid.children.length<30){ grid.appendChild(makeBubble()); }
 }
 function checkLevel(){
   if(score>=target){
     coins+=100; level++; target+=100;
     document.getElementById('msg').innerText='🎉 Level Complete! +100 Bonus! Level '+level;
-    update();
+    addTransaction('Bubble Level Complete', 100);
+    saveCoins(); update();
   }
 }
 newGame();
