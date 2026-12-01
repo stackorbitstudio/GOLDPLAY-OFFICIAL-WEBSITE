@@ -59,14 +59,17 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <small>WELCOME TO GOLDPLAY</small>
 <h1>MEGA & BIG WIN<br><span>ALWAYS HERE!</span></h1>
 <p>Play games, complete tasks, invite friends, and earn coins. Every activity brings you closer to real rewards.</p>
+<div id="refBanner" style="display:none;background:#FEF3C7;color:#92400E;padding:10px;border-radius:12px;margin:14px auto;max-width:380px;font-size:13px;font-weight:700">🎁 Dost ke Link se aaye ho? Signup par Bonus milega!</div>
+<div id="maintBanner" style="display:none;background:#FEE2E2;color:#991B1B;padding:10px;border-radius:12px;margin:14px auto;max-width:380px;font-size:13px;font-weight:700">⚠️ Website Maintenance me hai.</div>
 <div class="hero-badge">G</div>
 <div class="wrap" style="padding-bottom:0">
-<a href="signup.html" class="btn-main btn-gold">Create Account</a>
+<a href="signup.html" id="signupBtnLink" class="btn-main btn-gold">Create Account</a>
 <div style="height:10px"></div>
 <button onclick="signInWithGoogle()" class="btn-main btn-white"><span style="font-size:18px;font-weight:900;color:#4285F4">G</span> Continue with Google</button>
 <div style="height:10px"></div>
 <a href="login.html" class="btn-main btn-dark2">Login</a>
 <p id="err" style="color:#fff;font-size:13px;font-weight:700"></p>
+<p style="color:#fff;font-size:12px" id="rateText">1000 Coins = Rs 100 • Min Withdraw 1000 Coins</p>
 </div>
 </div>
 
@@ -99,9 +102,39 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
 <script>
+// ✅ FIXED: Agar koi ?ref=CODE se aaya hai to wo Code Signup tak pahunchao
+const urlRef = new URLSearchParams(window.location.search).get("ref");
+if(urlRef){
+  const code = urlRef.trim().toUpperCase();
+  try{ sessionStorage.setItem("gp_ref", code); }catch(e){}
+  const banner = document.getElementById("refBanner");
+  if(banner) banner.style.display = "block";
+  const signupLink = document.getElementById("signupBtnLink");
+  if(signupLink) signupLink.href = "signup.html?ref=" + code;
+  // Agar user pehle se login hai to seedha Dashboard
+  if(auth){
+    auth.onAuthStateChanged((u)=>{ if(u) window.location.href="dashboard.html"; });
+  }
+}
+// Admin Rate / Maintenance dikhao
+setTimeout(()=>{
+  const rateEl = document.getElementById("rateText");
+  if(rateEl && typeof coinsToPKR === "function"){
+    const minW = (typeof APP_SETTINGS !== "undefined") ? APP_SETTINGS.minWithdrawCoins : 1000;
+    rateEl.innerText = "1000 Coins = Rs " + coinsToPKR(1000) + " • Min Withdraw " + minW + " Coins";
+  }
+  if(typeof APP_SETTINGS !== "undefined" && APP_SETTINGS.maintenance){
+    const m = document.getElementById("maintBanner");
+    if(m) m.style.display = "block";
+  }
+}, 800);
+
 async function signInWithGoogle(){
-  const err=document.getElementById("err"); err.innerText="";
+  const err=document.getElementById("err");
+  err.innerText="";
   try{
+    await loadAppSettings();
+    const refCode = urlRef ? urlRef.trim().toUpperCase() : (sessionStorage.getItem("gp_ref") || "");
     const provider=new firebase.auth.GoogleAuthProvider();
     const result=await auth.signInWithPopup(provider);
     const user=result.user;
@@ -109,11 +142,32 @@ async function signInWithGoogle(){
     const doc=await ref.get();
     if(!doc.exists){
       const code=(user.displayName||"USER").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4)+Math.floor(1000+Math.random()*9000);
-      await ref.set({name:user.displayName||"Player",email:user.email||"",coins:0,balance:0,referralCode:code,myReferralCode:code,referredBy:null,isAdmin:false,tasksDone:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      const startCoins = (typeof APP_SETTINGS !== "undefined") ? (APP_SETTINGS.signupBonus ?? 20) : 20;
+      await ref.set({
+        name:user.displayName||"Player", email:user.email||"",
+        coins:startCoins, balance:0,
+        referralCode:code, myReferralCode:code,
+        referredBy: refCode || null, isAdmin:false, tasksDone:[],
+        referralCount:0,
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      // ✅ FIXED: Google wale ko bhi Referral Bonus milega
+      if(refCode){
+        const snap = await db.collection("users").where("referralCode","==",refCode).limit(1).get();
+        if(!snap.empty){
+          const bonus = (typeof APP_SETTINGS !== "undefined") ? (APP_SETTINGS.referralBonus ?? 50) : 50;
+          if(bonus > 0){
+            await db.collection("users").doc(snap.docs[0].id).update({
+              coins: firebase.firestore.FieldValue.increment(bonus),
+              referralCount: firebase.firestore.FieldValue.increment(1)
+            });
+          }
+        }
+      }
     }
     window.location.href="dashboard.html";
   }catch(e){ err.innerText=e.message; }
 }
 </script>
 </body>
-  </html>
+</html>
