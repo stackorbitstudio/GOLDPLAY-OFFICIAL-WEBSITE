@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arrow Puzzle PRO</title>
+<title>Arrow Puzzle - GoldPlay</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:linear-gradient(180deg,#0f0f2a,#2a0a4a);color:#fff;text-align:center;padding:12px;min-height:100vh}
 .top{display:flex;justify-content:space-between;max-width:400px;margin:0 auto;align-items:center}
 .logo{font-size:19px;font-weight:900;color:#ffd700}
 .coin{background:#1a1a4a;border:2px solid #ffd700;padding:6px 12px;border-radius:20px;color:#ffd700;font-weight:900}
-.back{background:#222;padding:7px 12px;border-radius:15px;color:#fff;border:none}
+.back{background:#222;padding:7px 12px;border-radius:15px;color:#fff;border:none;cursor:pointer}
 .board{background:#1e1e50;border:3px solid #ffd700;border-radius:20px;padding:12px;max-width:400px;margin:12px auto}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .cell{aspect-ratio:1;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;transition:0.2s;border:2px solid #ffffff22}
@@ -27,7 +27,7 @@ body{background:linear-gradient(180deg,#0f0f2a,#2a0a4a);color:#fff;text-align:ce
 </head>
 <body>
 <div class="top">
-<button class="back" onclick="location.href='index.html'">⬅ Home</button>
+<button class="back" onclick="location.href='../dashboard.html'">⬅ Dashboard</button>
 <div class="logo">🏹 ARROW PUZZLE</div>
 <div class="coin">🪙 <span id="coins">0</span></div>
 </div>
@@ -37,31 +37,80 @@ body{background:linear-gradient(180deg,#0f0f2a,#2a0a4a);color:#fff;text-align:ce
 <div class="board"><div class="grid" id="grid"></div></div>
 <div class="msg" id="msg">Chalo, puzzle solve karo!</div>
 <button class="btn gold" onclick="newGame()">🔄 New Puzzle</button>
-<button class="btn green" onclick="location.href='index.html'">🏠 Home</button>
+<button class="btn green" onclick="location.href='../dashboard.html'">🏠 Dashboard</button>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../app.js"></script>
 <script>
-let coins=parseInt(localStorage.getItem('dp_coins')||'0');
+let currentUser=null;
 let board=[], moves=0;
 let arrows=['⬆️','➡️','⬇️','⬅️'];
 let colors={'⬆️':'#00e676','➡️':'#2196f3','⬇️':'#ff3b3b','⬅️':'#ffd700'};
-let best=localStorage.getItem('dp_puzzle_best')||'-';
+let best=localStorage.getItem('gp_puzzle_best')||'-';
 document.getElementById('best').innerText=best;
+
+function getLocalCoins(){
+  return Math.max(
+    parseInt(localStorage.getItem('gp_coins')||'0'),
+    parseInt(localStorage.getItem('goldplay_coins')||'0'),
+    parseInt(localStorage.getItem('coins')||'0'),
+    parseInt(localStorage.getItem('balance')||'0')
+  );
+}
+let coins = getLocalCoins();
+function saveLocal(){
+  localStorage.setItem('gp_coins', coins);
+  localStorage.setItem('goldplay_coins', coins);
+  localStorage.setItem('coins', coins);
+  localStorage.setItem('balance', coins);
+}
+function saveCoins(){
+  document.getElementById('coins').innerText=coins;
+  saveLocal();
+  if(!currentUser) return;
+  db.collection('users').doc(currentUser.uid).set({
+    coins: coins, balance: coins, totalCoins: coins, wallet: coins
+  }, { merge: true }).catch(e=>console.log(e));
+}
+function addTransaction(title, winCoins){
+  if(!currentUser || winCoins <= 0) return;
+  db.collection('users').doc(currentUser.uid).collection('transactions').add({
+    title: title, type: 'Puzzle Win', coins: winCoins,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(e=>console.log(e));
+}
+auth.onAuthStateChanged((user)=>{
+  if(!user){ location.href='../login.html'; return; }
+  currentUser=user;
+  coins=getLocalCoins();
+  update();
+  db.collection('users').doc(user.uid).onSnapshot((doc)=>{
+    if(doc.exists){
+      let d=doc.data();
+      let fbCoins=Math.max(d.coins||0, d.balance||0, d.totalCoins||0, d.wallet||0);
+      if(fbCoins > coins){ coins=fbCoins; update(); saveLocal(); }
+    }
+  });
+});
+
 function update(){
   document.getElementById('coins').innerText=coins;
   document.getElementById('moves').innerText=moves;
   let up=board.filter(a=>a=='⬆️').length;
   document.getElementById('bar').style.width=(up/16*100)+'%';
-  localStorage.setItem('dp_coins',coins);
+  saveLocal();
 }
 function newGame(){
-  moves=0; board=[]; document.getElementById('msg').innerText='Naya Puzzle!';
+  moves=0; board=[];
+  document.getElementById('msg').innerText='Naya Puzzle!';
   let g=document.getElementById('grid'); g.innerHTML='';
   for(let i=0;i<16;i++){
     let a=arrows[Math.floor(Math.random()*4)];
     if(i<4) a='⬆️';
     board.push(a);
     let d=document.createElement('div');
-    d.className='cell'; d.innerText=a;
-    d.style.background=colors[a];
+    d.className='cell'; d.innerText=a; d.style.background=colors[a];
     if(a=='⬆️') d.classList.add('up');
     d.onclick=()=>{
       let idx=arrows.indexOf(board[i]);
@@ -77,9 +126,15 @@ function newGame(){
 function checkWin(){
   if(board.every(a=>a=='⬆️')){
     let bonus = moves<=20 ? 150 : 100;
-    coins+=bonus; update();
+    coins+=bonus;
+    saveCoins(); update();
+    addTransaction('Arrow Puzzle Win', bonus);
     document.getElementById('msg').innerText='🎉 JEET GAYE! +'+bonus+' Coins! Moves: '+moves;
-    if(best=='-' || moves<parseInt(best)){ best=moves; localStorage.setItem('dp_puzzle_best',best); document.getElementById('best').innerText=best; }
+    if(best=='-' || moves<parseInt(best)){
+      best=moves;
+      localStorage.setItem('gp_puzzle_best',best);
+      document.getElementById('best').innerText=best;
+    }
   }
 }
 newGame();
