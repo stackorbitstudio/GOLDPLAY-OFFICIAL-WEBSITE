@@ -57,6 +57,7 @@ body{background:radial-gradient(circle at top,#2b1055,#0f0f2a 70%);color:#fff;te
 <button class="btn2" onclick="freeCoins()">🎥 Watch Ad +2 Free Coins</button>
 </div>
 <p style="font-size:12px;color:#aaa;margin-top:10px">Play And Earn Coins - GoldPlay</p>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -71,37 +72,17 @@ let symbols = ['🍒','🍋','⭐','💎','7️⃣','🔔','🍇','💰'];
 const coinsEl = document.getElementById('coins');
 const jackpotEl = document.getElementById('jackpot');
 
-function getLocalCoins(){
-  return Math.max(
-    parseInt(localStorage.getItem('gp_coins')||'0'),
-    parseInt(localStorage.getItem('goldplay_coins')||'0'),
-    parseInt(localStorage.getItem('coins')||'0'),
-    parseInt(localStorage.getItem('balance')||'0')
-  );
-}
-function saveLocal(){
-  localStorage.setItem('gp_coins', coins);
-  localStorage.setItem('goldplay_coins', coins);
-  localStorage.setItem('coins', coins);
-  localStorage.setItem('balance', coins);
-  localStorage.setItem('gp_jackpot', jackpot);
-}
 function updateUI(){
   coinsEl.innerText = coins;
   jackpotEl.innerText = jackpot;
 }
-// FAST SAVE - await nahi, background me save hoga
-function saveCoins(){
+
+// ✅ FIXED: Sirf Firebase - LocalStorage khatam
+async function saveCoins(){
   updateUI();
-  saveLocal();
   if(!currentUser) return;
-  db.collection('users').doc(currentUser.uid).set({
-    coins: coins,
-    balance: coins,
-    totalCoins: coins,
-    wallet: coins,
-    jackpotPool: jackpot
-  }, { merge: true }).catch(e=>console.log(e));
+  try{ await db.collection('users').doc(currentUser.uid).update({ coins: coins }); }
+  catch(e){ console.log(e); }
 }
 function addTransaction(title, winCoins){
   if(!currentUser || winCoins <= 0) return;
@@ -114,22 +95,15 @@ function addTransaction(title, winCoins){
 auth.onAuthStateChanged((user) => {
   if (!user) { location.href = '../login.html'; return; }
   currentUser = user;
-  // TURANT local se dikhao
-  coins = getLocalCoins();
-  jackpot = parseInt(localStorage.getItem('gp_jackpot')||'5000');
-  updateUI();
-  // Phir Firebase se LIVE sync - sirf tab jab spin na chal raha ho aur Firebase zyada ho
+  // ✅ FIXED: LIVE Firebase se - Admin dega to Game me bhi dikhega
   db.collection('users').doc(user.uid).onSnapshot((doc)=>{
     if(doc.exists){
       let d = doc.data();
-      let fbCoins = Math.max(d.coins||0, d.balance||0, d.totalCoins||0, d.wallet||0);
-      if(!spinning && fbCoins > coins){
-        coins = fbCoins;
+      // Spin chal raha ho to beech me Coins mat badlo, warna Spin kharab hoga
+      if(!spinning){
+        coins = d.coins || 0;
         updateUI();
-        saveLocal();
       }
-      if(d.jackpotPool) jackpot = d.jackpotPool;
-      updateUI();
     }
   });
 });
@@ -145,16 +119,13 @@ function switchGame(m){
   document.getElementById('winMsg').classList.remove('bigWin');
 }
 
-function spin(){
+async function spin(){
   if(spinning) return;
   let bet = mode=='light' ? 10 : 20;
-  if(coins < bet){
-    document.getElementById('winMsg').innerText='Not Enough Coins! Watch Ad For Free Coins.';
-    return;
-  }
+  if(coins < bet){ document.getElementById('winMsg').innerText='Not Enough Coins! Watch Ad For Free Coins.'; return; }
   coins -= bet;
   if(mode=='jackpot') jackpot += bet;
-  saveCoins();
+  await saveCoins();
   spinning=true;
   document.getElementById('spinBtn').innerText='SPINNING...';
   document.getElementById('winMsg').innerText='';
@@ -167,46 +138,32 @@ function spin(){
   },100);
   setTimeout(()=>{ r1.classList.remove('spin'); },800);
   setTimeout(()=>{ r2.classList.remove('spin'); },1400);
-  setTimeout(()=>{
-    clearInterval(t);
-    r3.classList.remove('spin');
-    spinning=false;
+  setTimeout(async ()=>{
+    clearInterval(t); r3.classList.remove('spin'); spinning=false;
     document.getElementById('spinBtn').innerText='🎰 SPIN NOW';
     let a=r1.innerText, b=r2.innerText, c=r3.innerText;
     let msg=document.getElementById('winMsg');
-    let winAmount = 0;
-    let winTitle = '';
+    let winAmount = 0; let winTitle = '';
     if(a==b && b==c){
       if(a=='💎' && mode=='jackpot'){
         let w=jackpot; coins+=w; jackpot=5000; winAmount=w; winTitle='MEGA JACKPOT Win';
         msg.innerText='🎉 MEGA JACKPOT! +'+w+' COINS!'; msg.classList.add('bigWin');
-      } else if(a=='💎'){
-        coins+=200; winAmount=200; winTitle='Slot Jackpot Win';
-        msg.innerText='💎 JACKPOT! +200 Coins!'; msg.classList.add('bigWin');
-      } else if(a=='7️⃣'){
-        coins+=100; winAmount=100; winTitle='Slot Super Win';
-        msg.innerText='7️⃣ SUPER WIN! +100 Coins!'; msg.classList.add('bigWin');
-      } else {
-        let w = mode=='light'?40:60; coins+=w; winAmount=w; winTitle='Slot 3 Match Win';
-        msg.innerText='🎉 3 MATCH! +'+w+' Coins!';
-      }
+      } else if(a=='💎'){ coins+=200; winAmount=200; winTitle='Slot Jackpot Win'; msg.innerText='💎 JACKPOT! +200 Coins!'; msg.classList.add('bigWin');
+      } else if(a=='7️⃣'){ coins+=100; winAmount=100; winTitle='Slot Super Win'; msg.innerText='7️⃣ SUPER WIN! +100 Coins!'; msg.classList.add('bigWin');
+      } else { let w = mode=='light'?40:60; coins+=w; winAmount=w; winTitle='Slot 3 Match Win'; msg.innerText='🎉 3 MATCH! +'+w+' Coins!'; }
     } else if(a==b || b==c || a==c){
       let w=mode=='light'?8:15; coins+=w; winAmount=w; winTitle='Slot 2 Match Win';
       msg.innerText='Nice! 2 Match +'+w+' Coins'; msg.classList.remove('bigWin');
-    } else {
-      msg.innerText='No Match, Try Again!'; msg.classList.remove('bigWin');
-    }
-    saveCoins();
+    } else { msg.innerText='No Match, Try Again!'; msg.classList.remove('bigWin'); }
+    await saveCoins();
     if(winAmount > 0) addTransaction(winTitle, winAmount);
   },2000);
 }
 
-function freeCoins(){
+async function freeCoins(){
   document.getElementById('winMsg').innerText='Ad Is Loading... Please Wait';
-  setTimeout(()=>{
-    coins+=2;
-    saveCoins();
-    addTransaction('Watch Ad Reward', 2);
+  setTimeout(async ()=>{
+    coins+=2; await saveCoins(); addTransaction('Watch Ad Reward', 2);
     document.getElementById('winMsg').innerText='+2 Free Coins Added!';
   },2000);
 }
