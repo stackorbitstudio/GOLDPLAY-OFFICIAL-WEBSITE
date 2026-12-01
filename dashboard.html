@@ -100,22 +100,25 @@ function getLocalCoins(){
     parseInt(localStorage.getItem('balance')||'0')
   );
 }
+function showCoins(c){
+  document.getElementById("coinBalance").innerText = c;
+  localStorage.setItem('gp_coins', c);
+  localStorage.setItem('goldplay_coins', c);
+  localStorage.setItem('coins', c);
+  localStorage.setItem('balance', c);
+}
+
+// TURANT local se dikhao - 0 ka wait nahi
+showCoins(getLocalCoins());
 
 auth.onAuthStateChanged((user)=>{
   if(!user){ window.location.href="login.html"; return; }
-  // Pehle local se dikhao taake 0 na lage
-  document.getElementById("coinBalance").innerText = getLocalCoins();
-  // Phir Firebase se LIVE suno
   db.collection("users").doc(user.uid).onSnapshot((doc)=>{
     if(doc.exists){
       const d = doc.data();
       document.getElementById("welcomeName").innerText = "Welcome, " + (d.name || "Player");
       let fbCoins = Math.max(d.coins||0, d.balance||0, d.totalCoins||0, d.wallet||0);
-      let finalCoins = Math.max(fbCoins, getLocalCoins());
-      document.getElementById("coinBalance").innerText = finalCoins;
-      localStorage.setItem('gp_coins', finalCoins);
-      localStorage.setItem('coins', finalCoins);
-      localStorage.setItem('balance', finalCoins);
+      showCoins(Math.max(fbCoins, getLocalCoins()));
     } else {
       document.getElementById("welcomeName").innerText = "Welcome, " + (user.displayName || "Player");
     }
@@ -123,4 +126,4 @@ auth.onAuthStateChanged((user)=>{
 });
 </script>
 </body>
-</html>
+  </html>
