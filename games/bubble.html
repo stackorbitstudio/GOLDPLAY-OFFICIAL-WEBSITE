@@ -1,6 +1,5 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -33,6 +32,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
+
 <div class="top">
 <button class="back" onclick="location.href='../dashboard.html'">⬅ Dashboard</button>
 <div class="logo">🫧 BUBBLE SHOOTER</div>
@@ -52,8 +52,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="grid" id="grid"></div>
 </div>
 
-<div class="msg" id="msg">Chalo, shuru karo!</div>
-<button class="btn btn-gold" id="newGameButton" onclick="newGame()">🔄 New Game</button>
+<div class="msg" id="msg" aria-live="polite">Account check ho raha hai...</div>
+<button class="btn btn-gold" id="newGameButton" onclick="newGame()" disabled>🔄 New Game</button>
 <button class="btn btn-green" onclick="location.href='../dashboard.html'">🏠 Dashboard</button>
 
 <div class="notice">
@@ -75,8 +75,10 @@ let level = 1;
 let target = 100;
 let busy = false;
 let gameOver = false;
+let gameReady = false;
 let userListener = null;
 let authListenerReady = false;
+let popTimer = null;
 
 const colors = [
   {c:"#ff3b3b",e:"🔴"},
@@ -89,6 +91,7 @@ const colors = [
 
 const grid = document.getElementById("grid");
 const msg = document.getElementById("msg");
+const newGameButton = document.getElementById("newGameButton");
 
 function updateUI(){
   document.getElementById("coins").textContent = coins.toLocaleString();
@@ -110,6 +113,7 @@ function makeBubble(){
 
   bubble.type = "button";
   bubble.className = "bubble";
+  bubble.disabled = !gameReady;
   bubble.setAttribute("aria-label","Pop " + color.e + " bubble");
   bubble.style.background =
     "radial-gradient(circle at 30% 30%, #ffffffaa, " + color.c + " 60%)";
@@ -137,8 +141,21 @@ function refillBoard(){
   }
 }
 
+function setBoardEnabled(enabled){
+  Array.from(grid.children).forEach(bubble => {
+    if(!bubble.classList.contains("pop")){
+      bubble.disabled = !enabled;
+    }
+  });
+}
+
 function newGame(){
-  if(busy) return;
+  if(busy || !gameReady) return;
+
+  if(popTimer){
+    clearTimeout(popTimer);
+    popTimer = null;
+  }
 
   score = 0;
   level = 1;
@@ -152,6 +169,7 @@ function newGame(){
 
 function endGame(){
   gameOver = true;
+  setBoardEnabled(false);
   msg.textContent = "Game Over! New Game dabakar dobara khelen.";
 }
 
@@ -169,12 +187,17 @@ function checkLevel(){
 }
 
 async function popGroup(selected){
-  if(busy || gameOver || !selected || !selected.isConnected) return;
+  if(!gameReady || !currentUser || busy || gameOver ||
+     !selected || !selected.isConnected){
+    return;
+  }
 
   const color = selected.dataset.color;
+
   const sameColor = Array.from(grid.children).filter(
-    bubble => bubble.dataset.color === color &&
-    !bubble.classList.contains("pop")
+    bubble =>
+      bubble.dataset.color === color &&
+      !bubble.classList.contains("pop")
   );
 
   if(sameColor.length < 3){
@@ -183,8 +206,10 @@ async function popGroup(selected){
   }
 
   busy = true;
+  setBoardEnabled(false);
 
   const popped = sameColor;
+
   popped.forEach(bubble => {
     bubble.classList.add("pop");
     bubble.disabled = true;
@@ -197,7 +222,11 @@ async function popGroup(selected){
 
   updateUI();
 
-  await new Promise(resolve => setTimeout(resolve,300));
+  await new Promise(resolve => {
+    popTimer = setTimeout(resolve,300);
+  });
+
+  popTimer = null;
 
   popped.forEach(bubble => bubble.remove());
 
@@ -205,6 +234,10 @@ async function popGroup(selected){
   checkLevel();
 
   busy = false;
+
+  if(!gameOver && gameReady){
+    setBoardEnabled(true);
+  }
 }
 
 function stopUserListener(){
@@ -214,15 +247,30 @@ function stopUserListener(){
   }
 }
 
+function lockGame(message){
+  gameReady = false;
+  currentUser = null;
+  newGameButton.disabled = true;
+  setBoardEnabled(false);
+  msg.textContent = message;
+}
+
 function startUserListener(user){
   stopUserListener();
 
-  if(!user || !window.db) return;
+  if(!user || typeof db === "undefined" || !db){
+    lockGame("Firebase database available nahi.");
+    return;
+  }
 
   userListener = db.collection("users").doc(user.uid).onSnapshot(
     doc => {
       if(!doc.exists){
-        msg.textContent = "User profile nahi mila. Support se rabta karein.";
+        stopUserListener();
+        lockGame("User profile nahi mila. Dobara login karein.");
+        auth.signOut().finally(() => {
+          location.href = "../login.html";
+        });
         return;
       }
 
@@ -230,53 +278,85 @@ function startUserListener(user){
 
       if(data.isBlocked === true || data.isActive === false){
         stopUserListener();
-        if(window.auth) auth.signOut();
-        location.href = "../login.html";
+        lockGame("Account access band hai. Login dobara karein.");
+        auth.signOut().finally(() => {
+          location.href = "../login.html";
+        });
         return;
       }
 
       const balance = Number(data.coins);
       coins = Number.isSafeInteger(balance) && balance >= 0 ? balance : 0;
+
+      gameReady = true;
+      newGameButton.disabled = false;
+
       updateUI();
+      setBoardEnabled(true);
+      msg.textContent = "Chalo, shuru karo!";
     },
     error => {
       console.error("Bubble Shooter balance listener error:",error);
-      msg.textContent = "Balance load nahi ho saka. Page refresh karein.";
+      lockGame("Balance load nahi ho saka. Page refresh karein.");
     }
   );
 }
 
 function initializeBubbleGame(){
-  if(!window.auth || !window.db){
-    msg.textContent = "Firebase connection available nahi. Page refresh karein.";
+  if(typeof auth === "undefined" || !auth ||
+     typeof db === "undefined" || !db){
+    lockGame("Firebase connection available nahi. Page refresh karein.");
     return;
   }
 
   if(authListenerReady) return;
   authListenerReady = true;
 
-  auth.onAuthStateChanged(user => {
+  auth.onAuthStateChanged(async user => {
     if(!user){
       stopUserListener();
+      lockGame("Login required. Login page par ja rahe hain...");
       location.href = "../login.html";
       return;
     }
 
-    if(user.emailVerified !== true){
+    try{
+      await user.reload();
+
+      if(!auth.currentUser || auth.currentUser.uid !== user.uid){
+        return;
+      }
+
+      if(auth.currentUser.emailVerified !== true){
+        stopUserListener();
+        lockGame("Email verify karein. Login dobara karein.");
+        await auth.signOut();
+        location.href = "../login.html";
+        return;
+      }
+
+      currentUser = auth.currentUser;
+      startUserListener(currentUser);
+
+    }catch(error){
+      console.error("Bubble Shooter authentication error:",error);
       stopUserListener();
-      auth.signOut();
-      location.href = "../login.html";
-      return;
+      lockGame("Account verify nahi ho saka. Dobara login karein.");
     }
-
-    currentUser = user;
-    startUserListener(user);
   });
 }
 
-window.addEventListener("beforeunload",stopUserListener);
+window.addEventListener("beforeunload",() => {
+  stopUserListener();
 
-newGame();
+  if(popTimer){
+    clearTimeout(popTimer);
+    popTimer = null;
+  }
+});
+
+buildBoard();
+updateUI();
 initializeBubbleGame();
 </script>
 </body>
