@@ -42,12 +42,16 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#fff}
 </style>
 </head>
 <body>
-<div class="top"><div class="top-in">
+
+<div class="top">
+<div class="top-in">
 <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
 <a href="index.html" class="home-btn">🏠 Home</a>
-</div></div>
+</div>
+</div>
 
 <div class="wrap">
+
 <div class="poster-top">
 <small>WELCOME BACK TO GOLDPLAY</small>
 <h3>Chips Stacked High,<br>Casino Riches Nigh!</h3>
@@ -58,20 +62,41 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#fff}
 <div class="card-new">
 <h2>Login</h2>
 <p class="sub">Welcome back!</p>
-<p id="refBanner" style="display:none;background:#FEF3C7;color:#92400E;padding:10px;border-radius:12px;font-size:13px;font-weight:700;text-align:center;margin-bottom:12px">🎁 Dost ke Link se aaye ho? Pehle Signup karo, Bonus milega!</p>
-<p id="err" style="color:#fff;font-size:13px;text-align:center;font-weight:700"></p>
-<form onsubmit="return false;">
-<input id="loginEmail" placeholder="Email Address" type="email" required>
+
+<p id="refBanner" style="display:none;background:#FEF3C7;color:#92400E;padding:10px;border-radius:12px;font-size:13px;font-weight:700;text-align:center;margin-bottom:12px">
+🎁 Dost ke Link se aaye ho? Pehle Signup karo, Bonus milega!
+</p>
+
+<p id="err" style="color:#fff;font-size:13px;text-align:center;font-weight:700" aria-live="polite"></p>
+
+<form onsubmit="doLogin();return false;">
+<input id="loginEmail" placeholder="Email Address" type="email" autocomplete="email" required>
+
 <div class="pass-box">
-<input id="loginPassword" placeholder="Password" type="password" required>
+<input id="loginPassword" placeholder="Password" type="password" autocomplete="current-password" required>
 <button type="button" class="eye" onclick="togglePass('loginPassword',this)">👁️</button>
 </div>
+
 <a href="#" class="forgot" onclick="forgotPass();return false;">Forgot Password?</a>
-<button id="loginBtn" type="button" onclick="doLogin()" class="btn-main btn-gold">LOGIN</button>
+
+<button id="loginBtn" type="submit" class="btn-main btn-gold">LOGIN</button>
 </form>
+
+<button id="resendBtn" type="button" onclick="resendVerification()" class="btn-main btn-white" style="display:none;margin-top:10px">
+Resend Verification Email
+</button>
+
 <div class="divider">OR</div>
-<button onclick="signInWithGoogle()" class="btn-main btn-white"><span style="font-size:18px;font-weight:900;color:#4285F4">G</span> Continue with Google</button>
-<p style="text-align:center;font-size:13px;margin-top:16px">Don't have an account? <a href="signup.html" id="signupLink" class="link">Create Account</a></p>
+
+<button id="googleBtn" onclick="signInWithGoogle()" class="btn-main btn-white">
+<span style="font-size:18px;font-weight:900;color:#4285F4">G</span>
+Continue with Google
+</button>
+
+<p style="text-align:center;font-size:13px;margin-top:16px">
+Don't have an account?
+<a href="signup.html" id="signupLink" class="link">Create Account</a>
+</p>
 </div>
 
 <div class="poster-bottom">
@@ -79,94 +104,323 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#fff}
 <div class="p-card p2"><div>🔥</div><b>FORTUNE FIREBALL</b><p>Volcanic Treasures</p></div>
 <div class="p-card p3"><div>🌶️</div><b>JOHNNY CASHER</b><p>Chili Luck</p></div>
 </div>
+
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
+
 <script>
-// ✅ FIXED: ?ref=CODE Login par aaye to Signup tak pahunchao, kho na jaye
-(function(){
-  const p = new URLSearchParams(window.location.search).get("ref");
-  let code = p ? p.trim().toUpperCase() : "";
-  if(!code){ try{ code = sessionStorage.getItem("gp_ref") || ""; }catch(e){} }
-  if(code){
-    const b = document.getElementById("refBanner");
-    if(b) b.style.display = "block";
-    const l = document.getElementById("signupLink");
-    if(l) l.href = "signup.html?ref=" + code;
+let verificationUser = null;
+let loginBusy = false;
+
+function showError(message){
+  const err = document.getElementById("err");
+  if(err) err.innerText = message || "";
+}
+
+function setLoginBusy(busy){
+  loginBusy = busy;
+
+  const loginBtn = document.getElementById("loginBtn");
+  const googleBtn = document.getElementById("googleBtn");
+
+  if(loginBtn){
+    loginBtn.disabled = busy;
+    loginBtn.innerText = busy ? "Please wait..." : "LOGIN";
   }
-  // Pehle se Login hai to Dashboard
-  if(auth){
-    auth.onAuthStateChanged((u)=>{ if(u) window.location.href="dashboard.html"; });
+
+  if(googleBtn){
+    googleBtn.disabled = busy;
+  }
+}
+
+function togglePass(id,btn){
+  const field = document.getElementById(id);
+
+  if(field.type === "password"){
+    field.type = "text";
+    btn.innerText = "🙈";
+  }else{
+    field.type = "password";
+    btn.innerText = "👁️";
+  }
+}
+
+// Referral link ko Signup tak preserve karna
+(function(){
+  let code = "";
+
+  try{
+    const params = new URLSearchParams(window.location.search);
+    code = (params.get("ref") || "").trim().toUpperCase();
+
+    if(!code){
+      code = (sessionStorage.getItem("gp_ref") || "").trim().toUpperCase();
+    }
+
+    if(code){
+      sessionStorage.setItem("gp_ref",code);
+    }
+  }catch(e){}
+
+  if(code){
+    const banner = document.getElementById("refBanner");
+    const signupLink = document.getElementById("signupLink");
+
+    if(banner) banner.style.display = "block";
+    if(signupLink) signupLink.href = "signup.html?ref=" + encodeURIComponent(code);
   }
 })();
 
-function togglePass(id,btn){
-  const f=document.getElementById(id);
-  if(f.type==="password"){ f.type="text"; btn.innerText="🙈"; }
-  else{ f.type="password"; btn.innerText="👁️"; }
-}
+// Already signed-in user ko verify karke dashboard bhejna
+auth.onAuthStateChanged(async function(user){
+  if(!user) return;
 
+  try{
+    await user.reload();
+
+    const currentUser = auth.currentUser;
+
+    if(!currentUser) return;
+
+    if(!currentUser.emailVerified){
+      verificationUser = currentUser;
+
+      document.getElementById("resendBtn").style.display = "block";
+
+      showError("Your email is not verified. Please verify your email before login.");
+
+      await auth.signOut();
+      return;
+    }
+
+    window.location.replace("dashboard.html");
+
+  }catch(error){
+    showError("Unable to verify your login. Please try again.");
+  }
+});
+
+// Email and password login
 async function doLogin(){
-  const err=document.getElementById("err");
-  const email=document.getElementById("loginEmail").value.trim();
-  const pass=document.getElementById("loginPassword").value;
-  err.innerText="";
-  document.getElementById("loginBtn").innerText="Logging in...";
-  try{ await auth.signInWithEmailAndPassword(email,pass); window.location.href="dashboard.html"; }
-  catch(e){ err.innerText=e.message; document.getElementById("loginBtn").innerText="LOGIN"; }
+  if(loginBusy) return;
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if(!email || !password){
+    showError("Please enter your email and password.");
+    return;
+  }
+
+  showError("");
+  document.getElementById("resendBtn").style.display = "none";
+
+  setLoginBusy(true);
+
+  try{
+    const result = await auth.signInWithEmailAndPassword(email,password);
+    const user = result.user;
+
+    await user.reload();
+
+    const refreshedUser = auth.currentUser;
+
+    if(!refreshedUser || !refreshedUser.emailVerified){
+      verificationUser = refreshedUser || user;
+
+      try{
+        await verificationUser.sendEmailVerification();
+        showError("Email not verified. A new verification link has been sent. Please check your inbox.");
+      }catch(sendError){
+        showError("Email not verified. Please check your inbox or use Resend Verification Email.");
+      }
+
+      document.getElementById("resendBtn").style.display = "block";
+
+      await auth.signOut();
+      setLoginBusy(false);
+      return;
+    }
+
+    window.location.replace("dashboard.html");
+
+  }catch(error){
+    setLoginBusy(false);
+
+    if(error.code === "auth/wrong-password" ||
+       error.code === "auth/invalid-credential"){
+      showError("Incorrect email or password.");
+    }else if(error.code === "auth/user-not-found"){
+      showError("No account found with this email.");
+    }else if(error.code === "auth/too-many-requests"){
+      showError("Too many attempts. Please try again later.");
+    }else{
+      showError(error.message || "Login failed. Please try again.");
+    }
+  }
 }
 
+// Verification email dobara bhejna
+async function resendVerification(){
+  const btn = document.getElementById("resendBtn");
+
+  try{
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    btn.disabled = true;
+
+    if(!email || !password){
+      showError("Enter your email and password first.");
+      btn.disabled = false;
+      return;
+    }
+
+    const result = await auth.signInWithEmailAndPassword(email,password);
+    const user = result.user;
+
+    await user.reload();
+
+    if(user.emailVerified){
+      showError("Email is already verified. Please login again.");
+      await auth.signOut();
+      btn.disabled = false;
+      return;
+    }
+
+    await user.sendEmailVerification();
+
+    verificationUser = user;
+
+    showError("Verification email sent. Please check your inbox.");
+
+    await auth.signOut();
+
+  }catch(error){
+    showError(error.message || "Could not send verification email.");
+  }
+
+  btn.disabled = false;
+}
+
+// Password reset
 async function forgotPass(){
-  const email=document.getElementById("loginEmail").value.trim();
-  const err=document.getElementById("err");
-  if(!email){ err.innerText="Pehle Email likho, phir Forgot dabao"; return; }
-  try{ await auth.sendPasswordResetEmail(email); err.innerText="Reset link email par bhej diya hai!"; }
-  catch(e){ err.innerText=e.message; }
+  const email = document.getElementById("loginEmail").value.trim();
+
+  if(!email){
+    showError("Pehle Email likho, phir Forgot dabao.");
+    return;
+  }
+
+  try{
+    await auth.sendPasswordResetEmail(email);
+    showError("Password reset link email par bhej diya hai!");
+  }catch(error){
+    showError(error.message || "Could not send password reset email.");
+  }
 }
 
+// Google login
 async function signInWithGoogle(){
-  const err=document.getElementById("err");
-  err.innerText="";
+  if(loginBusy) return;
+
+  showError("");
+  setLoginBusy(true);
+
   try{
     await loadAppSettings();
-    const p = new URLSearchParams(window.location.search).get("ref");
-    const refBy = p ? p.trim().toUpperCase() : (sessionStorage.getItem("gp_ref") || "");
-    const provider=new firebase.auth.GoogleAuthProvider();
-    const result=await auth.signInWithPopup(provider);
-    const user=result.user;
-    const ref=db.collection("users").doc(user.uid);
-    const doc=await ref.get();
-    if(!doc.exists){
-      const code=(user.displayName||"USER").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4)+Math.floor(1000+Math.random()*9000);
-      const startCoins = (typeof APP_SETTINGS !== "undefined") ? (APP_SETTINGS.signupBonus ?? 20) : 20;
-      await ref.set({
-        name:user.displayName||"Player", email:user.email||"",
-        coins:startCoins, balance:0,
-        referralCode:code, myReferralCode:code,
-        referredBy: refBy || null, isAdmin:false,
-        tasksDone:[], referralCount:0,
+
+    const params = new URLSearchParams(window.location.search);
+
+    let refBy = (params.get("ref") || "").trim().toUpperCase();
+
+    if(!refBy){
+      try{
+        refBy = (sessionStorage.getItem("gp_ref") || "").trim().toUpperCase();
+      }catch(e){}
+    }
+
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const result = await auth.signInWithPopup(provider);
+    const user = result.user;
+
+    await user.reload();
+
+    if(!user.emailVerified){
+      await auth.signOut();
+      setLoginBusy(false);
+      showError("Google account email verification could not be confirmed.");
+      return;
+    }
+
+    const userRef = db.collection("users").doc(user.uid);
+    const userDoc = await userRef.get();
+
+    if(!userDoc.exists){
+      const code =
+        (user.displayName || "USER")
+          .replace(/[^A-Za-z0-9]/g,"")
+          .toUpperCase()
+          .slice(0,4) +
+        Math.floor(1000 + Math.random() * 9000);
+
+      const startCoins =
+        (typeof APP_SETTINGS !== "undefined")
+          ? (APP_SETTINGS.signupBonus ?? 20)
+          : 20;
+
+      await userRef.set({
+        name:user.displayName || "Player",
+        email:user.email || "",
+        coins:startCoins,
+        balance:0,
+        referralCode:code,
+        myReferralCode:code,
+        referredBy:refBy || null,
+        isAdmin:false,
+        tasksDone:[],
+        referralCount:0,
         createdAt:firebase.firestore.FieldValue.serverTimestamp()
       });
-      // ✅ FIXED: Google wale ka bhi Referral Bonus dost ko milega
+
+      // Referral bonus is currently client-side.
+      // This must later be moved to a trusted backend function.
       if(refBy){
-        const s=await db.collection("users").where("referralCode","==",refBy).limit(1).get();
-        if(!s.empty){
-          const bonus = (typeof APP_SETTINGS !== "undefined") ? (APP_SETTINGS.referralBonus ?? 50) : 50;
+        const snapshot = await db.collection("users")
+          .where("referralCode","==",refBy)
+          .limit(1)
+          .get();
+
+        if(!snapshot.empty){
+          const bonus =
+            (typeof APP_SETTINGS !== "undefined")
+              ? (APP_SETTINGS.referralBonus ?? 50)
+              : 50;
+
           if(bonus > 0){
-            await db.collection("users").doc(s.docs[0].id).update({
-              coins:firebase.firestore.FieldValue.increment(bonus),
-              referralCount: firebase.firestore.FieldValue.increment(1)
-            });
+            await db.collection("users")
+              .doc(snapshot.docs[0].id)
+              .update({
+                coins:firebase.firestore.FieldValue.increment(bonus),
+                referralCount:firebase.firestore.FieldValue.increment(1)
+              });
           }
         }
       }
     }
-    window.location.href="dashboard.html";
-  }catch(e){ err.innerText=e.message; }
+
+    window.location.replace("dashboard.html");
+
+  }catch(error){
+    setLoginBusy(false);
+    showError(error.message || "Google login failed. Please try again.");
+  }
 }
 </script>
+
 </body>
-  </html>
+</html>
