@@ -25,7 +25,7 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 .task-card .flex{display:flex;justify-content:space-between;align-items:flex-start}
 .task-card b{font-size:17px}
 .task-card small{font-size:12px;opacity:.9}
-.task-card p{font-size:13px;margin:10px 0 12px;color:rgba(255,255,255,.95)}
+.task-card p{font-size:13px;margin:10px 0 12px;color:rgba(255,255,255,.95);overflow-wrap:anywhere}
 .coin-badge{font-size:16px;color:#FACC15;font-weight:900;white-space:nowrap;margin-left:10px}
 .btn-main{display:block;width:100%;padding:13px;border-radius:12px;border:none;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none;text-align:center}
 .btn-gold{background:#FACC15;color:#111}
@@ -33,48 +33,49 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 .t1{background:linear-gradient(135deg,#7C3AED,#EC4899)}
 .t2{background:linear-gradient(135deg,#2563EB,#38BDF8)}
 .t3{background:linear-gradient(135deg,#059669,#34D399)}
-.bar{height:8px;background:rgba(255,255,255,.3);border-radius:10px;margin:10px 0;overflow:hidden}
-.bar i{display:block;height:100%;background:#FACC15;border-radius:10px;width:0%}
+.task-notice{background:#fff;border-radius:14px;padding:12px;margin-top:14px;color:#475569;font-size:12px;line-height:1.5}
+.empty-state{background:#fff;border-radius:16px;padding:20px;text-align:center;margin-top:14px;color:#475569;font-size:13px}
+button:disabled{opacity:.6;cursor:not-allowed}
 </style>
 </head>
 <body>
-<div class="top"><div class="top-in">
-<a href="index.html" class="logo">GOLD<span>PLAY</span></a>
-<a href="dashboard.html" class="back-btn">⬅ Back</a>
-</div></div>
+
+<div class="top">
+  <div class="top-in">
+    <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
+    <a href="dashboard.html" class="back-btn">⬅ Back</a>
+  </div>
+</div>
 
 <div class="wrap">
-<div class="top-poster">
-<h2>🎯 Tasks</h2>
-<p>Complete tasks and earn Coins.</p>
-</div>
 
-<div class="statgrid">
-<div class="stat s1"><small>Total Tasks</small><b>3</b></div>
-<div class="stat s2"><small>Completed</small><b id="taskCompleted">0</b></div>
-<div class="stat s3"><small>Coins Earned</small><b id="taskCoins">0</b></div>
-</div>
+  <div class="top-poster">
+    <h2>🎯 Tasks</h2>
+    <p>Complete available tasks and earn Coins.</p>
+  </div>
 
-<div class="task-card t1">
-<div class="flex"><div><b>Daily Login</b><br><small>Login every day</small></div><b class="coin-badge">+10 Coins</b></div>
-<p id="dailyStatus">Claim your daily login reward.</p>
-<button id="dailyBtn" class="btn-main btn-gold" onclick="claimDaily()">Claim +10 Coins</button>
-</div>
+  <div class="statgrid">
+    <div class="stat s1">
+      <small>Active Tasks</small>
+      <b id="taskTotal">0</b>
+    </div>
+    <div class="stat s2">
+      <small>Completed</small>
+      <b id="taskCompleted">0</b>
+    </div>
+    <div class="stat s3">
+      <small>Coins Earned</small>
+      <b id="taskCoins">—</b>
+    </div>
+  </div>
 
-<div class="task-card t2">
-<div class="flex"><div><b>Play 1 Game</b><br><small>Play any 1 game</small></div><b class="coin-badge">+20 Coins</b></div>
-<p>Games are Coming Soon.</p>
-<button class="btn-main btn-white" style="opacity:.6;cursor:not-allowed" disabled>Coming Soon</button>
-</div>
+  <div class="task-notice">
+    Task rewards will become claimable after secure server-side task verification is connected. No coins will be credited through browser-side actions.
+  </div>
 
-<div class="task-card t3">
-<div class="flex"><div><b>Invite 5 Friends</b><br><small>Share your referral link</small></div><b class="coin-badge">+50 Coins</b></div>
-<p id="referralTaskText">Invite 5 friends with your link to complete this task.</p>
-<div class="bar"><i id="referralTaskBar"></i></div>
-<p style="margin:0;font-size:12px"><span id="referralTaskProgress">0/5 Friends</span> • <span id="myRefCodeText"></span></p>
-<button id="referralTaskBtn" class="btn-main btn-white" onclick="claimReferralTask()">Check & Claim +50 Coins</button>
-<button class="btn-main btn-gold" style="margin-top:8px" onclick="copyRefLink()">📋 Copy My Referral Link</button>
-</div>
+  <div id="taskList">
+    <div class="empty-state">Loading available tasks...</div>
+  </div>
 
 </div>
 
@@ -82,88 +83,252 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
+
 <script>
-async function claimDaily(){
-  const today = new Date().toISOString().slice(0,10);
-  await completeTask('daily_' + today, 10);
-  const btn = document.getElementById("dailyBtn");
-  if(btn){ btn.innerText = "Claimed"; btn.disabled = true; btn.style.opacity = "0.5"; }
-  const st = document.getElementById("dailyStatus");
-  if(st) st.innerText = "Daily reward claimed.";
+"use strict";
+
+let activeTasks = [];
+let tasksListener = null;
+let currentUser = null;
+let completedTaskCount = 0;
+
+const taskList = document.getElementById("taskList");
+
+function showTaskMessage(message) {
+  taskList.replaceChildren();
+
+  const box = document.createElement("div");
+  box.className = "empty-state";
+  box.textContent = message;
+
+  taskList.appendChild(box);
+}
+
+function taskIsActive(task) {
+  if (task.isActive === false) return false;
+
+  const status = String(task.status || "").toLowerCase();
+
+  if (status === "inactive" || status === "disabled") {
+    return false;
+  }
+
+  return true;
+}
+
+function validTaskLink(value) {
+  if (!value || typeof value !== "string") return "";
+
+  try {
+    const url = new URL(value);
+
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      return "";
+    }
+
+    return url.href;
+  } catch (error) {
+    return "";
+  }
+}
+
+function validReward(value) {
+  const number = Number(value);
+
+  if (
+    !Number.isSafeInteger(number) ||
+    number < 0 ||
+    number > 1000000000
+  ) {
+    return 0;
+  }
+
+  return number;
+}
+
+function updateTaskStats() {
+  document.getElementById("taskTotal").textContent =
+    activeTasks.length;
+
+  document.getElementById("taskCompleted").textContent =
+    completedTaskCount;
+
+  // No verified task-reward history is currently available.
+  document.getElementById("taskCoins").textContent = "—";
+}
+
+function createTaskCard(task, index) {
+  const card = document.createElement("div");
+
+  const styles = ["t1", "t2", "t3"];
+  card.className = "task-card " + styles[index % styles.length];
+
+  const header = document.createElement("div");
+  header.className = "flex";
+
+  const details = document.createElement("div");
+
+  const title = document.createElement("b");
+  title.textContent = task.title || "Task";
+
+  const type = document.createElement("small");
+  type.textContent = String(task.type || "other").replaceAll("_", " ");
+
+  details.append(title, document.createElement("br"), type);
+
+  const reward = document.createElement("b");
+  reward.className = "coin-badge";
+  reward.textContent =
+    "+" + validReward(task.reward ?? task.coins).toLocaleString() + " Coins";
+
+  header.append(details, reward);
+
+  const description = document.createElement("p");
+  description.textContent =
+    task.description || "Complete this task.";
+
+  card.append(header, description);
+
+  const link = validTaskLink(task.link);
+
+  if (link) {
+    const openButton = document.createElement("a");
+    openButton.className = "btn-main btn-gold";
+    openButton.href = link;
+    openButton.target = "_blank";
+    openButton.rel = "noopener noreferrer";
+    openButton.textContent = "Open Task";
+
+    card.appendChild(openButton);
+  } else {
+    const unavailableButton = document.createElement("button");
+    unavailableButton.className = "btn-main btn-white";
+    unavailableButton.disabled = true;
+    unavailableButton.textContent = "No Task Link Available";
+
+    card.appendChild(unavailableButton);
+  }
+
+  const rewardNotice = document.createElement("p");
+  rewardNotice.style.fontSize = "11px";
+  rewardNotice.style.marginBottom = "0";
+  rewardNotice.textContent =
+    "Reward claiming will be enabled after secure verification is connected.";
+
+  card.appendChild(rewardNotice);
+
+  return card;
+}
+
+function renderTasks() {
+  taskList.replaceChildren();
+
+  if (activeTasks.length === 0) {
+    showTaskMessage("No active tasks are available right now.");
+    updateTaskStats();
+    return;
+  }
+
+  activeTasks.forEach((task, index) => {
+    taskList.appendChild(createTaskCard(task, index));
+  });
+
   updateTaskStats();
 }
 
-async function claimReferralTask(){
-  await completeReferralTask(50);
-  updateTaskStats();
+function handleTasksSnapshot(snapshot) {
+  activeTasks = [];
+
+  snapshot.forEach((doc) => {
+    const task = doc.data() || {};
+
+    if (taskIsActive(task)) {
+      activeTasks.push({
+        id: doc.id,
+        ...task
+      });
+    }
+  });
+
+  renderTasks();
 }
 
-function copyRefLink(){
-  const user = auth ? auth.currentUser : null;
-  if(!user) return;
-  db.collection("users").doc(user.uid).get().then((doc)=>{
-    const d = doc.data() || {};
-    const code = d.myReferralCode || d.referralCode || "";
-    const link = window.location.origin + "/GOLDPLAY-OFFICIAL-WEBSITE/signup.html?ref=" + code;
-    if(navigator.clipboard) navigator.clipboard.writeText(link).then(()=> showMsg("Referral Link Copy ho gaya!"));
-    else showMsg(link);
+async function loadCompletedTasks(user) {
+  try {
+    const userDoc = await db.collection("users").doc(user.uid).get();
+
+    if (!userDoc.exists) {
+      completedTaskCount = 0;
+    } else {
+      const data = userDoc.data() || {};
+      const completed = Array.isArray(data.tasksDone)
+        ? data.tasksDone
+        : [];
+
+      completedTaskCount = completed.length;
+    }
+
+    updateTaskStats();
+
+  } catch (error) {
+    console.error("Completed task count could not be loaded:", error);
+    completedTaskCount = 0;
+    updateTaskStats();
+  }
+}
+
+function startTasksListener() {
+  if (tasksListener) {
+    tasksListener();
+    tasksListener = null;
+  }
+
+  showTaskMessage("Loading available tasks...");
+
+  tasksListener = db.collection("tasks").onSnapshot(
+    handleTasksSnapshot,
+    (error) => {
+      console.error("Tasks loading failed:", error);
+      showTaskMessage(
+        "Unable to load tasks. Please check your connection and try again."
+      );
+    }
+  );
+}
+
+function initializeTasksPage() {
+  if (typeof auth === "undefined" || typeof db === "undefined") {
+    showTaskMessage("Firebase could not be initialized. Please reload the page.");
+    return;
+  }
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) {
+      if (tasksListener) {
+        tasksListener();
+        tasksListener = null;
+      }
+
+      location.href = "login.html";
+      return;
+    }
+
+    currentUser = user;
+
+    await loadCompletedTasks(user);
+    startTasksListener();
   });
 }
 
-async function updateTaskStats(){
-  const user = auth ? auth.currentUser : null;
-  if(!user) return;
-  try{
-    const doc = await db.collection("users").doc(user.uid).get();
-    const d = doc.data() || {};
-    const done = d.tasksDone || [];
-    // Completed me sirf asal tasks gino, daily_ wale alag-alag din ke hain isliye unko 1 gino
-    let completedCount = 0;
-    if(done.some(x => x.startsWith("daily_"))) completedCount++;
-    if(done.includes("invite_5_friends")) completedCount++;
-    document.getElementById("taskCompleted").innerText = completedCount;
+window.addEventListener("beforeunload", () => {
+  if (tasksListener) {
+    tasksListener();
+    tasksListener = null;
+  }
+});
 
-    let earned = 0;
-    if(done.some(x => x.startsWith("daily_"))) earned += 10;
-    if(done.includes("invite_5_friends")) earned += 50;
-    document.getElementById("taskCoins").innerText = earned;
-
-    const today = new Date().toISOString().slice(0,10);
-    if(done.includes("daily_" + today)){
-      const btn = document.getElementById("dailyBtn");
-      if(btn){ btn.innerText = "Claimed"; btn.disabled = true; btn.style.opacity = "0.5"; }
-      const st = document.getElementById("dailyStatus");
-      if(st) st.innerText = "Daily reward claimed.";
-    }
-
-    // Referral Task - Progress
-    const myCode = d.myReferralCode || d.referralCode || "";
-    const codeEl = document.getElementById("myRefCodeText");
-    if(codeEl) codeEl.innerText = "Your Code: " + myCode;
-    let count = d.referralCount || 0;
-    if(count < 5){
-      const snap = await db.collection("users").where("referredBy","==",myCode).get();
-      count = snap.size;
-    }
-    const prog = document.getElementById("referralTaskProgress");
-    if(prog) prog.innerText = count + "/5 Friends";
-    const bar = document.getElementById("referralTaskBar");
-    if(bar) bar.style.width = Math.min(100, (count/5)*100) + "%";
-    const rText = document.getElementById("referralTaskText");
-    const rBtn = document.getElementById("referralTaskBtn");
-    if(done.includes("invite_5_friends")){
-      if(rText) rText.innerText = "Task Completed! +50 Coins mil gaye.";
-      if(rBtn){ rBtn.innerText = "Completed ✅"; rBtn.disabled = true; rBtn.style.opacity = "0.5"; }
-    } else if(count >= 5){
-      if(rText) rText.innerText = "5 Friends poore ho gaye! Ab Claim dabao.";
-      if(rBtn) rBtn.innerText = "Claim +50 Coins";
-    } else {
-      if(rText) rText.innerText = "Abhi " + count + "/5 Friends aaye hain. " + (5-count) + " aur dosto ko apne link se lao.";
-    }
-  }catch(e){}
-}
-
-setTimeout(updateTaskStats, 800);
+initializeTasksPage();
 </script>
+
 </body>
-  </html>
+</html>
