@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,130 +21,271 @@ body{background:radial-gradient(circle at top,#2b1055,#0f0f2a 70%);color:#fff;te
 .choose{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
 .choose button{padding:12px 0;width:48px;border-radius:12px;border:2px solid #ffd700;background:#1a1a4a;color:#fff;font-weight:900;font-size:18px;cursor:pointer}
 .choose button.active{background:#ffd700;color:#000}
+.choose button:disabled{opacity:.55;cursor:not-allowed}
 .pay{font-size:13px;color:#ffeb3b;line-height:1.6;background:#00000040;padding:8px;border-radius:10px;margin:10px 0}
 .btn{width:100%;padding:15px;border:none;border-radius:30px;font-size:19px;font-weight:900;cursor:pointer;margin-top:8px;color:#000;background:linear-gradient(90deg,#ffd700,#ff9800);box-shadow:0 5px 0 #a66a00}
 .btn:active{transform:translateY(3px);box-shadow:none}
-.btn:disabled{opacity:0.6}
-.btn2{width:100%;padding:12px;border:none;border-radius:30px;font-weight:800;cursor:pointer;margin-top:8px;background:#00e676}
+.btn:disabled{opacity:0.6;cursor:not-allowed}
+.btn2{width:100%;padding:12px;border:none;border-radius:30px;font-weight:800;cursor:not-allowed;margin-top:8px;background:#777;color:#eee;opacity:.7}
 .winMsg{font-size:20px;font-weight:900;color:#00ff88;min-height:28px;margin-top:10px;text-shadow:0 0 10px #00ff88}
 .bigWin{color:#ffd700;font-size:28px}
+.notice{max-width:460px;margin:12px auto 0;padding:9px;background:#1e1e50;border:1px solid #665522;border-radius:10px;color:#ffd980;font-size:12px;line-height:1.5}
 </style>
 </head>
 <body>
+
 <div class="top">
 <button class="back" onclick="location.href='../dashboard.html'">⬅ Dashboard</button>
 <div class="logo">GoldPlay</div>
 <div class="coinBox">🪙 <span id="coins">0</span></div>
 </div>
+
 <div class="jackpotBox">🎲 DICE GAME - GUESS & WIN</div>
+
 <div class="machine">
 <h2>🎲 DICE GAME</h2>
-<p style="color:#ccc;font-size:13px">Bet 10 Coins | Guess Number & Win 50 Coins</p>
+<p style="color:#ccc;font-size:13px">Practice Mode | No Coins Bet</p>
+
 <div class="dice-box">
 <div class="dice" id="dice">🎲</div>
 </div>
+
 <p style="font-size:14px;color:#ffeb3b">Apna Number Chuno:</p>
+
 <div class="choose" id="chooseBox">
-<button onclick="pick(1,this)">1</button>
-<button onclick="pick(2,this)">2</button>
-<button onclick="pick(3,this)">3</button>
-<button onclick="pick(4,this)">4</button>
-<button onclick="pick(5,this)">5</button>
-<button onclick="pick(6,this)">6</button>
+<button type="button" data-number="1">1</button>
+<button type="button" data-number="2">2</button>
+<button type="button" data-number="3">3</button>
+<button type="button" data-number="4">4</button>
+<button type="button" data-number="5">5</button>
+<button type="button" data-number="6">6</button>
 </div>
-<div class="pay">Sahi Guess = +50 Coins<br>Galat Guess = Bet Loss (10 Coins)</div>
-<div class="winMsg" id="winMsg">Good Luck! Number Chuno</div>
-<button class="btn" id="rollBtn" onclick="roll()">🎲 ROLL DICE</button>
-<button class="btn2" onclick="freeCoins()">🎥 Watch Ad +2 Free Coins</button>
+
+<div class="pay">
+Sahi Guess = +50 Practice Points<br>
+Galat Guess = No Practice Points
 </div>
+
+<div class="winMsg" id="winMsg" aria-live="polite">Good Luck! Number Chuno</div>
+
+<button class="btn" id="rollBtn" type="button">🎲 ROLL DICE</button>
+<button class="btn2" type="button" disabled>🎥 Ad Rewards Unavailable</button>
+</div>
+
 <p style="font-size:12px;color:#aaa;margin-top:10px">Play And Earn Coins - GoldPlay</p>
+
+<div class="notice">
+Practice Mode: Dice game playable hai, lekin real coin betting, winnings aur ad rewards secure server verification connect hone tak disabled hain.
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../app.js"></script>
+
 <script>
-let coins = 0;
-let spinning = false;
+"use strict";
+
 let currentUser = null;
+let coins = 0;
 let picked = 0;
-let diceFaces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
-const coinsEl = document.getElementById('coins');
+let spinning = false;
+let userListener = null;
+let authListenerReady = false;
+let practicePoints = 0;
+let rollTimer = null;
+let animationInterval = null;
 
-function updateUI(){ coinsEl.innerText = coins; }
+const coinsEl = document.getElementById("coins");
+const diceEl = document.getElementById("dice");
+const msg = document.getElementById("winMsg");
+const rollBtn = document.getElementById("rollBtn");
+const chooseBox = document.getElementById("chooseBox");
 
-// ✅ FIXED: Sirf Firebase - LocalStorage khatam
-async function saveCoins(){
-  updateUI();
-  if(!currentUser) return;
-  try{ await db.collection('users').doc(currentUser.uid).update({ coins: coins }); }
-  catch(e){ console.log(e); }
+const diceFaces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+
+function updateUI(){
+  coinsEl.textContent = coins.toLocaleString();
 }
-function addTransaction(title, winCoins){
-  if(!currentUser || winCoins <= 0) return;
-  db.collection('users').doc(currentUser.uid).collection('transactions').add({
-    title: title, type: 'Dice Win', coins: winCoins,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  }).catch(e=>console.log(e));
+
+function stopUserListener(){
+  if(typeof userListener === "function"){
+    userListener();
+    userListener = null;
+  }
 }
 
-auth.onAuthStateChanged((user)=>{
-  if(!user){ location.href='../login.html'; return; }
-  currentUser=user;
-  // ✅ FIXED: LIVE Firebase se - Admin dega to Game me bhi dikhega
-  db.collection('users').doc(user.uid).onSnapshot((doc)=>{
-    if(doc.exists){
-      let d=doc.data();
-      if(!spinning){ coins = d.coins || 0; updateUI(); }
+function startUserListener(user){
+  stopUserListener();
+
+  if(!user || typeof db === "undefined" || !db){
+    msg.textContent = "Firebase database available nahi.";
+    return;
+  }
+
+  userListener = db.collection("users").doc(user.uid).onSnapshot(
+    doc => {
+      if(!doc.exists){
+        coins = 0;
+        updateUI();
+        msg.textContent = "User profile nahi mila. Support se rabta karein.";
+        return;
+      }
+
+      const data = doc.data() || {};
+
+      if(data.isBlocked === true || data.isActive === false){
+        stopUserListener();
+        auth.signOut().finally(() => {
+          location.href = "../login.html";
+        });
+        return;
+      }
+
+      const balance = Number(data.coins);
+      coins = Number.isSafeInteger(balance) && balance >= 0 ? balance : 0;
+      updateUI();
+    },
+    error => {
+      console.error("Dice Game balance listener error:", error);
+      msg.textContent = "Balance load nahi ho saka. Page refresh karein.";
     }
+  );
+}
+
+function initializeDiceGame(){
+  if(typeof auth === "undefined" || !auth ||
+     typeof db === "undefined" || !db){
+    msg.textContent = "Firebase connection available nahi. Page refresh karein.";
+    rollBtn.disabled = true;
+    chooseBox.querySelectorAll("button").forEach(button => {
+      button.disabled = true;
+    });
+    return;
+  }
+
+  if(authListenerReady) return;
+  authListenerReady = true;
+
+  auth.onAuthStateChanged(user => {
+    if(!user){
+      stopUserListener();
+      location.href = "../login.html";
+      return;
+    }
+
+    if(user.emailVerified !== true){
+      stopUserListener();
+      auth.signOut().finally(() => {
+        location.href = "../login.html";
+      });
+      return;
+    }
+
+    currentUser = user;
+    startUserListener(user);
+  });
+}
+
+function selectNumber(number, button){
+  if(spinning || !currentUser) return;
+
+  picked = number;
+
+  chooseBox.querySelectorAll("button").forEach(item => {
+    item.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  msg.textContent = "Number " + number + " Selected! Ab Roll Karo";
+  msg.classList.remove("bigWin");
+}
+
+function setControlsDisabled(disabled){
+  chooseBox.querySelectorAll("button").forEach(button => {
+    button.disabled = disabled;
+  });
+  rollBtn.disabled = disabled;
+}
+
+function roll(){
+  if(spinning) return;
+
+  if(!currentUser){
+    msg.textContent = "Login required. Please login again.";
+    return;
+  }
+
+  if(!picked){
+    msg.textContent = "Pehle Number Chuno! 1-6";
+    return;
+  }
+
+  spinning = true;
+  setControlsDisabled(true);
+
+  rollBtn.textContent = "ROLLING...";
+  msg.textContent = "Dice roll ho raha hai...";
+  msg.classList.remove("bigWin");
+
+  diceEl.classList.add("roll");
+
+  animationInterval = setInterval(() => {
+    const randomFace = Math.floor(Math.random() * 6);
+    diceEl.textContent = diceFaces[randomFace];
+  }, 100);
+
+  rollTimer = setTimeout(() => {
+    if(animationInterval){
+      clearInterval(animationInterval);
+      animationInterval = null;
+    }
+
+    diceEl.classList.remove("roll");
+
+    const result = Math.floor(Math.random() * 6) + 1;
+    diceEl.textContent = diceFaces[result - 1];
+
+    if(result === picked){
+      practicePoints += 50;
+      msg.textContent = "🎉 WIN! Dice " + result +
+        " Aaya! +50 Practice Points!";
+      msg.classList.add("bigWin");
+    }else{
+      msg.textContent = "Dice " + result +
+        " Aaya, Tumhara " + picked + " Tha. Try Again!";
+      msg.classList.remove("bigWin");
+    }
+
+    spinning = false;
+    setControlsDisabled(false);
+    rollBtn.textContent = "🎲 ROLL DICE";
+    picked = 0;
+
+    chooseBox.querySelectorAll("button").forEach(button => {
+      button.classList.remove("active");
+    });
+  }, 1500);
+}
+
+chooseBox.querySelectorAll("button").forEach(button => {
+  button.addEventListener("click", () => {
+    const number = Number(button.dataset.number);
+    selectNumber(number, button);
   });
 });
 
-function pick(n, btn){
-  picked=n;
-  document.querySelectorAll('#chooseBox button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('winMsg').innerText='Number '+n+' Selected! Ab Roll Karo';
-  document.getElementById('winMsg').classList.remove('bigWin');
-}
+rollBtn.addEventListener("click", roll);
 
-async function roll(){
-  if(spinning) return;
-  if(!picked){ document.getElementById('winMsg').innerText='Pehle Number Chuno! 1-6'; return; }
-  if(coins < 10){ document.getElementById('winMsg').innerText='Not Enough Coins! Watch Ad For Free Coins.'; return; }
-  coins -= 10;
-  await saveCoins();
-  spinning=true;
-  document.getElementById('rollBtn').innerText='ROLLING...';
-  document.getElementById('rollBtn').disabled=true;
-  document.getElementById('winMsg').innerText='';
-  let diceEl=document.getElementById('dice');
-  diceEl.classList.add('roll');
-  let t=setInterval(()=>{ diceEl.innerText=diceFaces[Math.floor(Math.random()*6)]; },100);
-  setTimeout(async ()=>{
-    clearInterval(t); diceEl.classList.remove('roll');
-    let result=Math.floor(Math.random()*6)+1;
-    diceEl.innerText=diceFaces[result-1];
-    spinning=false;
-    document.getElementById('rollBtn').innerText='🎲 ROLL DICE';
-    document.getElementById('rollBtn').disabled=false;
-    let msg=document.getElementById('winMsg');
-    if(result===picked){
-      coins+=50; await saveCoins(); addTransaction('Dice Win', 50);
-      msg.innerText='🎉 WIN! Dice '+result+' Aaya! +50 Coins!'; msg.classList.add('bigWin');
-    } else {
-      msg.innerText='Dice '+result+' Aaya, Tumhara '+picked+' Tha. Try Again!'; msg.classList.remove('bigWin');
-    }
-  },1500);
-}
+window.addEventListener("beforeunload", () => {
+  stopUserListener();
 
-async function freeCoins(){
-  document.getElementById('winMsg').innerText='Ad Is Loading... Please Wait';
-  setTimeout(async ()=>{
-    coins+=2; await saveCoins(); addTransaction('Watch Ad Reward', 2);
-    document.getElementById('winMsg').innerText='+2 Free Coins Added!';
-  },2000);
-}
+  if(rollTimer) clearTimeout(rollTimer);
+  if(animationInterval) clearInterval(animationInterval);
+});
+
+initializeDiceGame();
 </script>
 </body>
 </html>
