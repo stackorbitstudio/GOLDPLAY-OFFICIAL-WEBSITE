@@ -1,5 +1,6 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,121 +17,296 @@ body{background:linear-gradient(180deg,#0f0f2a,#2a0a4a);color:#fff;text-align:ce
 .cell{aspect-ratio:1;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;transition:0.2s;border:2px solid #ffffff22}
 .cell:active{transform:scale(0.9)}
 .cell.up{background:#00e676 !important;color:#000;box-shadow:0 0 15px #00e676}
+.cell:disabled{cursor:not-allowed;opacity:.65}
 .msg{font-weight:900;color:#00ff88;min-height:26px;margin:10px;font-size:18px}
 .btn{padding:12px 20px;border:none;border-radius:25px;font-weight:900;cursor:pointer;margin:5px}
 .gold{background:linear-gradient(90deg,#ffd700,#ff9800)}
 .green{background:#00e676}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 .info{font-size:13px;color:#ccc}
 .progress{height:10px;background:#333;border-radius:10px;max-width:400px;margin:8px auto;overflow:hidden}
 #bar{height:100%;background:#00e676;width:0%;transition:0.3s}
+.notice{max-width:400px;margin:12px auto 0;padding:9px;background:#1e1e50;border:1px solid #665522;border-radius:10px;color:#ffd980;font-size:12px;line-height:1.5}
 </style>
 </head>
 <body>
+
 <div class="top">
-<button class="back" onclick="location.href='../dashboard.html'">⬅ Dashboard</button>
+<button class="back" id="backBtn" type="button">⬅ Dashboard</button>
 <div class="logo">🏹 ARROW PUZZLE</div>
 <div class="coin">🪙 <span id="coins">0</span></div>
 </div>
+
 <p class="info" style="margin-top:10px">Saare arrows ko UP ⬆️ karo. Tap karne pe arrow ghoomega.</p>
+
 <div class="progress"><div id="bar"></div></div>
+
 <p>Moves: <b id="moves">0</b> | Best: <b id="best">-</b></p>
-<div class="board"><div class="grid" id="grid"></div></div>
-<div class="msg" id="msg">Chalo, puzzle solve karo!</div>
-<button class="btn gold" onclick="newGame()">🔄 New Puzzle</button>
-<button class="btn green" onclick="location.href='../dashboard.html'">🏠 Dashboard</button>
+
+<div class="board">
+<div class="grid" id="grid"></div>
+</div>
+
+<div class="msg" id="msg" aria-live="polite">Chalo, puzzle solve karo!</div>
+
+<button class="btn gold" id="newGameBtn" type="button">🔄 New Puzzle</button>
+<button class="btn green" id="homeBtn" type="button">🏠 Dashboard</button>
+
+<div class="notice">
+Practice Mode: Puzzle playable hai. Real coin rewards aur ad rewards secure server verification connect hone tak disabled hain.
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../app.js"></script>
+
 <script>
-let currentUser=null;
-let board=[], moves=0, won=false;
+"use strict";
+
+let currentUser = null;
 let coins = 0;
-let arrows=['⬆️','➡️','⬇️','⬅️'];
-let colors={'⬆️':'#00e676','➡️':'#2196f3','⬇️':'#ff3b3b','⬅️':'#ffd700'};
-let best='-';
-document.getElementById('best').innerText=best;
+let board = [];
+let moves = 0;
+let won = false;
+let best = "-";
+let practicePoints = 0;
+let userListener = null;
+let authListenerReady = false;
+let gameReady = false;
+
+const arrows = ["⬆️","➡️","⬇️","⬅️"];
+
+const colors = {
+  "⬆️":"#00e676",
+  "➡️":"#2196f3",
+  "⬇️":"#ff3b3b",
+  "⬅️":"#ffd700"
+};
+
+const coinsEl = document.getElementById("coins");
+const movesEl = document.getElementById("moves");
+const bestEl = document.getElementById("best");
+const barEl = document.getElementById("bar");
+const gridEl = document.getElementById("grid");
+const msgEl = document.getElementById("msg");
+const newGameBtn = document.getElementById("newGameBtn");
 
 function update(){
-  document.getElementById('coins').innerText=coins;
-  document.getElementById('moves').innerText=moves;
-  let up=board.filter(a=>a=='⬆️').length;
-  document.getElementById('bar').style.width=(up/16*100)+'%';
+  coinsEl.textContent = coins.toLocaleString();
+  movesEl.textContent = moves;
+
+  const up = board.filter(a => a === "⬆️").length;
+  barEl.style.width = (up / 16 * 100) + "%";
 }
 
-// ✅ FIXED: Sirf Firebase - LocalStorage Coins khatam
-async function saveCoins(){
-  document.getElementById('coins').innerText=coins;
-  if(!currentUser) return;
-  try{ await db.collection('users').doc(currentUser.uid).update({ coins: coins }); }
-  catch(e){ console.log(e); }
-}
-function addTransaction(title, winCoins){
-  if(!currentUser || winCoins <= 0) return;
-  db.collection('users').doc(currentUser.uid).collection('transactions').add({
-    title: title, type: 'Puzzle Win', coins: winCoins,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  }).catch(e=>console.log(e));
+function stopUserListener(){
+  if(typeof userListener === "function"){
+    userListener();
+    userListener = null;
+  }
 }
 
-auth.onAuthStateChanged((user)=>{
-  if(!user){ location.href='../login.html'; return; }
-  currentUser=user;
-  // ✅ FIXED: LIVE Firebase se
-  db.collection('users').doc(user.uid).onSnapshot((doc)=>{
-    if(doc.exists){
-      let d=doc.data();
-      coins = d.coins || 0;
-      if(d.puzzleBest) { best = d.puzzleBest; document.getElementById('best').innerText=best; }
+function startUserListener(user){
+  stopUserListener();
+
+  if(!user || typeof db === "undefined" || !db){
+    msgEl.textContent = "Firebase database available nahi.";
+    return;
+  }
+
+  userListener = db.collection("users").doc(user.uid).onSnapshot(
+    doc => {
+      if(!doc.exists){
+        coins = 0;
+        best = "-";
+        coinsEl.textContent = "0";
+        bestEl.textContent = "-";
+        msgEl.textContent = "User profile nahi mila. Support se rabta karein.";
+        return;
+      }
+
+      const data = doc.data() || {};
+
+      if(data.isBlocked === true || data.isActive === false){
+        stopUserListener();
+        gameReady = false;
+
+        auth.signOut().finally(() => {
+          location.href = "../login.html";
+        });
+        return;
+      }
+
+      const balance = Number(data.coins);
+      coins = Number.isSafeInteger(balance) && balance >= 0 ? balance : 0;
+
+      if(
+        Number.isSafeInteger(Number(data.puzzleBest)) &&
+        Number(data.puzzleBest) > 0
+      ){
+        best = String(data.puzzleBest);
+      }else{
+        best = "-";
+      }
+
+      bestEl.textContent = best;
       update();
+    },
+    error => {
+      console.error("Puzzle balance listener error:", error);
+      msgEl.textContent = "Account data load nahi ho saka.";
     }
+  );
+}
+
+function initializePuzzle(){
+  if(typeof auth === "undefined" || !auth ||
+     typeof db === "undefined" || !db){
+    msgEl.textContent = "Firebase connection available nahi.";
+    newGameBtn.disabled = true;
+    return;
+  }
+
+  if(authListenerReady) return;
+  authListenerReady = true;
+
+  auth.onAuthStateChanged(user => {
+    if(!user){
+      stopUserListener();
+      gameReady = false;
+      location.href = "../login.html";
+      return;
+    }
+
+    if(user.emailVerified !== true){
+      stopUserListener();
+      gameReady = false;
+
+      auth.signOut().finally(() => {
+        location.href = "../login.html";
+      });
+      return;
+    }
+
+    currentUser = user;
+    startUserListener(user);
   });
-});
+}
+
+function renderBoard(){
+  gridEl.replaceChildren();
+
+  board.forEach((arrow, index) => {
+    const cell = document.createElement("button");
+
+    cell.type = "button";
+    cell.className = "cell";
+    cell.textContent = arrow;
+    cell.style.background = colors[arrow];
+    cell.setAttribute("aria-label", "Arrow " + (index + 1) + ": " + arrow);
+
+    if(arrow === "⬆️"){
+      cell.classList.add("up");
+    }
+
+    cell.addEventListener("click", () => rotateArrow(index, cell));
+
+    gridEl.appendChild(cell);
+  });
+}
 
 function newGame(){
-  moves=0; won=false; board=[];
-  document.getElementById('msg').innerText='Naya Puzzle!';
-  let g=document.getElementById('grid');
-  g.innerHTML='';
-  for(let i=0;i<16;i++){
-    let a=arrows[Math.floor(Math.random()*4)];
-    if(i<4) a='⬆️';
-    board.push(a);
-    let d=document.createElement('div');
-    d.className='cell'; d.innerText=a; d.style.background=colors[a];
-    if(a=='⬆️') d.classList.add('up');
-    d.onclick=()=>{
-      if(won) return;
-      let idx=arrows.indexOf(board[i]);
-      board[i]=arrows[(idx+1)%4];
-      d.innerText=board[i]; d.style.background=colors[board[i]];
-      d.classList.toggle('up', board[i]=='⬆️');
-      moves++; update(); checkWin();
-    };
-    g.appendChild(d);
+  if(!currentUser || !gameReady) return;
+
+  moves = 0;
+  won = false;
+  board = [];
+
+  msgEl.textContent = "Naya Puzzle!";
+
+  for(let i = 0; i < 16; i++){
+    let arrow = arrows[Math.floor(Math.random() * arrows.length)];
+
+    if(i < 4){
+      arrow = "⬆️";
+    }
+
+    board.push(arrow);
   }
+
+  renderBoard();
   update();
 }
 
-async function checkWin(){
+function rotateArrow(index, cell){
+  if(!gameReady || won || !currentUser) return;
+
+  const currentIndex = arrows.indexOf(board[index]);
+  const nextIndex = (currentIndex + 1) % arrows.length;
+
+  board[index] = arrows[nextIndex];
+
+  cell.textContent = board[index];
+  cell.style.background = colors[board[index]];
+  cell.classList.toggle("up", board[index] === "⬆️");
+
+  moves++;
+  update();
+  checkWin();
+}
+
+function checkWin(){
   if(won) return;
-  if(board.every(a=>a=='⬆️')){
-    won = true; // ✅ FIXED: Ek Puzzle ka Bonus sirf ek baar
-    let bonus = moves<=20 ? 150 : 100;
-    coins+=bonus;
-    await saveCoins();
-    update();
-    addTransaction('Arrow Puzzle Win', bonus);
-    document.getElementById('msg').innerText='🎉 JEET GAYE! +'+bonus+' Coins! Moves: '+moves;
-    if(best=='-' || moves<parseInt(best)){
-      best=moves;
-      document.getElementById('best').innerText=best;
-      if(currentUser) db.collection('users').doc(currentUser.uid).update({ puzzleBest: best }).catch(()=>{});
+
+  if(board.length === 16 && board.every(a => a === "⬆️")){
+    won = true;
+
+    const bonus = moves <= 20 ? 150 : 100;
+    practicePoints += bonus;
+
+    msgEl.textContent =
+      "🎉 JEET GAYE! +" + bonus +
+      " Practice Points! Moves: " + moves;
+
+    if(best === "-" || moves < Number(best)){
+      best = String(moves);
+      bestEl.textContent = best;
     }
+
+    gridEl.querySelectorAll("button").forEach(button => {
+      button.disabled = true;
+    });
+
+    newGameBtn.disabled = false;
   }
 }
-newGame();
+
+function goDashboard(){
+  location.href = "../dashboard.html";
+}
+
+newGameBtn.addEventListener("click", newGame);
+document.getElementById("backBtn").addEventListener("click", goDashboard);
+document.getElementById("homeBtn").addEventListener("click", goDashboard);
+
+window.addEventListener("beforeunload", stopUserListener);
+
+initializePuzzle();
+
+// New puzzle is enabled only after account verification.
+newGameBtn.disabled = true;
+
+// Enable practice game after the authenticated profile is available.
+const originalStartUserListener = startUserListener;
+
+startUserListener = function(user){
+  originalStartUserListener(user);
+  gameReady = true;
+  newGameBtn.disabled = false;
+  newGame();
+};
 </script>
+
 </body>
 </html>
