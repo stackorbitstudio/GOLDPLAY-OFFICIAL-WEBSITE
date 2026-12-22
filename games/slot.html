@@ -24,149 +24,336 @@ body{background:radial-gradient(circle at top,#2b1055,#0f0f2a 70%);color:#fff;te
 .btn{width:100%;padding:15px;border:none;border-radius:30px;font-size:19px;font-weight:900;cursor:pointer;margin-top:8px;color:#000;background:linear-gradient(90deg,#ffd700,#ff9800);box-shadow:0 5px 0 #a66a00}
 .btn:active{transform:translateY(3px);box-shadow:none}
 .btn2{width:100%;padding:12px;border:none;border-radius:30px;font-weight:800;cursor:pointer;margin-top:8px;background:#00e676}
+.btn2:disabled{opacity:.6;cursor:not-allowed}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 .winMsg{font-size:20px;font-weight:900;color:#00ff88;min-height:28px;margin-top:10px;text-shadow:0 0 10px #00ff88}
 .bigWin{color:#ffd700;font-size:28px;animation:glow 0.5s infinite alternate}
 .tabs{display:flex;gap:10px;max-width:460px;margin:0 auto}
 .tab{flex:1;padding:12px;border-radius:15px;border:2px solid #ffd700;background:#1a1a4a;color:#fff;font-weight:900;cursor:pointer}
 .tab.active{background:#ffd700;color:#000}
+.notice{max-width:460px;margin:12px auto;padding:10px;background:#1a1a4a;border:1px solid #665522;border-radius:10px;color:#ffd980;font-size:12px;line-height:1.5}
 </style>
 </head>
 <body>
+
 <div class="top">
-<button class="back" onclick="location.href='../dashboard.html'">⬅ Dashboard</button>
+<button class="back" id="backBtn" type="button">⬅ Dashboard</button>
 <div class="logo">GoldPlay</div>
 <div class="coinBox">🪙 <span id="coins">0</span></div>
 </div>
-<div class="jackpotBox">🏆 MEGA JACKPOT: <span id="jackpot">5000</span> COINS 🏆</div>
+
+<div class="jackpotBox">🏆 MEGA JACKPOT: <span id="jackpot">5000</span> PRACTICE POINTS 🏆</div>
+
 <div class="tabs">
-<button class="tab active" id="tabLight" onclick="switchGame('light')">⚡ LIGHTNING</button>
-<button class="tab" id="tabJack" onclick="switchGame('jackpot')">🎰 JACKPOT</button>
+<button class="tab active" id="tabLight" type="button">⚡ LIGHTNING</button>
+<button class="tab" id="tabJack" type="button">🎰 JACKPOT</button>
 </div>
+
 <div class="machine">
 <div class="lights"><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span></div>
+
 <h2 id="gameTitle" style="margin-top:10px">⚡ LIGHTNING SLOT</h2>
-<p id="betText" style="color:#ccc;font-size:13px">Bet 10 Coins | Win up to 200</p>
+<p id="betText" style="color:#ccc;font-size:13px">Practice Mode | Win up to 200 Practice Points</p>
+
 <div class="reels">
 <div class="reel" id="r1">💎</div>
 <div class="reel" id="r2">7️⃣</div>
 <div class="reel" id="r3">⭐</div>
 </div>
-<div class="pay" id="payTable">💎💎💎 = 200 Coins &nbsp; | &nbsp; 7️⃣7️⃣7️⃣ = 100<br>Any 3 Same = 40 &nbsp; | &nbsp; 2 Same = 8</div>
-<div class="winMsg" id="winMsg">Good Luck!</div>
-<button class="btn" id="spinBtn" onclick="spin()">🎰 SPIN NOW</button>
-<button class="btn2" onclick="freeCoins()">🎥 Watch Ad +2 Free Coins</button>
+
+<div class="pay" id="payTable">💎💎💎 = 200 Practice Points &nbsp; | &nbsp; 7️⃣7️⃣7️⃣ = 100<br>Any 3 Same = 40 &nbsp; | &nbsp; 2 Same = 8</div>
+
+<div class="winMsg" id="winMsg" aria-live="polite">Good Luck!</div>
+
+<button class="btn" id="spinBtn" type="button" disabled>🎰 SPIN NOW</button>
+<button class="btn2" id="adBtn" type="button" disabled>🎥 Ad Rewards Disabled</button>
 </div>
+
+<div class="notice">
+Practice Mode: Spins use Practice Points only. Real account coins, deposits, withdrawals and ad rewards are not changed. Secure server verification is required before real rewards can be enabled.
+</div>
+
 <p style="font-size:12px;color:#aaa;margin-top:10px">Play And Earn Coins - GoldPlay</p>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../app.js"></script>
+
 <script>
+"use strict";
+
 let coins = 0;
 let jackpot = 5000;
-let mode = 'light';
+let mode = "light";
 let spinning = false;
 let currentUser = null;
-let symbols = ['🍒','🍋','⭐','💎','7️⃣','🔔','🍇','💰'];
-const coinsEl = document.getElementById('coins');
-const jackpotEl = document.getElementById('jackpot');
+let practicePoints = 100;
+let userListener = null;
+let authReady = false;
+let spinInterval = null;
+let spinTimeouts = [];
+let gameAvailable = false;
+
+const symbols = ["🍒","🍋","⭐","💎","7️⃣","🔔","🍇","💰"];
+
+const coinsEl = document.getElementById("coins");
+const jackpotEl = document.getElementById("jackpot");
+const spinBtn = document.getElementById("spinBtn");
+const adBtn = document.getElementById("adBtn");
+const winMsg = document.getElementById("winMsg");
+const r1 = document.getElementById("r1");
+const r2 = document.getElementById("r2");
+const r3 = document.getElementById("r3");
 
 function updateUI(){
-  coinsEl.innerText = coins;
-  jackpotEl.innerText = jackpot;
+  coinsEl.textContent = coins.toLocaleString();
+  jackpotEl.textContent = jackpot.toLocaleString();
 }
 
-// ✅ FIXED: Sirf Firebase - LocalStorage khatam
-async function saveCoins(){
-  updateUI();
-  if(!currentUser) return;
-  try{ await db.collection('users').doc(currentUser.uid).update({ coins: coins }); }
-  catch(e){ console.log(e); }
-}
-function addTransaction(title, winCoins){
-  if(!currentUser || winCoins <= 0) return;
-  db.collection('users').doc(currentUser.uid).collection('transactions').add({
-    title: title, type: 'Slot Win', coins: winCoins,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  }).catch(e=>console.log(e));
+function stopUserListener(){
+  if(typeof userListener === "function"){
+    userListener();
+    userListener = null;
+  }
 }
 
-auth.onAuthStateChanged((user) => {
-  if (!user) { location.href = '../login.html'; return; }
-  currentUser = user;
-  // ✅ FIXED: LIVE Firebase se - Admin dega to Game me bhi dikhega
-  db.collection('users').doc(user.uid).onSnapshot((doc)=>{
-    if(doc.exists){
-      let d = doc.data();
-      // Spin chal raha ho to beech me Coins mat badlo, warna Spin kharab hoga
-      if(!spinning){
-        coins = d.coins || 0;
-        updateUI();
+function stopSpinTimers(){
+  if(spinInterval !== null){
+    clearInterval(spinInterval);
+    spinInterval = null;
+  }
+
+  spinTimeouts.forEach(timer => clearTimeout(timer));
+  spinTimeouts = [];
+
+  [r1,r2,r3].forEach(reel => reel.classList.remove("spin"));
+
+  spinning = false;
+  spinBtn.disabled = !gameAvailable;
+  spinBtn.textContent = "🎰 SPIN NOW";
+}
+
+function showAccountError(message){
+  gameAvailable = false;
+  spinBtn.disabled = true;
+  winMsg.textContent = message;
+}
+
+function startUserListener(user){
+  stopUserListener();
+
+  userListener = db.collection("users").doc(user.uid).onSnapshot(
+    doc => {
+      if(!doc.exists){
+        gameAvailable = false;
+        showAccountError("User profile nahi mila. Support se rabta karein.");
+        return;
       }
+
+      const data = doc.data() || {};
+
+      if(data.isBlocked === true || data.isActive === false){
+        gameAvailable = false;
+        stopUserListener();
+
+        auth.signOut().finally(() => {
+          location.href = "../login.html";
+        });
+        return;
+      }
+
+      const balance = Number(data.coins);
+      coins = Number.isSafeInteger(balance) && balance >= 0 ? balance : 0;
+
+      gameAvailable = true;
+      spinBtn.disabled = spinning;
+      updateUI();
+    },
+    error => {
+      console.error("Slot account listener failed:", error);
+      showAccountError("Account data load nahi ho saka.");
+    }
+  );
+}
+
+function initializeGame(){
+  if(typeof auth === "undefined" || !auth ||
+     typeof db === "undefined" || !db){
+    showAccountError("Firebase connection available nahi.");
+    return;
+  }
+
+  if(authReady) return;
+  authReady = true;
+
+  auth.onAuthStateChanged(async user => {
+    if(!user){
+      stopUserListener();
+      gameAvailable = false;
+      location.href = "../login.html";
+      return;
+    }
+
+    try{
+      await user.reload();
+
+      if(!user.emailVerified){
+        stopUserListener();
+        gameAvailable = false;
+
+        await auth.signOut();
+        location.href = "../login.html";
+        return;
+      }
+
+      currentUser = user;
+      startUserListener(user);
+    }catch(error){
+      console.error("Slot authentication error:", error);
+      showAccountError("Account verify nahi ho saka.");
     }
   });
+}
+
+function switchGame(nextMode){
+  if(spinning) return;
+
+  mode = nextMode;
+
+  document.getElementById("tabLight").classList.toggle("active",mode === "light");
+  document.getElementById("tabJack").classList.toggle("active",mode === "jackpot");
+
+  document.getElementById("gameTitle").textContent =
+    mode === "light" ? "⚡ LIGHTNING SLOT" : "🎰 JACKPOT SLOT";
+
+  document.getElementById("betText").textContent =
+    mode === "light"
+    ? "Practice Mode | Win up to 200 Practice Points"
+    : "Practice Mode | Win the Practice Jackpot";
+
+  document.getElementById("payTable").innerHTML =
+    mode === "light"
+    ? "💎💎💎 = 200 Practice Points &nbsp; | &nbsp; 7️⃣7️⃣7️⃣ = 100<br>Any 3 Same = 40 &nbsp; | &nbsp; 2 Same = 8"
+    : "💎💎💎 = FULL PRACTICE JACKPOT<br>Any 3 Same = 60 &nbsp; | &nbsp; 2 Same = 15";
+
+  winMsg.textContent = "Good Luck!";
+  winMsg.classList.remove("bigWin");
+}
+
+function spin(){
+  if(spinning || !gameAvailable || !currentUser) return;
+
+  spinning = true;
+  spinBtn.disabled = true;
+  spinBtn.textContent = "SPINNING...";
+
+  winMsg.textContent = "";
+  winMsg.classList.remove("bigWin");
+
+  if(mode === "jackpot"){
+    jackpot += 20;
+  }
+
+  updateUI();
+
+  [r1,r2,r3].forEach(reel => reel.classList.add("spin"));
+
+  spinInterval = setInterval(() => {
+    r1.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+    r2.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+    r3.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+  },100);
+
+  spinTimeouts.push(setTimeout(() => {
+    r1.classList.remove("spin");
+  },800));
+
+  spinTimeouts.push(setTimeout(() => {
+    r2.classList.remove("spin");
+  },1400));
+
+  spinTimeouts.push(setTimeout(() => {
+    finishSpin();
+  },2000));
+}
+
+function finishSpin(){
+  if(spinInterval !== null){
+    clearInterval(spinInterval);
+    spinInterval = null;
+  }
+
+  r1.classList.remove("spin");
+  r2.classList.remove("spin");
+  r3.classList.remove("spin");
+
+  const a = r1.textContent;
+  const b = r2.textContent;
+  const c = r3.textContent;
+
+  let winAmount = 0;
+  let message = "No Match, Try Again!";
+
+  if(a === b && b === c){
+    if(a === "💎" && mode === "jackpot"){
+      winAmount = jackpot;
+      jackpot = 5000;
+      message = "🎉 MEGA PRACTICE JACKPOT! +" + winAmount + " Points!";
+      winMsg.classList.add("bigWin");
+    }else if(a === "💎"){
+      winAmount = 200;
+      message = "💎 JACKPOT! +200 Practice Points!";
+      winMsg.classList.add("bigWin");
+    }else if(a === "7️⃣"){
+      winAmount = 100;
+      message = "7️⃣ SUPER WIN! +100 Practice Points!";
+      winMsg.classList.add("bigWin");
+    }else{
+      winAmount = mode === "light" ? 40 : 60;
+      message = "🎉 3 MATCH! +" + winAmount + " Practice Points!";
+    }
+  }else if(a === b || b === c || a === c){
+    winAmount = mode === "light" ? 8 : 15;
+    message = "Nice! 2 Match +" + winAmount + " Practice Points";
+  }
+
+  practicePoints += winAmount;
+
+  if(winAmount === 0){
+    winMsg.classList.remove("bigWin");
+  }
+
+  winMsg.textContent = message + " | Total Practice Points: " + practicePoints;
+
+  spinning = false;
+  spinBtn.disabled = !gameAvailable;
+  spinBtn.textContent = "🎰 SPIN NOW";
+
+  updateUI();
+}
+
+function goDashboard(){
+  location.href = "../dashboard.html";
+}
+
+document.getElementById("backBtn").addEventListener("click",goDashboard);
+document.getElementById("tabLight").addEventListener("click",() => switchGame("light"));
+document.getElementById("tabJack").addEventListener("click",() => switchGame("jackpot"));
+spinBtn.addEventListener("click",spin);
+
+adBtn.addEventListener("click",() => {
+  winMsg.textContent = "Real ad rewards abhi disabled hain.";
 });
 
-function switchGame(m){
-  mode=m;
-  document.getElementById('tabLight').classList.toggle('active', m=='light');
-  document.getElementById('tabJack').classList.toggle('active', m=='jackpot');
-  document.getElementById('gameTitle').innerText = m=='light' ? '⚡ LIGHTNING SLOT' : '🎰 JACKPOT SLOT';
-  document.getElementById('betText').innerText = m=='light' ? 'Bet 10 Coins | Win up to 200' : 'Bet 20 Coins | Win Full Jackpot Pool';
-  document.getElementById('payTable').innerHTML = m=='light' ? '💎💎💎 = 200 Coins &nbsp; | &nbsp; 7️⃣7️⃣7️⃣ = 100<br>Any 3 Same = 40 &nbsp; | &nbsp; 2 Same = 8' : '💎💎💎 = FULL JACKPOT<br>Any 3 Same = 60 &nbsp; | &nbsp; 2 Same = 15';
-  document.getElementById('winMsg').innerText='Good Luck!';
-  document.getElementById('winMsg').classList.remove('bigWin');
-}
+window.addEventListener("beforeunload",() => {
+  stopUserListener();
+  stopSpinTimers();
+});
 
-async function spin(){
-  if(spinning) return;
-  let bet = mode=='light' ? 10 : 20;
-  if(coins < bet){ document.getElementById('winMsg').innerText='Not Enough Coins! Watch Ad For Free Coins.'; return; }
-  coins -= bet;
-  if(mode=='jackpot') jackpot += bet;
-  await saveCoins();
-  spinning=true;
-  document.getElementById('spinBtn').innerText='SPINNING...';
-  document.getElementById('winMsg').innerText='';
-  let r1=document.getElementById('r1'), r2=document.getElementById('r2'), r3=document.getElementById('r3');
-  r1.classList.add('spin'); r2.classList.add('spin'); r3.classList.add('spin');
-  let t=setInterval(()=>{
-    r1.innerText=symbols[Math.floor(Math.random()*symbols.length)];
-    r2.innerText=symbols[Math.floor(Math.random()*symbols.length)];
-    r3.innerText=symbols[Math.floor(Math.random()*symbols.length)];
-  },100);
-  setTimeout(()=>{ r1.classList.remove('spin'); },800);
-  setTimeout(()=>{ r2.classList.remove('spin'); },1400);
-  setTimeout(async ()=>{
-    clearInterval(t); r3.classList.remove('spin'); spinning=false;
-    document.getElementById('spinBtn').innerText='🎰 SPIN NOW';
-    let a=r1.innerText, b=r2.innerText, c=r3.innerText;
-    let msg=document.getElementById('winMsg');
-    let winAmount = 0; let winTitle = '';
-    if(a==b && b==c){
-      if(a=='💎' && mode=='jackpot'){
-        let w=jackpot; coins+=w; jackpot=5000; winAmount=w; winTitle='MEGA JACKPOT Win';
-        msg.innerText='🎉 MEGA JACKPOT! +'+w+' COINS!'; msg.classList.add('bigWin');
-      } else if(a=='💎'){ coins+=200; winAmount=200; winTitle='Slot Jackpot Win'; msg.innerText='💎 JACKPOT! +200 Coins!'; msg.classList.add('bigWin');
-      } else if(a=='7️⃣'){ coins+=100; winAmount=100; winTitle='Slot Super Win'; msg.innerText='7️⃣ SUPER WIN! +100 Coins!'; msg.classList.add('bigWin');
-      } else { let w = mode=='light'?40:60; coins+=w; winAmount=w; winTitle='Slot 3 Match Win'; msg.innerText='🎉 3 MATCH! +'+w+' Coins!'; }
-    } else if(a==b || b==c || a==c){
-      let w=mode=='light'?8:15; coins+=w; winAmount=w; winTitle='Slot 2 Match Win';
-      msg.innerText='Nice! 2 Match +'+w+' Coins'; msg.classList.remove('bigWin');
-    } else { msg.innerText='No Match, Try Again!'; msg.classList.remove('bigWin'); }
-    await saveCoins();
-    if(winAmount > 0) addTransaction(winTitle, winAmount);
-  },2000);
-}
-
-async function freeCoins(){
-  document.getElementById('winMsg').innerText='Ad Is Loading... Please Wait';
-  setTimeout(async ()=>{
-    coins+=2; await saveCoins(); addTransaction('Watch Ad Reward', 2);
-    document.getElementById('winMsg').innerText='+2 Free Coins Added!';
-  },2000);
-}
+initializeGame();
+updateUI();
 </script>
+
 </body>
-  </html>
+</html>
