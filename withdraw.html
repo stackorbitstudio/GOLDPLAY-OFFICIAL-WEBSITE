@@ -30,140 +30,312 @@ body{margin:0;background:#EDE9FE;font-family:Arial,sans-serif;color:#111}
 .btn-gold{background:#FACC15;color:#111}
 .hist-card{background:linear-gradient(135deg,#2563EB,#38BDF8);border-radius:20px;padding:18px 16px;margin-top:14px;color:#fff}
 .hist-card b{font-size:17px}
-.hist-item{background:#fff;color:#111;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between}
+.hist-item{background:#fff;color:#111;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.hist-item span:last-child{white-space:nowrap}
+.withdraw-notice{background:#fff;color:#92400E;padding:12px;border-radius:12px;font-size:12px;line-height:1.5;margin:12px 0}
+button:disabled{opacity:.6;cursor:not-allowed}
 </style>
 </head>
 <body>
-<div class="top"><div class="top-in">
-<a href="index.html" class="logo">GOLD<span>PLAY</span></a>
-<a href="dashboard.html" class="back-btn">⬅ Back</a>
-</div></div>
+
+<div class="top">
+  <div class="top-in">
+    <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
+    <a href="dashboard.html" class="back-btn">⬅ Back</a>
+  </div>
+</div>
 
 <div class="wrap">
-<div class="top-poster"><h2>💸 Withdraw</h2><p>Convert your coins into cash.</p></div>
 
-<div class="statgrid">
-<div class="stat s1"><small>Your Coins</small><b id="myCoins">0</b></div>
-<div class="stat s2"><small>Your Balance</small><b id="myBalance">PKR 0</b></div>
-<div class="stat s3"><small>Min Withdraw</small><b id="minWithdrawText">1000 Coins</b></div>
-<div class="stat s4"><small>Max Withdraw</small><b>50000 Coins</b></div>
-</div>
+  <div class="top-poster">
+    <h2>💸 Withdraw</h2>
+    <p>Convert your coins into cash.</p>
+  </div>
 
-<div class="form-card">
-<b>Withdraw Request</b>
-<label>Payment Method</label>
-<select id="method"><option value="JazzCash">JazzCash</option><option value="EasyPaisa">EasyPaisa</option><option value="Bank Transfer">Bank Transfer</option></select>
-<label>Account Details</label>
-<input id="accNum" placeholder="Account Number / Mobile Number">
-<input id="accName" placeholder="Account Holder Name">
-<input id="coins" type="number" placeholder="Coins - e.g 1000">
-<p style="color:#fff;font-size:13px" id="rateText">1000 Coins = PKR 100 &nbsp;|&nbsp; 50000 Coins = PKR 5000</p>
-<p id="withdrawMsg" style="text-align:center;font-weight:bold;font-size:13px"></p>
-<button class="btn-main btn-gold" onclick="requestWithdraw()">Request Withdraw</button>
-</div>
+  <div class="statgrid">
+    <div class="stat s1">
+      <small>Your Coins</small>
+      <b id="myCoins">0</b>
+    </div>
+    <div class="stat s2">
+      <small>Your Balance</small>
+      <b id="myBalance">PKR 0</b>
+    </div>
+    <div class="stat s3">
+      <small>Min Withdraw</small>
+      <b id="minWithdrawText">1000 Coins</b>
+    </div>
+    <div class="stat s4">
+      <small>Max Withdraw</small>
+      <b id="maxWithdrawText">50000 Coins</b>
+    </div>
+  </div>
 
-<div class="hist-card"><b>🧾 Withdraw History</b><div id="withdrawHistory"><p style="color:#fff;font-size:13px">No withdraw yet.</p></div></div>
+  <div class="form-card">
+    <b>Withdraw Request</b>
+
+    <div class="withdraw-notice">
+      Withdrawals are temporarily unavailable while secure server-side processing is being prepared. Your coins will not be deducted by this page.
+    </div>
+
+    <label>Payment Method</label>
+    <select id="method" disabled>
+      <option value="JazzCash">JazzCash</option>
+      <option value="EasyPaisa">EasyPaisa</option>
+      <option value="Bank Transfer">Bank Transfer</option>
+    </select>
+
+    <label>Account Details</label>
+    <input id="accNum" placeholder="Account Number / Mobile Number" disabled>
+    <input id="accName" placeholder="Account Holder Name" disabled>
+
+    <label>Coins</label>
+    <input id="coins" type="number" placeholder="Withdrawals temporarily unavailable" disabled>
+
+    <p style="color:#fff;font-size:13px" id="rateText">
+      Withdrawal conversion rate
+    </p>
+
+    <p id="withdrawMsg" style="text-align:center;font-weight:bold;font-size:13px">
+      Secure withdrawal processing is not connected yet.
+    </p>
+
+    <button class="btn-main btn-gold" id="withdrawButton" disabled>
+      Withdraw Temporarily Unavailable
+    </button>
+  </div>
+
+  <div class="hist-card">
+    <b>🧾 Withdraw History</b>
+    <div id="withdrawHistory">
+      <p style="color:#fff;font-size:13px">Loading history...</p>
+    </div>
+  </div>
+
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
+
 <script>
-let currentUser=null, userCoins=0, userName='';
+"use strict";
 
-function getMinWithdraw(){
-  if(typeof APP_SETTINGS !== "undefined" && APP_SETTINGS.minWithdrawCoins) return APP_SETTINGS.minWithdrawCoins;
-  return 1000;
-}
-function getPKR(c){
-  if(typeof coinsToPKR === "function") return coinsToPKR(c);
-  return Math.floor(c * 0.1);
-}
-function refreshRateTexts(){
-  const min = getMinWithdraw();
-  const minEl = document.getElementById("minWithdrawText");
-  if(minEl) minEl.innerText = min + " Coins";
-  const coinsInput = document.getElementById("coins");
-  if(coinsInput) coinsInput.placeholder = "Coins - e.g " + min;
-  const rateEl = document.getElementById("rateText");
-  if(rateEl) rateEl.innerText = min + " Coins = PKR " + getPKR(min) + "  |  50000 Coins = PKR " + getPKR(50000);
+let currentUser = null;
+let userCoins = 0;
+let appSettings = {};
+let userListener = null;
+let settingsListener = null;
+let historyListener = null;
+
+const historyBox = document.getElementById("withdrawHistory");
+
+function safeNumber(value, fallback) {
+  const number = Number(value);
+
+  if (!Number.isFinite(number) || number < 0) {
+    return fallback;
+  }
+
+  return number;
 }
 
-function showCoins(c){
-  userCoins = c;
-  document.getElementById("myCoins").innerText = c;
-  document.getElementById("myBalance").innerText = "PKR " + getPKR(c);
+function getMinimum() {
+  return safeNumber(appSettings.minWithdrawCoins, 1000);
+}
+
+function getMaximum() {
+  return safeNumber(appSettings.maxWithdrawCoins, 50000);
+}
+
+function getPKR(coins) {
+  if (typeof coinsToPKR === "function") {
+    const result = Number(coinsToPKR(coins));
+    return Number.isFinite(result) && result >= 0
+      ? Math.floor(result)
+      : 0;
+  }
+
+  const rate = safeNumber(
+    appSettings.pkrRate ?? appSettings.coinRate,
+    0.1
+  );
+
+  return Math.floor(coins * rate);
+}
+
+function showCoins(coins) {
+  userCoins = safeNumber(coins, 0);
+
+  document.getElementById("myCoins").textContent =
+    userCoins.toLocaleString();
+
+  document.getElementById("myBalance").textContent =
+    "PKR " + getPKR(userCoins).toLocaleString();
+
   refreshRateTexts();
 }
 
-auth.onAuthStateChanged((user)=>{
-  if(!user){ window.location.href="login.html"; return; }
-  currentUser=user;
-  // LIVE - Game/Wallet se coin badlega to yahan bhi update hoga
-  db.collection("users").doc(user.uid).onSnapshot((doc)=>{
-    if(doc.exists){
-      let d = doc.data();
-      userName = d.name || '';
-      showCoins(d.coins || 0);
+function refreshRateTexts() {
+  const minimum = getMinimum();
+  const maximum = getMaximum();
+
+  document.getElementById("minWithdrawText").textContent =
+    minimum.toLocaleString() + " Coins";
+
+  document.getElementById("maxWithdrawText").textContent =
+    maximum.toLocaleString() + " Coins";
+
+  document.getElementById("rateText").textContent =
+    minimum.toLocaleString() + " Coins = PKR " +
+    getPKR(minimum).toLocaleString() +
+    " | " +
+    maximum.toLocaleString() + " Coins = PKR " +
+    getPKR(maximum).toLocaleString();
+}
+
+function showHistoryMessage(message) {
+  historyBox.replaceChildren();
+
+  const paragraph = document.createElement("p");
+  paragraph.style.color = "#fff";
+  paragraph.style.fontSize = "13px";
+  paragraph.textContent = message;
+
+  historyBox.appendChild(paragraph);
+}
+
+function renderHistory(snapshot) {
+  historyBox.replaceChildren();
+
+  if (snapshot.empty) {
+    showHistoryMessage("No withdraw yet.");
+    return;
+  }
+
+  snapshot.forEach((doc) => {
+    const data = doc.data() || {};
+
+    const item = document.createElement("div");
+    item.className = "hist-item";
+
+    const details = document.createElement("span");
+    const coins = safeNumber(data.coins, 0);
+    const amount = safeNumber(
+      data.pkr ?? data.amountPKR ?? data.amount,
+      0
+    );
+
+    details.textContent =
+      coins.toLocaleString() + " Coins - " +
+      String(data.method || data.paymentMethod || "Payment") +
+      " - PKR " + amount.toLocaleString();
+
+    const status = document.createElement("span");
+    const state = String(data.status || "pending").toLowerCase();
+
+    status.textContent = state.toUpperCase();
+
+    if (state === "approved" || state === "paid") {
+      status.style.color = "#059669";
+    } else if (state === "rejected") {
+      status.style.color = "#DC2626";
+    } else {
+      status.style.color = "#D97706";
     }
+
+    item.append(details, status);
+    historyBox.appendChild(item);
   });
-  // Admin Settings badle to Min / Rate khud badal jayega
-  db.collection("settings").doc("app").onSnapshot(()=>{ refreshRateTexts(); showCoins(userCoins); });
-  loadHistory();
+}
+
+function startUserListener(user) {
+  if (userListener) userListener();
+
+  userListener = db.collection("users").doc(user.uid).onSnapshot(
+    (doc) => {
+      if (!doc.exists) {
+        showCoins(0);
+        return;
+      }
+
+      const data = doc.data() || {};
+      showCoins(data.coins);
+    },
+    (error) => {
+      console.error("Wallet loading failed:", error);
+      document.getElementById("withdrawMsg").textContent =
+        "Unable to load your wallet. Please reload the page.";
+    }
+  );
+}
+
+function startSettingsListener() {
+  if (settingsListener) settingsListener();
+
+  settingsListener = db.collection("settings").doc("app").onSnapshot(
+    (doc) => {
+      appSettings = doc.exists ? (doc.data() || {}) : {};
+      refreshRateTexts();
+      showCoins(userCoins);
+    },
+    (error) => {
+      console.error("Settings loading failed:", error);
+      refreshRateTexts();
+    }
+  );
+}
+
+function startHistoryListener(user) {
+  if (historyListener) historyListener();
+
+  historyListener = db.collection("withdrawals")
+    .where("userId", "==", user.uid)
+    .orderBy("createdAt", "desc")
+    .limit(10)
+    .onSnapshot(
+      renderHistory,
+      (error) => {
+        console.error("Withdrawal history loading failed:", error);
+        showHistoryMessage(
+          "Unable to load withdrawal history. Please try again later."
+        );
+      }
+    );
+}
+
+function initializeWithdrawPage() {
+  if (
+    typeof auth === "undefined" ||
+    typeof db === "undefined"
+  ) {
+    showHistoryMessage("Firebase could not be initialized.");
+    return;
+  }
+
+  auth.onAuthStateChanged((user) => {
+    if (!user) {
+      location.href = "login.html";
+      return;
+    }
+
+    currentUser = user;
+
+    startUserListener(user);
+    startSettingsListener();
+    startHistoryListener(user);
+  });
+}
+
+// Intentionally no browser-side withdrawal or coin deduction function.
+
+window.addEventListener("beforeunload", () => {
+  if (userListener) userListener();
+  if (settingsListener) settingsListener();
+  if (historyListener) historyListener();
 });
-
-function loadHistory(){
-  db.collection("withdrawals").where("userId","==",currentUser.uid).orderBy("createdAt","desc").limit(10).onSnapshot((s)=>{
-    if(s.empty){ document.getElementById("withdrawHistory").innerHTML = '<p style="color:#fff;font-size:13px">No withdraw yet.</p>'; return; }
-    let html="";
-    s.forEach(d=>{
-      const x=d.data();
-      const st = (x.status||"pending").toLowerCase();
-      const color = st==="approved"||st==="paid" ? "#059669" : st==="rejected" ? "#DC2626" : "#D97706";
-      html+=`<div class="hist-item"><span>${x.coins} Coins - ${x.method||""} - PKR ${x.pkr||x.amount||0}</span><span style="color:${color}">${st.toUpperCase()}</span></div>`;
-    });
-    document.getElementById("withdrawHistory").innerHTML=html;
-  });
-}
-
-async function requestWithdraw(){
-  const msg=document.getElementById("withdrawMsg");
-  msg.innerText=""; msg.style.color="#fff";
-  const method=document.getElementById("method").value;
-  const accNum=document.getElementById("accNum").value.trim();
-  const accName=document.getElementById("accName").value.trim();
-  const coins=parseInt(document.getElementById("coins").value);
-  const MIN = getMinWithdraw();
-
-  if(typeof APP_SETTINGS !== "undefined" && APP_SETTINGS.maintenance){ msg.innerText="Website Maintenance me hai."; return; }
-  if(typeof APP_SETTINGS !== "undefined" && APP_SETTINGS.withdrawEnabled === false){ msg.innerText="Withdraw abhi band hai."; return; }
-  if(!accNum||!accName){ msg.innerText="Please enter Account Number and Name"; return; }
-  if(!coins||coins < MIN){ msg.innerText="Minimum withdraw is " + MIN + " Coins"; return; }
-  if(coins>50000){ msg.innerText="Maximum withdraw is 50000 Coins"; return; }
-  if(coins>userCoins){ msg.innerText="You do not have enough coins"; return; }
-
-  try{
-    const pkr = getPKR(coins);
-    await db.collection("withdrawals").add({
-      userId: currentUser.uid, uid: currentUser.uid,
-      userName: userName, name: userName,
-      userEmail: currentUser.email, email: currentUser.email,
-      method: method, paymentMethod: method,
-      account: accNum, accNum: accNum, accountNumber: accNum,
-      accountName: accName, accName: accName,
-      coins: coins, amount: pkr, pkr: pkr, amountPKR: pkr,
-      status: "pending",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    let newBal = userCoins - coins;
-    await db.collection("users").doc(currentUser.uid).update({ coins: newBal });
-    showCoins(newBal);
-    msg.style.color="#FACC15";
-    msg.innerText="Withdraw request sent successfully! Admin will review it. Rs " + pkr;
-    document.getElementById("coins").value="";
-  }catch(e){ msg.innerText=e.message; }
-}
 </script>
+
 </body>
-                                                                                        </html>
+</html>
