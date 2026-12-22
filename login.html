@@ -113,12 +113,14 @@ Don't have an account?
 <script src="app.js"></script>
 
 <script>
-let verificationUser = null;
+"use strict";
+
 let loginBusy = false;
+let authRedirecting = false;
 
 function showError(message){
   const err = document.getElementById("err");
-  if(err) err.innerText = message || "";
+  if(err) err.textContent = message || "";
 }
 
 function setLoginBusy(busy){
@@ -129,7 +131,7 @@ function setLoginBusy(busy){
 
   if(loginBtn){
     loginBtn.disabled = busy;
-    loginBtn.innerText = busy ? "Please wait..." : "LOGIN";
+    loginBtn.textContent = busy ? "Please wait..." : "LOGIN";
   }
 
   if(googleBtn){
@@ -142,10 +144,10 @@ function togglePass(id,btn){
 
   if(field.type === "password"){
     field.type = "text";
-    btn.innerText = "🙈";
+    btn.textContent = "🙈";
   }else{
     field.type = "password";
-    btn.innerText = "👁️";
+    btn.textContent = "👁️";
   }
 }
 
@@ -164,39 +166,37 @@ function togglePass(id,btn){
     if(code){
       sessionStorage.setItem("gp_ref",code);
     }
-  }catch(e){}
+  }catch(error){}
 
   if(code){
     const banner = document.getElementById("refBanner");
     const signupLink = document.getElementById("signupLink");
 
     if(banner) banner.style.display = "block";
-    if(signupLink) signupLink.href = "signup.html?ref=" + encodeURIComponent(code);
+
+    if(signupLink){
+      signupLink.href = "signup.html?ref=" + encodeURIComponent(code);
+    }
   }
 })();
 
 // Already signed-in user ko verify karke dashboard bhejna
 auth.onAuthStateChanged(async function(user){
-  if(!user) return;
+  if(!user || loginBusy || authRedirecting) return;
 
   try{
     await user.reload();
 
-    const currentUser = auth.currentUser;
+    const refreshedUser = auth.currentUser;
 
-    if(!currentUser) return;
+    if(!refreshedUser) return;
 
-    if(!currentUser.emailVerified){
-      verificationUser = currentUser;
-
-      document.getElementById("resendBtn").style.display = "block";
-
-      showError("Your email is not verified. Please verify your email before login.");
-
-      await auth.signOut();
+    if(!refreshedUser.emailVerified){
+      showError("Your email is not verified. Please login to resend the verification email.");
       return;
     }
 
+    authRedirecting = true;
     window.location.replace("dashboard.html");
 
   }catch(error){
@@ -218,7 +218,6 @@ async function doLogin(){
 
   showError("");
   document.getElementById("resendBtn").style.display = "none";
-
   setLoginBusy(true);
 
   try{
@@ -230,15 +229,7 @@ async function doLogin(){
     const refreshedUser = auth.currentUser;
 
     if(!refreshedUser || !refreshedUser.emailVerified){
-      verificationUser = refreshedUser || user;
-
-      try{
-        await verificationUser.sendEmailVerification();
-        showError("Email not verified. A new verification link has been sent. Please check your inbox.");
-      }catch(sendError){
-        showError("Email not verified. Please check your inbox or use Resend Verification Email.");
-      }
-
+      showError("Email not verified. Please use Resend Verification Email.");
       document.getElementById("resendBtn").style.display = "block";
 
       await auth.signOut();
@@ -246,6 +237,7 @@ async function doLogin(){
       return;
     }
 
+    authRedirecting = true;
     window.location.replace("dashboard.html");
 
   }catch(error){
@@ -268,25 +260,24 @@ async function doLogin(){
 async function resendVerification(){
   const btn = document.getElementById("resendBtn");
 
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if(!email || !password){
+    showError("Enter your email and password first.");
+    return;
+  }
+
+  btn.disabled = true;
+
   try{
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-
-    btn.disabled = true;
-
-    if(!email || !password){
-      showError("Enter your email and password first.");
-      btn.disabled = false;
-      return;
-    }
-
     const result = await auth.signInWithEmailAndPassword(email,password);
     const user = result.user;
 
     await user.reload();
 
     if(user.emailVerified){
-      showError("Email is already verified. Please login again.");
+      showError("Email is already verified. Please login.");
       await auth.signOut();
       btn.disabled = false;
       return;
@@ -294,10 +285,7 @@ async function resendVerification(){
 
     await user.sendEmailVerification();
 
-    verificationUser = user;
-
     showError("Verification email sent. Please check your inbox.");
-
     await auth.signOut();
 
   }catch(error){
@@ -332,8 +320,6 @@ async function signInWithGoogle(){
   setLoginBusy(true);
 
   try{
-    await loadAppSettings();
-
     const params = new URLSearchParams(window.location.search);
 
     let refBy = (params.get("ref") || "").trim().toUpperCase();
@@ -341,7 +327,7 @@ async function signInWithGoogle(){
     if(!refBy){
       try{
         refBy = (sessionStorage.getItem("gp_ref") || "").trim().toUpperCase();
-      }catch(e){}
+      }catch(error){}
     }
 
     const provider = new firebase.auth.GoogleAuthProvider();
@@ -350,33 +336,32 @@ async function signInWithGoogle(){
 
     await user.reload();
 
-    if(!user.emailVerified){
+    const refreshedUser = auth.currentUser;
+
+    if(!refreshedUser || !refreshedUser.emailVerified){
       await auth.signOut();
       setLoginBusy(false);
       showError("Google account email verification could not be confirmed.");
       return;
     }
 
-    const userRef = db.collection("users").doc(user.uid);
+    const userRef = db.collection("users").doc(refreshedUser.uid);
     const userDoc = await userRef.get();
 
+    // Sirf missing profile create hoga.
+    // Signup bonus aur referral bonus browser se credit nahi honge.
     if(!userDoc.exists){
-      const code =
-        (user.displayName || "USER")
-          .replace(/[^A-Za-z0-9]/g,"")
-          .toUpperCase()
-          .slice(0,4) +
-        Math.floor(1000 + Math.random() * 9000);
+      const safeName = (refreshedUser.displayName || "USER")
+        .replace(/[^A-Za-z0-9]/g,"")
+        .toUpperCase()
+        .slice(0,4);
 
-      const startCoins =
-        (typeof APP_SETTINGS !== "undefined")
-          ? (APP_SETTINGS.signupBonus ?? 20)
-          : 20;
+      const code = safeName + Math.floor(1000 + Math.random() * 9000);
 
       await userRef.set({
-        name:user.displayName || "Player",
-        email:user.email || "",
-        coins:startCoins,
+        name:refreshedUser.displayName || "Player",
+        email:refreshedUser.email || "",
+        coins:0,
         balance:0,
         referralCode:code,
         myReferralCode:code,
@@ -386,33 +371,9 @@ async function signInWithGoogle(){
         referralCount:0,
         createdAt:firebase.firestore.FieldValue.serverTimestamp()
       });
-
-      // Referral bonus is currently client-side.
-      // This must later be moved to a trusted backend function.
-      if(refBy){
-        const snapshot = await db.collection("users")
-          .where("referralCode","==",refBy)
-          .limit(1)
-          .get();
-
-        if(!snapshot.empty){
-          const bonus =
-            (typeof APP_SETTINGS !== "undefined")
-              ? (APP_SETTINGS.referralBonus ?? 50)
-              : 50;
-
-          if(bonus > 0){
-            await db.collection("users")
-              .doc(snapshot.docs[0].id)
-              .update({
-                coins:firebase.firestore.FieldValue.increment(bonus),
-                referralCount:firebase.firestore.FieldValue.increment(1)
-              });
-          }
-        }
-      }
     }
 
+    authRedirecting = true;
     window.location.replace("dashboard.html");
 
   }catch(error){
