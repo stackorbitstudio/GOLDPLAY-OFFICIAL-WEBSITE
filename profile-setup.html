@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,62 +8,264 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="top"><div class="top-in">
-<a href="index.html" class="logo">GOLD<span>PLAY</span></a>
-<a href="index.html" class="navlink">Back to Home</a>
-</div></div>
+
+<div class="top">
+  <div class="top-in">
+    <a href="index.html" class="logo">GOLD<span>PLAY</span></a>
+    <a href="index.html" class="navlink">Back to Home</a>
+  </div>
+</div>
 
 <div class="center">
-<div class="card" style="text-align:center;margin-top:20px">
-<h2>Complete Your Profile</h2>
-<p>Photo, Gender, Skype, Country</p>
+  <div class="card" style="text-align:center;margin-top:20px">
+    <h2>Complete Your Profile</h2>
+    <p>Photo, Gender, Skype, Country</p>
 
-<div id="previewPic" style="width:90px;height:90px;background:#1E293B;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden">👤</div>
+    <div id="previewPic" style="width:90px;height:90px;background:#1E293B;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden">👤</div>
 
-<label style="display:block;background:#1E293B;padding:11px;border-radius:10px;margin:10px 0;cursor:pointer;font-size:13px">Upload Your Photo<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(event)"></label>
+    <label style="display:block;background:#1E293B;padding:11px;border-radius:10px;margin:10px 0;cursor:pointer;font-size:13px">
+      Upload Your Photo
+      <input id="photoInput" type="file" accept="image/*" style="display:none">
+    </label>
+    <p id="photoMessage" style="font-size:11px;color:#FACC15"></p>
 
-<p style="font-size:12px">OR Select Avatar</p>
-<div style="display:flex;gap:14px;justify-content:center;font-size:28px">
-<span onclick="pickAvatar('👨')" style="cursor:pointer">👨</span>
-<span onclick="pickAvatar('🧔')" style="cursor:pointer">🧔</span>
-<span onclick="pickAvatar('👩')" style="cursor:pointer">👩</span>
-<span onclick="pickAvatar('👸')" style="cursor:pointer">👸</span>
+    <p style="font-size:12px">OR Select Avatar</p>
+    <div style="display:flex;gap:14px;justify-content:center;font-size:28px">
+      <button type="button" class="avatar-option" onclick="pickAvatar('👨')" style="background:none;border:0;font-size:28px;cursor:pointer">👨</button>
+      <button type="button" class="avatar-option" onclick="pickAvatar('🧔')" style="background:none;border:0;font-size:28px;cursor:pointer">🧔</button>
+      <button type="button" class="avatar-option" onclick="pickAvatar('👩')" style="background:none;border:0;font-size:28px;cursor:pointer">👩</button>
+      <button type="button" class="avatar-option" onclick="pickAvatar('👸')" style="background:none;border:0;font-size:28px;cursor:pointer">👸</button>
+    </div>
+
+    <p style="font-size:12px;margin-top:14px">Select Gender</p>
+    <div style="display:flex;gap:8px;margin:6px 0">
+      <button type="button" class="btn btn-dark gender-option" onclick="pickGender('Male',this)" style="flex:1">Male</button>
+      <button type="button" class="btn btn-dark gender-option" onclick="pickGender('Female',this)" style="flex:1">Female</button>
+      <button type="button" class="btn btn-dark gender-option" onclick="pickGender('Other',this)" style="flex:1">Other</button>
+    </div>
+    <p style="font-size:12px;color:#FACC15" id="genderShow">Selected: None</p>
+
+    <input id="phoneInput" type="tel" placeholder="Phone Number">
+    <input id="skypeInput" type="text" placeholder="Skype ID (Optional)">
+
+    <select id="countryInput">
+      <option value="Pakistan (PKR)">Pakistan (PKR)</option>
+      <option value="United States (USD)">United States (USD)</option>
+      <option value="India (INR)">India (INR)</option>
+      <option value="United Kingdom (GBP)">United Kingdom (GBP)</option>
+    </select>
+
+    <p id="profileMessage" style="font-size:13px;margin:10px 0"></p>
+
+    <button id="saveProfileBtn" type="button" class="btn btn-green btn-full" onclick="saveProfile()">SAVE PROFILE &amp; GO TO DASHBOARD</button>
+
+    <div style="height:8px"></div>
+
+    <button id="skipProfileBtn" type="button" class="btn btn-dark btn-full" onclick="skipProfile()">Skip For Now</button>
+  </div>
 </div>
 
-<p style="font-size:12px;margin-top:14px">Select Gender</p>
-<div style="display:flex;gap:8px;margin:6px 0">
-<button class="btn btn-dark" style="flex:1" onclick="pickGender('Male',this)">Male</button>
-<button class="btn btn-dark" style="flex:1" onclick="pickGender('Female',this)">Female</button>
-<button class="btn btn-dark" style="flex:1" onclick="pickGender('Other',this)">Other</button>
-</div>
-<p style="font-size:12px;color:#FACC15" id="genderShow">Selected: None</p>
-
-<input placeholder="Phone Number">
-<input placeholder="Skype ID (Optional)">
-<select><option>Pakistan (PKR)</option><option>United States (USD)</option><option>India (INR)</option><option>United Kingdom (GBP)</option></select>
-<a href="dashboard.html" class="btn btn-green btn-full">SAVE PROFILE & GO TO DASHBOARD</a>
-<div style="height:8px"></div>
-<a href="dashboard.html" class="btn btn-dark btn-full">Skip For Now</a>
-</div>
-</div>
-
-<script>
-function pickAvatar(e){ document.getElementById('previewPic').innerHTML=e; }
-function pickGender(g,btn){
-  document.getElementById('genderShow').innerText='Selected: '+g;
-  var btns=document.querySelectorAll('.btn-dark'); 
-  // sirf gender wale buttons ka color change karega, baaki ko nahi chhedega is page par
-}
-function uploadPhoto(ev){
-  var f=ev.target.files[0]; if(!f) return;
-  var r=new FileReader();
-  r.onload=function(e){ document.getElementById('previewPic').innerHTML='<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover">'; };
-  r.readAsDataURL(f);
-}
-</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
+
+<script>
+let selectedAvatar = "👤";
+let selectedGender = "";
+let currentUser = null;
+let authReady = false;
+let selectedPhotoFile = null;
+
+const previewPic = document.getElementById("previewPic");
+const profileMessage = document.getElementById("profileMessage");
+const saveButton = document.getElementById("saveProfileBtn");
+const skipButton = document.getElementById("skipProfileBtn");
+
+function showProfileMessage(message, color) {
+  profileMessage.textContent = message;
+  profileMessage.style.color = color || "#FACC15";
+}
+
+function pickAvatar(avatar) {
+  selectedAvatar = avatar;
+  selectedPhotoFile = null;
+  document.getElementById("photoInput").value = "";
+  document.getElementById("photoMessage").textContent = "";
+  previewPic.textContent = avatar;
+}
+
+function pickGender(gender, button) {
+  selectedGender = gender;
+  document.getElementById("genderShow").textContent = "Selected: " + gender;
+
+  document.querySelectorAll(".gender-option").forEach(function(item) {
+    item.style.outline = "none";
+  });
+
+  button.style.outline = "2px solid #FACC15";
+}
+
+document.getElementById("photoInput").addEventListener("change", function(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    showProfileMessage("Please select a valid image.", "#F87171");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showProfileMessage("Image must be smaller than 5 MB.", "#F87171");
+    event.target.value = "";
+    return;
+  }
+
+  selectedPhotoFile = file;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const image = document.createElement("img");
+    image.src = e.target.result;
+    image.alt = "Profile preview";
+    image.style.width = "100%";
+    image.style.height = "100%";
+    image.style.objectFit = "cover";
+
+    previewPic.replaceChildren(image);
+  };
+  reader.readAsDataURL(file);
+
+  document.getElementById("photoMessage").textContent =
+    "Preview only. Photo upload will be enabled after Storage setup.";
+});
+
+async function loadProfile(user) {
+  try {
+    const doc = await db.collection("users").doc(user.uid).get();
+
+    if (!doc.exists) {
+      showProfileMessage("Your account profile was not found. Please contact support.", "#F87171");
+      saveButton.disabled = true;
+      return;
+    }
+
+    const data = doc.data() || {};
+
+    document.getElementById("phoneInput").value = data.phone || "";
+    document.getElementById("skypeInput").value = data.skype || "";
+
+    const country = data.country || "Pakistan (PKR)";
+    const countrySelect = document.getElementById("countryInput");
+
+    if ([...countrySelect.options].some(option => option.value === country)) {
+      countrySelect.value = country;
+    }
+
+    if (data.gender) {
+      selectedGender = data.gender;
+      document.getElementById("genderShow").textContent =
+        "Selected: " + data.gender;
+
+      document.querySelectorAll(".gender-option").forEach(function(button) {
+        if (button.textContent.trim() === data.gender) {
+          button.style.outline = "2px solid #FACC15";
+        }
+      });
+    }
+
+    if (data.avatar) {
+      selectedAvatar = data.avatar;
+      previewPic.textContent = selectedAvatar;
+    }
+
+    if (data.photoURL) {
+      const image = document.createElement("img");
+      image.src = data.photoURL;
+      image.alt = "Profile photo";
+      image.style.width = "100%";
+      image.style.height = "100%";
+      image.style.objectFit = "cover";
+      previewPic.replaceChildren(image);
+    }
+  } catch (error) {
+    console.error("Profile load error:", error);
+    showProfileMessage("Could not load profile. Please refresh and try again.", "#F87171");
+  }
+}
+
+async function saveProfile() {
+  if (!currentUser) {
+    showProfileMessage("Please login first.", "#F87171");
+    return;
+  }
+
+  if (selectedPhotoFile) {
+    showProfileMessage(
+      "Photo upload is not enabled yet. Select an avatar or remove the photo, then save.",
+      "#F87171"
+    );
+    return;
+  }
+
+  saveButton.disabled = true;
+  skipButton.disabled = true;
+  saveButton.textContent = "SAVING PROFILE...";
+
+  try {
+    const profileData = {
+      phone: document.getElementById("phoneInput").value.trim(),
+      skype: document.getElementById("skypeInput").value.trim(),
+      country: document.getElementById("countryInput").value,
+      gender: selectedGender,
+      avatar: selectedAvatar,
+      profileUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    await db.collection("users").doc(currentUser.uid).set(
+      profileData,
+      { merge: true }
+    );
+
+    showProfileMessage("Profile saved successfully!", "#22C55E");
+    window.location.href = "dashboard.html";
+  } catch (error) {
+    console.error("Profile save error:", error);
+    showProfileMessage("Save failed: " + error.message, "#F87171");
+    saveButton.disabled = false;
+    skipButton.disabled = false;
+    saveButton.textContent = "SAVE PROFILE & GO TO DASHBOARD";
+  }
+}
+
+function skipProfile() {
+  if (!currentUser) {
+    showProfileMessage("Please login first.", "#F87171");
+    return;
+  }
+  window.location.href = "dashboard.html";
+}
+
+if (typeof auth !== "undefined" && auth) {
+  auth.onAuthStateChanged(async function(user) {
+    if (authReady) return;
+    authReady = true;
+
+    if (!user) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    currentUser = user;
+    await loadProfile(user);
+  });
+} else {
+  showProfileMessage("Firebase could not initialize. Please refresh.", "#F87171");
+  saveButton.disabled = true;
+  skipButton.disabled = true;
+}
+</script>
+
 </body>
-  </html>
+</html>
